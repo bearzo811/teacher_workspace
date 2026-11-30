@@ -21,6 +21,7 @@ export default async function Attendance({searchParams}:{searchParams:Promise<{d
  const roster=students?.data??[];const absent=roster.filter(student=>records.get(student.id)===true).length;
  return <main style={{maxWidth:1000,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace">← 返回工作台</Link><h1>出缺席</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history/attendance">每月歷史出缺席（唯讀）</Link></p>
   <form method="get"><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required style={{padding:8}}/></label> <button>查看出缺席</button></form>
   {params.notice==="saved"&&<p role="status">出缺席已儲存。</p>}{params.error&&<p role="alert">未能儲存，請確認日期與學生仍在使用中，再重試。</p>}
   <p>出缺席獨立管理，返校日、學期外日期也可記錄，不需要開啟每日任務。未標記請假者暫按出席計算，但會明示是否已確認。</p>

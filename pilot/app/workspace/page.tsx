@@ -50,6 +50,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
     {allowed && !readError && classroom && <section>
       <p><Link href="/workspace/today">Today · 日常總覽 →</Link></p>
       {process.env.PILOT_ATTENDANCE_ENABLED === "true" && <p><Link href="/workspace/attendance">出缺席 →</Link></p>}
+      {process.env.PILOT_ATTENDANCE_ENABLED==='true'&&<p><Link href="/workspace/history/attendance">每月歷史出缺席（唯讀） →</Link></p>}
       {process.env.PILOT_ROUTINES_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"routines") && <p><Link href="/workspace/routines">每日任務 →</Link></p>}
       {process.env.PILOT_DUTY_PLANNER_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"duty") && <p><Link href="/workspace/duty">值日工作與公平輪排 →</Link></p>}
       {process.env.PILOT_LUNCH_MEDIA_ENABLED === "true" && (moduleEnabled(classroom.enabled_modules,"duty")||moduleEnabled(classroom.enabled_modules,"routines")) && <p><Link href="/workspace/lunch-media">午餐點歌／影音 →</Link></p>}
