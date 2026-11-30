@@ -2,10 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {historyPage,historyTerm,passportHistoryLabel,readingHistoryLabel} from '../lib/learning-history';
+import {historyPage,historyTerm,passportHistoryLabel,readingHistoryLabel,homeworkHistoryLabel} from '../lib/learning-history';
+import {HomeworkHistoryTable} from '../app/workspace/history/homework/view';
 import {HistoryMatrices} from '../app/workspace/history/view';
 const old={id:'old',name:'舊學期',start_date:'2026-09-01',end_date:'2027-01-20',active:false};
 const current={...old,id:'current',active:true};
+test('historical homework distinguishes every saved state from an absent record and labels removed work',()=>{
+ for(const [status,label] of [['missing','未交'],['pending','待確認'],['correction','未訂正完成'],['completed','已完成']] as const)assert.equal(homeworkHistoryLabel(status),label);
+ assert.equal(homeworkHistoryLabel(undefined),'未登記');assert.equal(homeworkHistoryLabel('invalid'),'紀錄需檢查');
+ const html=renderToStaticMarkup(React.createElement(HomeworkHistoryTable,{
+  assignments:[{id:'a',workbook_id:'b',content:'1–3',contact_day:'2026-09-01',due_day:'2026-09-02',archived:true},{id:'c',workbook_id:'b',content:'4–6',contact_day:'2026-09-02',due_day:'2026-09-03',archived:false}],
+  books:[{id:'b',subject:'數學',name:'習作',archived:true}],checks:[{assignment_id:'a',status:'pending'}],
+ }));
+ for(const text of ['作業已移除','簿本已停用','待確認','未登記','2026-09-01','2026-09-02'])assert.ok(html.includes(text),text);
+ assert.doesNotMatch(html,/<(button|input|form|select)\b/);
+});
 test('history selection never substitutes another term for an unknown requested term',()=>{
  assert.equal(historyTerm([old,current],undefined).term?.id,'current');
  assert.equal(historyTerm([old,current],'old').term?.id,'old');

@@ -71,6 +71,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
       {((process.env.PILOT_PASSPORTS_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,'passport'))||(process.env.PILOT_READING_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,'reading')))&&<p><Link href="/workspace/history">歷史學期：護照與閱讀（唯讀） →</Link></p>}
       {((process.env.PILOT_HOMEWORK_CHECKS_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"homework"))||(process.env.PILOT_PASSPORTS_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"passport"))||(process.env.PILOT_READING_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"reading"))) && <p><Link href="/workspace/debts">待完成總覽 →</Link></p>}
       {process.env.PILOT_HOMEWORK_CHECKS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"homework") && <p><Link href="/workspace/homework">作業檢核 →</Link></p>}
+      {process.env.PILOT_HOMEWORK_CHECKS_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,'homework')&&<p><Link href="/workspace/history/homework">歷史學期：學生作業紀錄（唯讀） →</Link></p>}
       {process.env.PILOT_CONTACT_BOOK_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"homework") && <p><Link href="/workspace/contact-book">聯絡簿 →</Link></p>}
       {process.env.PILOT_WORKBOOKS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"homework") && <p><Link href="/workspace/workbooks">簿本管理 →</Link></p>}
       {process.env.PILOT_CALENDAR_ENABLED === "true" && <p><Link href="/workspace/calendar">學期與行事曆 →</Link></p>}
