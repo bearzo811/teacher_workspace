@@ -1,4 +1,4 @@
-import type {Term} from './calendar';
+import {validDate,type Term} from './calendar';
 import {readingStatuses} from './reading';
 import {homeworkStatuses} from './homework';
 export const historyPageSize=25;
@@ -10,6 +10,7 @@ export function historyTerm(terms:readonly Term[],requested:string|undefined){
 export function passportHistoryLabel(completed:boolean|undefined){return completed===undefined?'未登記':completed?'已完成':'未開始';}
 export function readingHistoryLabel(status:string|undefined){return status===undefined?'未登記':readingStatuses.find(s=>s.id===status)?.name??'紀錄需檢查';}
 export function homeworkHistoryLabel(status:string|undefined){return status===undefined?'未登記':homeworkStatuses.find(s=>s.id===status)?.name??'紀錄需檢查';}
+export function historyDay(term:Term,value:string|undefined){const day=value===undefined?term.start_date:value;return validDate(day)&&day>=term.start_date&&day<=term.end_date?day:null;}
 export type HistoryStudent={id:string;seat:number;name:string;deleted_at:string|null};
 export type HistoryPlan={id:string;name:string;first_week:number;last_week:number;archived:boolean};
 export type PassportHistory={passport_id:string;student_id:string;week:number;completed:boolean};

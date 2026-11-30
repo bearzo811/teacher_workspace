@@ -46,6 +46,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
  const title=(item:Assignment)=>{const book=books.find(book=>book.id===item.workbook_id);return `${book?.subject??""}／${book?.name??"簿本"} ${item.content}`;};
  return <main style={{maxWidth:1000,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace">← 返回工作台</Link><h1>聯絡簿</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history/contact-book">查看歷史學期聯絡簿（唯讀）</Link></p>
   <form method="get"><label>聯絡簿日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required style={input}/></label> <button>查看日期</button></form>
   {params.notice==="saved"&&<p role="status">已儲存。</p>}
   {params.error&&<p role="alert">無法儲存。請確認模組已開啟、日期是啟用學期的上課日、簿本可用且內容未超過限制。學期最後一天沒有後續上課日時，不能新增作業。每日最多保留 50 項（含移除）。</p>}

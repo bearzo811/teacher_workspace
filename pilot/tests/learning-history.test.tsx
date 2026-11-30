@@ -2,11 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
-import {historyPage,historyTerm,passportHistoryLabel,readingHistoryLabel,homeworkHistoryLabel} from '../lib/learning-history';
+import {historyPage,historyTerm,passportHistoryLabel,readingHistoryLabel,homeworkHistoryLabel,historyDay} from '../lib/learning-history';
+import {ContactHistoryContent} from '../app/workspace/history/contact-book/view';
 import {HomeworkHistoryTable} from '../app/workspace/history/homework/view';
 import {HistoryMatrices} from '../app/workspace/history/view';
 const old={id:'old',name:'舊學期',start_date:'2026-09-01',end_date:'2027-01-20',active:false};
 const current={...old,id:'current',active:true};
+test('contact history rejects invalid and out-of-term dates instead of silently changing dates',()=>{
+ assert.equal(historyDay(old,undefined),'2026-09-01');
+ assert.equal(historyDay(old,'2027-01-20'),'2027-01-20');
+ for(const day of ['','2026-08-31','2027-01-21','2026-09-31','2026-9-1','bad'])assert.equal(historyDay(old,day),null,day);
+});
+test('contact history distinguishes unsaved and blank notes, escapes page content and never offers editing',()=>{
+ const render=(notes:string|null)=>renderToStaticMarkup(React.createElement(ContactHistoryContent,{notes,assignments:[{id:'a',workbook_id:'b',content:'1–3',due_day:'2026-09-02',archived:true,blocks_break:false,blocks_shop:true}],books:[{id:'b',subject:'國語',name:'習作',archived:true}]}));
+ assert.match(render(null),/沒有保存的聯絡事項/);assert.match(render(''),/內容為空白/);
+ const html=render('<script>wrong()</script>\n帶剪刀');
+ for(const text of ['&lt;script&gt;','帶剪刀','作業已移除','簿本已停用','不影響下課、影響商店','2026-09-02'])assert.ok(html.includes(text),text);
+ assert.doesNotMatch(html,/<(script|form|button|input|select)\b/);
+});
 test('historical homework distinguishes every saved state from an absent record and labels removed work',()=>{
  for(const [status,label] of [['missing','未交'],['pending','待確認'],['correction','未訂正完成'],['completed','已完成']] as const)assert.equal(homeworkHistoryLabel(status),label);
  assert.equal(homeworkHistoryLabel(undefined),'未登記');assert.equal(homeworkHistoryLabel('invalid'),'紀錄需檢查');
