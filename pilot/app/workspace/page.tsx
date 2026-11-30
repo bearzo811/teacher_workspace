@@ -63,6 +63,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
       {process.env.PILOT_HOMEWORK_REWARDS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/rewards/homework-automation">作業完成自動獎勵 →</Link></p>}
       {process.env.PILOT_PASSPORT_OVERDUE_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/rewards/passport-overdue">護照每日逾期扣點 →</Link></p>}
       {process.env.PILOT_HOMEWORK_OVERDUE_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/rewards/homework-overdue">作業未交一次性扣點 →</Link></p>}
+      {(process.env.PILOT_PASSPORT_OVERDUE_ENABLED==='true'||process.env.PILOT_HOMEWORK_OVERDUE_ENABLED==='true')&&moduleEnabled(classroom.enabled_modules,'rewards')&&<p><Link href="/workspace/rewards/health">自動扣點結算檢查 →</Link></p>}
       {process.env.PILOT_SHOP_CATALOG_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/shop">商品管理 →</Link></p>}
       {process.env.PILOT_BACKPACK_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/backpacks">學生背包與核銷 →</Link></p>}
       {process.env.PILOT_PASSPORTS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"passport") && <p><Link href="/workspace/passports">護照 →</Link></p>}
