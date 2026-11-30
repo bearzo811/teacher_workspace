@@ -32,6 +32,7 @@ test('historical learning records remain own-class readable but inactive terms c
   await db.exec('reset role');await db.query("insert into pilot_homework_checks(class_id,assignment_id,student_id,status) values($1,$2,$3,'pending')",[room,assignment,student]);await db.query('update pilot_assignments set archived=true where id=$1',[assignment]);await login(a);
   const next=(await db.query<{id:string}>("select create_pilot_term($1,'新學期','2027-02-01','2027-06-30') id",[room])).rows[0].id;
   await db.query('select activate_pilot_term($1)',[next]);await db.query('select archive_pilot_student($1)',[student]);
+  assert.deepEqual((await db.query<{id:string}>('select id from pilot_terms where class_id=$1 and active',[room])).rows,[{id:next}]);
   assert.deepEqual((await db.query<{day:string;absent:boolean}>("select day::text,absent from pilot_attendance where class_id=$1 order by day",[room])).rows,[{day:'2026-08-28',absent:false},{day:'2026-08-29',absent:true}]);
   for(const table of ['pilot_students','pilot_passport_checks','pilot_reading_checks','pilot_assignments','pilot_homework_checks','pilot_contact_days','pilot_routine_checks','pilot_return_checks'])assert.equal((await db.query(`select * from ${table} where class_id=$1`,[room])).rows.length,1,table);
   await assert.rejects(db.query("select save_pilot_contact_notes($1,$2,'2026-09-01','不應修改')",[room,term]),/Active school day required/);
@@ -39,6 +40,7 @@ test('historical learning records remain own-class readable but inactive terms c
   await assert.rejects(db.query('select set_pilot_passport_check($1,$2,$3,3,false)',[room,plan,student]),/access denied/i);
   await assert.rejects(db.query("select set_pilot_reading_check($1,$2,$3,'newspaper','2026-09-01','not_started')",[room,term,student]),/access denied/i);
   await login(b);await db.query('select register_pilot_teacher()');
+  await assert.rejects(db.query('select activate_pilot_term($1)',[term]),/access denied/i);
   for(const table of ['pilot_terms','pilot_students','pilot_passport_checks','pilot_reading_checks','pilot_assignments','pilot_homework_checks','pilot_contact_days','pilot_attendance','pilot_routine_checks','pilot_return_checks'])assert.equal((await db.query(`select * from ${table} where class_id=$1`,[room])).rows.length,0,table);
   await db.exec('reset role;set role anon');await assert.rejects(db.query('select * from pilot_reading_checks'),/permission denied/i);
  }finally{await db.close();}
