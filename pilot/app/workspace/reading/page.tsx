@@ -18,6 +18,7 @@ export default async function Reading({searchParams}:{searchParams:Promise<{noti
  const statuses=new Map((checks?.data??[]).map(row=>[`${row.student_id}:${row.kind}:${row.month}`,row.status]));
  return <main style={{maxWidth:1400,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace">← 返回工作台</Link><h1>閱讀／讀報</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history">查看歷史學期（唯讀）</Link></p>
   {params.notice==="saved"&&<p role="status">閱讀紀錄已儲存。</p>}{params.error&&<p role="alert">未能儲存，請確認模組、啟用學期、月份與學生仍可使用，再重試。</p>}
   {unavailable?<p role="alert">資料載入失敗，暫不顯示矩陣與操作，避免誤判。</p>:!enabled?<p>請先在工作台開啟「閱讀／讀報」。</p>:!term?<p>請先建立並啟用學期。</p>:<>
    <p>{term.name}｜依啟用學期日期自動列出月份，7、8 月除外，跨年包含 1 月。沿用閱讀三態：未開始、缺家長、已完成；當月未結束不算逾期。</p>

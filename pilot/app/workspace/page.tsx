@@ -68,6 +68,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
       {process.env.PILOT_BACKPACK_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"rewards") && <p><Link href="/workspace/backpacks">學生背包與核銷 →</Link></p>}
       {process.env.PILOT_PASSPORTS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"passport") && <p><Link href="/workspace/passports">護照 →</Link></p>}
       {process.env.PILOT_READING_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"reading") && <p><Link href="/workspace/reading">閱讀／讀報 →</Link></p>}
+      {((process.env.PILOT_PASSPORTS_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,'passport'))||(process.env.PILOT_READING_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,'reading')))&&<p><Link href="/workspace/history">歷史學期：護照與閱讀（唯讀） →</Link></p>}
       {((process.env.PILOT_HOMEWORK_CHECKS_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"homework"))||(process.env.PILOT_PASSPORTS_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"passport"))||(process.env.PILOT_READING_ENABLED === "true"&&moduleEnabled(classroom.enabled_modules,"reading"))) && <p><Link href="/workspace/debts">待完成總覽 →</Link></p>}
       {process.env.PILOT_HOMEWORK_CHECKS_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"homework") && <p><Link href="/workspace/homework">作業檢核 →</Link></p>}
       {process.env.PILOT_CONTACT_BOOK_ENABLED === "true" && moduleEnabled(classroom.enabled_modules,"homework") && <p><Link href="/workspace/contact-book">聯絡簿 →</Link></p>}

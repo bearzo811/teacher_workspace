@@ -27,6 +27,7 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
  const maxWeek=term?Math.min(25,termWeek(term.end_date,term)??25):25;const current=term?termWeek(taipeiToday(),term):null;
  return <main style={{maxWidth:1400,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace">← 返回工作台</Link><h1>護照</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history">查看歷史學期（唯讀）</Link></p>
   {params.notice==="saved"&&<p role="status">護照已儲存。</p>}{params.error&&<p role="alert">未能儲存，請確認模組、啟用學期、名稱是否重複及週次範圍，再重試。</p>}
   {unavailable?<p role="alert">資料載入失敗，暫不顯示完成狀態與操作，避免誤判。</p>:!enabled?<p>請先在工作台開啟「護照」。</p>:!term?<p>請先建立並啟用學期。</p>:<>
    <p>{term.name}｜{current?`目前第 ${current} 週`:"今天不在此學期期間"}。兩種狀態：未開始、已完成。可記錄提前完成的週次；當週及過去未完成項目會列入下課／商店資格判定。</p>
