@@ -36,3 +36,10 @@ test('offline saved-file inspection catches foreign students, unbalanced ledgers
  assert.ok(inspectClassExport(make({...tables,pilot_reward_balances:[tables.pilot_reward_balances[0],tables.pilot_reward_balances[0]]}),classId).problems.some(p=>p.includes('重複')));
  assert.ok(inspectClassExport(make({...tables,pilot_students:[{...tables.pilot_students[0],class_id:student}]}),classId).problems.some(p=>p.includes('其他班級')));
 });
+test('new homework history export revision keeps older files valid and requires its new tables',()=>{
+ const names=['pilot_homework_check_history','pilot_homework_overdue_settings','pilot_homework_overdue_runs','pilot_homework_overdue_entries'];
+ const tables=Object.fromEntries(['pilot_students',...names].map(name=>[name,[]]));
+ const data={...envelope({schema_revision:44,tables}),counts:Object.fromEntries(Object.keys(tables).map(name=>[name,0]))};
+ assert.equal(validClassExport(data,classId),true);assert.equal(validClassExport(envelope(),classId),true);
+ for(const missing of names){const subset=Object.fromEntries(Object.entries(tables).filter(([name])=>name!==missing));const incomplete={...envelope({schema_revision:44,tables:subset}),counts:Object.fromEntries(Object.keys(subset).map(name=>[name,0]))};assert.equal(validClassExport(incomplete,classId),false);}
+});

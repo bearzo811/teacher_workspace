@@ -1,5 +1,7 @@
 # Class readiness and manual business export
 
+2026-11-30 local development: the application validator and isolated verifier additionally support schema revision 44 / 57 business tables for the prepared homework-overdue migration. Cloud remains through 0043, exporting revision 41 / 53 tables; neither 0044 nor its cron definition has been applied. Old export files remain supported without conversion.
+
 Latest acceptance (2026-11-26): the user manually saved/reselected the cloud export and reported PASS: 2 students including removed students, 294 rows, matching fingerprint/counts/ledger balances. This supersedes the earlier pending manual-file notes below. The actual user file has not been supplied to the local restore verifier; do not claim that particular file has been restored. See M1_Isolated_Restore.md for the separate synthetic isolated-restore evidence.
 
 2026-11-25: 0042 was explicitly approved and applied to the isolated pilot; `PILOT_CLASS_EXPORTS_ENABLED=true`. a6e6d54 deployed Ready as dpl_2486B1xJxwspBo8c3yNTED3cWX2k, canonical pilot alias verified. 47 tests passed; targeted export/SQL checks and production build also passed after numeric-bound hardening. This is a manual export foundation, not automated backup or a completed restore workflow.

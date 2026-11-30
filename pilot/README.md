@@ -16,7 +16,7 @@
 - 本機依賴可由父目錄解析；雲端部署前須確認本目錄的獨立 lockfile 已提交。
 - `vercel.json` 沒有 Cron；舊站的扣點排程不得複製到新版。
 - 新版使用獨立 `teacher-pilot-auth` cookie，伺服器驗證使用者且禁止共用快取；環境檢查只接受新版 Supabase URL 與 publishable key，不能將舊站或高權限 key 當成替代品。
-- OAuth 與註冊部署步驟見 [supabase/README.md](supabase/README.md)。最新逐模組驗收限制見 `../docs/architecture/2026-11-11-saas/`；雲端業務 migration 至 0042。
+- OAuth 與註冊部署步驟見 [supabase/README.md](supabase/README.md)。最新逐模組驗收限制見 `../docs/architecture/2026-11-11-saas/`；雲端 migration 至 0043，0044 作業未交引擎及 0045 排程僅完成本機準備，尚未套用。
 
 ## 舊站回歸基準
 
