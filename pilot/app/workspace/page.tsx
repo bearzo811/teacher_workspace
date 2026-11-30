@@ -40,7 +40,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
     {params.error === "modules" && <p role="alert">功能選擇未能儲存，請稍後重試。</p>}
     {!allowed && <p>{unavailable ? "新版資料庫尚未完成設定或連線失敗，請稍後重試。" : "請使用 Google 帳號；若帳號已被停用，請聯絡管理者。"}</p>}
     {readError && <p role="alert">資料暫時無法載入，請重新整理；目前不顯示建立表單，避免重複建立。</p>}
-    {params.error && <p role="alert">{params.error === "student" ? "學生資料未能儲存：請確認座號未重複、名冊未滿 15 人，再重試。" : params.error === "restore" ? "無法復原：請確認名冊未滿 15 人，且原座號沒有被使用。" : params.error === "archive" ? "學生尚未移除，請稍後重試。" : params.error === "confirm" ? "請先勾選確認移除；資料會保留供復原。" : params.error === "rename" ? "班級名稱未能儲存，請稍後重試。" : params.error === "create" ? "班級未能建立：每人限一個使用中的班級，請重新整理確認。" : params.error === "logout" ? "登出未完成，請重試。" : "請檢查輸入內容後重試。"}</p>}
+    {params.error && params.error !== "modules" && <p role="alert">{params.error === "student" ? "學生資料未能儲存：請確認座號未重複、名冊未滿 15 人，再重試。" : params.error === "restore" ? "無法復原：請確認名冊未滿 15 人，且原座號沒有被使用。" : params.error === "archive" ? "學生尚未移除，請稍後重試。" : params.error === "confirm" ? "請先勾選確認移除；資料會保留供復原。" : params.error === "rename" ? "班級名稱未能儲存，請稍後重試。" : params.error === "create" ? "班級未能建立：每人限一個使用中的班級，請重新整理確認。" : params.error === "logout" ? "登出未完成，請重試。" : "請檢查輸入內容後重試。"}</p>}
     {allowed && !readError && !classroom && <form action={createClass}>
       <label>班級名稱 <input name="name" required maxLength={80} placeholder="例如：四年甲班" style={{ padding: 10, maxWidth: "100%" }} /></label>
       {moduleSelectionReady && <ModuleFields />}
