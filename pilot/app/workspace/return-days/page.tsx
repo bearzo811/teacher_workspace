@@ -23,6 +23,7 @@ export default async function ReturnDays({searchParams}:{searchParams:Promise<{d
  const unavailable=classes.error||days?.error||students?.error||attendance?.error||checks?.error||terms?.error||overrides?.error;
  const selected=days?.data?.find(item=>item.day===day);const conflict=term&&schoolDay(day,term,overrides?.data??[]);const canEdit=selected?.enabled&&!conflict;
  return <main style={{maxWidth:1100,margin:"auto",padding:24,lineHeight:1.8}}><Link href="/workspace">← 返回工作台</Link><h1>返校日</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history/routines">查看學生歷史任務（唯讀）</Link></p>
   <form method="get"><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required/></label> <button>查看返校日</button></form>
   {params.notice==="saved"&&<p role="status">返校日已儲存。</p>}{params.error&&<p role="alert">未能儲存。請確認日期、名冊、出缺席、模組與設定筆數；啟用學期上課日應使用一般每日任務。</p>}
   <p>返校日不會改變學期起訖、週次或作業繳交日。只有「上午打掃、交暑假作業」，出缺席仍<Link href={`/workspace/attendance?day=${day}`}>獨立設定</Link>。</p>
@@ -36,6 +37,6 @@ export default async function ReturnDays({searchParams}:{searchParams:Promise<{d
    </section>;})}
    <details><summary>已建立日期（{days?.data?.length??0}）</summary><ul>{days?.data?.map(item=><li key={item.day}><Link href={`/workspace/return-days?day=${item.day}`}>{item.day} {item.label}（{item.enabled?"啟用":"關閉"}）</Link></li>)}</ul></details>
   </>}
-  <p>{process.env.PILOT_ROUTINE_REWARDS_ENABLED==="true"?"僅老師端記錄；本班若另行啟用生活任務自動獎勵，今天新完成會給金幣與 XP，取消會回沖，過去／未來紀錄不發新獎勵。尚不開放學生大屏操作。":"此階段僅老師端記錄，不發扣金幣、XP，也不開放學生大屏操作。"}未確認出缺席者暫按出席，請假者原完成紀錄保留。</p>
+  <p>{process.env.PILOT_ROUTINE_REWARDS_ENABLED==='true'?'本班若另行啟用生活任務自動獎勵，今天新完成會給金幣與 XP，取消會回沖，過去／未來紀錄不發新獎勵。':'目前不啟用生活任務自動獎勵。'}{process.env.PILOT_DISPLAY_ROUTINES_ENABLED==='true'&&process.env.PILOT_DISPLAY_CONTACT_ENABLED==='true'?'已配對且有效的白板，可依當日設定登記完成。':'目前未開放白板完成登記。'}未確認出缺席者暫按出席，請假者原完成紀錄保留。</p>
  </main>;
 }

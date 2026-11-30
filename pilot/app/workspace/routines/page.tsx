@@ -27,6 +27,7 @@ export default async function Routines({searchParams}:{searchParams:Promise<{day
  const school=term&&schoolDay(day,term,overrides?.data??[]);
  return <main style={{maxWidth:1200,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace">← 返回工作台</Link><h1>每日任務</h1><p>{classroom?.name}</p>
+  <p><Link href="/workspace/history/routines">查看學生歷史任務（唯讀）</Link></p>
   {process.env.PILOT_RETURN_DAYS_ENABLED==="true"&&<p><Link href={`/workspace/return-days?day=${day}`}>返校日專屬任務與設定 →</Link></p>}
   <form method="get"><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required style={{padding:8}}/></label> <button>查看任務</button></form>
   {params.notice==="saved"&&<p role="status">任務已儲存。</p>}{params.error&&<p role="alert">未能儲存，請確認模組、學期、上課日與出缺席，再重試；抄聯絡簿需先建立當日聯絡簿。</p>}
