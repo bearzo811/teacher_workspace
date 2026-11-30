@@ -38,7 +38,13 @@ export async function updateTerm(form: FormData) {
 }
 export async function activateTerm(form: FormData) {
   const client = await teacher();
-  done((await client.rpc("activate_pilot_term", { target_term: id(form,"termId") })).error);
+  const target_term=id(form,'termId');
+  if(process.env.PILOT_TERM_SWITCH_GUARD_ENABLED==='true'){
+    const expected_version=id(form,'termVersion');
+    const result=await client.rpc('activate_pilot_term_checked',{target_term,expected_version});
+    if(result.error?.code==='40001')redirect(`/workspace/calendar?term=${target_term}&error=changed`);
+    done(result.error);
+  }else done((await client.rpc('activate_pilot_term',{target_term})).error);
 }
 export async function setDay(form: FormData) {
   const client = await teacher();

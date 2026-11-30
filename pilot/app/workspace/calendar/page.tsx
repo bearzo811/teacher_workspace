@@ -27,7 +27,11 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
   if (classes.error) return <main><Link href="/workspace">返回工作台</Link><p role="alert">班級暫時無法載入，請稍後重試。</p></main>;
   const classroom = classes.data?.[0];
   if (!classroom) redirect("/workspace");
-  const terms = await client.from("pilot_terms").select("*",{count:'exact'}).eq("class_id",classroom.id).order("start_date",{ascending:false}).order('id').range(0,29);
+  const guarded=process.env.PILOT_TERM_SWITCH_GUARD_ENABLED==='true';
+  const switchContext=guarded?await client.rpc('get_pilot_term_switch_context',{target_class:classroom.id}):null;
+  const switchVersion=typeof switchContext?.data?.version==='string'?switchContext.data.version:null;
+  const contextTerms=Array.isArray(switchContext?.data?.terms)?switchContext.data.terms:null;
+  const terms = guarded?{data:contextTerms,error:switchContext?.error??(!contextTerms||!switchVersion?{message:'Missing switch context'}:null),count:contextTerms?.length??0}:await client.from("pilot_terms").select("*",{count:'exact'}).eq("class_id",classroom.id).order("start_date",{ascending:false}).order('id').range(0,29);
   const list = (terms.data ?? []) as Term[];
   const today = taipeiToday();
   const selection=termView(list,params.term,params.month,today),selected=selection.term;
@@ -44,7 +48,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
     {params.notice === "saved" && <p role="status">設定已儲存。</p>}
     {params.notice === "event" && <p role="status">活動設定已儲存。</p>}
     {params.error === "event" && <p role="alert">活動未能儲存，請檢查名稱、日期與數量上限後重試。</p>}
-    {params.error && params.error !== "event" && <p role="alert">{params.error === "input" ? "請檢查名稱與日期：結束不得早於開始，學期最多 367 天。" : "無法儲存。請確認日期在學期內；縮短學期前，請先還原範圍外的放假／補課設定。每班最多保留 30 個學期。"}</p>}
+    {params.error && params.error !== "event" && <p role="alert">{params.error==='changed'?'學期設定已在其他分頁更新，這次沒有切換。請重新確認後再啟用。':params.error === "input" ? "請檢查名稱與日期：結束不得早於開始，學期最多 367 天。" : "無法儲存。請確認日期在學期內；縮短學期前，請先還原範圍外的放假／補課設定。每班最多保留 30 個學期。"}</p>}
     <form method="get">{selected && <input type="hidden" name="term" value={selected.id} />}<label>顯示月份 <input type="month" name="month" defaultValue={month} min="2000-01" max="2100-12" required style={input} /></label> <button>查看月份</button></form>
     {unavailable ? <p role="alert">學期／月份無效或行事曆無法完整載入，目前不開放修改，也不改查其他學期。<Link href="/workspace/calendar">重新選擇</Link></p> : <>
       <details open={!list.length}><summary>建立新學期</summary><p>起訖日可為任意星期。第一個學期自動啟用；新學期需另外啟用，舊紀錄會保留。</p>
@@ -55,7 +59,7 @@ export default async function Calendar({ searchParams }: { searchParams: Promise
       <nav aria-label="選擇學期" style={{display:"flex",flexWrap:"wrap",gap:16}}>{list.map(term => <Link key={term.id} href={`/workspace/calendar?term=${term.id}`} aria-current={selected?.id===term.id?"page":undefined}>{term.name}{term.active?"（目前啟用）":""}</Link>)}</nav>
       {selected && <section>
         <h2>{selected.name}</h2><p>{selected.start_date} ～ {selected.end_date} {selected.active?"｜目前啟用":"｜歷史／未啟用學期"}</p>
-        {!selected.active && <><ActivationReview name={selected.name}/><form action={activateTerm}><input type="hidden" name="termId" value={selected.id} /><Submit>啟用此學期</Submit></form></>}
+        {!selected.active && <><ActivationReview name={selected.name}/>{guarded&&(switchContext?.error||!switchVersion)?<p role="alert">學期切換狀態無法確認，暫不開放啟用，請重新整理。</p>:<form action={activateTerm}><input type="hidden" name="termId" value={selected.id} />{guarded&&<input type="hidden" name="termVersion" value={switchVersion??''}/>}<Submit>啟用此學期</Submit></form>}</>}
         <p><Link href={`/workspace/history/contact-book?term=${selected.id}`}>查閱聯絡簿</Link> · <Link href={`/workspace/history/homework?term=${selected.id}`}>查閱學生作業</Link> · <Link href={`/workspace/history?term=${selected.id}`}>查閱護照／閱讀</Link>（唯讀）</p>
         <details><summary>修改此學期</summary><form action={updateTerm}><input type="hidden" name="termId" value={selected.id} /><TermInputs term={selected} /><Submit>儲存學期</Submit></form></details>
         <p>今天（台灣時間）：{today}｜{week===null?"不在此學期內":`第 ${week} 週`}{schoolDay(today,selected,days)?"・上課日":"・非上課日"}｜下一個上課日：{nextSchoolDay(today,selected,days) ?? "此學期內無後續上課日"}</p>
