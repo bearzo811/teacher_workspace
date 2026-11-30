@@ -36,3 +36,5 @@
 從專案根目錄執行 `node --import tsx --test pilot/tests/*.test.ts`，再執行 `npm --prefix pilot run build`。
 
 隔離還原工具：`node --import tsx pilot/scripts/verify-class-export.ts FILE SHA256_FROM_EXPORT_RECEIPT`。只在全新的記憶體資料庫驗證，沒有雲端還原功能；SHA-256 須使用原匯出紀錄的指紋。不要把學生資料檔提交到 Git。
+
+本機加密備份工具：`pilot/scripts/encrypted-class-backup.ts` 提供 key／encrypt／verify／rotate，verify 解密後直接執行隔離還原，不輸出明文；rotate 換金鑰並保留舊檔。金鑰必須在專案外分開保管，既有檔案不覆寫。操作與限制見 `../docs/architecture/2026-11-11-saas/M4_Encrypted_Local_Backup.md`；每日雲端自動備份尚未啟用。
