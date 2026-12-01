@@ -98,6 +98,20 @@ begin
  execute replace(definition,needle,$n$if exists(select 1 from pilot_private.class_erasure_requests where class_id=target_class and restored_at is null) then raise exception 'Use erasure restoration within 30 days' using errcode='23514';end if;
  if class_action='pause' then$n$);
 end $$;
+-- A request waiting for the teacher lock must recheck account access after
+-- an account-deletion transaction disables the teacher ahead of it.
+do $$
+declare definition text;needle text;
+begin
+ definition:=pg_get_functiondef('public.create_pilot_class(text)'::regprocedure);
+ needle:='perform pg_advisory_xact_lock(hashtextextended(owner::text, 0));';
+ if position(needle in definition)=0 then raise exception 'Unexpected class creation lock';end if;
+ execute replace(definition,needle,needle||' perform pilot_private.require_teacher();');
+ definition:=pg_get_functiondef('public.change_pilot_class_state(uuid,text,timestamptz,uuid,text)'::regprocedure);
+ needle:='perform pg_advisory_xact_lock(hashtextextended(teacher::text,0));';
+ if position(needle in definition)=0 then raise exception 'Unexpected class state lock';end if;
+ execute replace(definition,needle,needle||' perform pilot_private.require_teacher();');
+end $$;
 -- CASCADE only inside class-owned business graphs, never from teacher actor IDs.
 -- Teacher and class deletion remain inaccessible except through the private worker.
 do $$
