@@ -8,7 +8,7 @@ import {planDuty,nineStudentDutyTemplate,type DutyStudent} from '../lib/duty';
 import {createHash} from 'node:crypto';
 import {validClassExport,inspectClassExport} from '../lib/class-export';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
-import {swapDutyDraft} from '../lib/duty-swap';
+import {swapDutyDraft,assignDutyDraft} from '../lib/duty-swap';
 import {preservePublishedDuty,type PublishedDutyContext} from '../lib/duty-published';
 
 for (const management of [false, true]) test(`Google registration boundaries (roster management ${management ? "enabled" : "disabled"})`, async () => {
@@ -1476,6 +1476,13 @@ for (const management of [false, true]) test(`Google registration boundaries (ro
      assert.equal(actual.student_id,onlyTwo.assignments![i].student_id,'only the chosen two slots change');
     }
     await assert.rejects(publishDuty(inherited,'a0000000-0000-0000-0000-000000000004',2,'2026-11-30'),/changed/);
+    await db.query('select public.restore_pilot_student($1)',[addedDutyStudent]);
+    const withIdle=(await db.query<{p:PublishedDutyContext}>("select public.get_pilot_duty_planning($1,$2,'2026-11-30') p",[cf,ft])).rows[0].p;
+    const reassigned=assignDutyDraft(onlyTwo.assignments!,nineStudentDutyTemplate,withIdle.students,firstSwap,addedDutyStudent);assert.ok(reassigned.assignments);
+    await publishDuty(reassigned.assignments,'a0000000-0000-0000-0000-000000000005',3,'2026-11-30',withIdle.students);
+    const assignedMonth=(await db.query<{p:{assignments:{day:string;job_id:string;slot:number;student_id:string}[]}}>("select public.get_pilot_duty_month($1,$2,'2026-11-01') p",[cf,ft])).rows[0].p.assignments;
+    assert.equal(assignedMonth.find(r=>r.day===inherited[firstSwap].day&&r.job_id===inherited[firstSwap].job_id&&r.slot===inherited[firstSwap].slot)?.student_id,addedDutyStudent,'teacher may assign an idle roster member without adding a work slot');
+    await db.query('select public.archive_pilot_student($1)',[addedDutyStudent]);
     await login(a);assert.deepEqual((await db.query("select * from public.pilot_duty_plans where class_id=$1",[cf])).rows,[]);
     await assert.rejects(db.query("select public.get_pilot_duty_month($1,$2,'2026-11-01')",[cf,ft]),/access denied/);
     await assert.rejects(publishDuty(),/access denied/);
