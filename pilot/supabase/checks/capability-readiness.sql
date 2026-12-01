@@ -22,6 +22,7 @@ with homework_tables as (
  'rotation_trigger',exists(select 1 from pg_trigger where tgrelid=to_regclass('public.pilot_terms') and tgname='pilot_term_switch_version' and not tgisinternal and tgenabled='O'),
  'teacher_context',coalesce(has_function_privilege('authenticated',to_regprocedure('public.get_pilot_term_switch_context(uuid)'),'execute'),false),
  'teacher_checked_switch',coalesce(has_function_privilege('authenticated',to_regprocedure('public.activate_pilot_term_checked(uuid,uuid)'),'execute'),false),
+ 'nonretrying_conflict',coalesce((select p.prosrc like '%errcode=''PT409''%' and p.prosrc not like '%errcode=''40001''%' from pg_proc p where p.oid=to_regprocedure('public.activate_pilot_term_checked(uuid,uuid)')),false),
  'unchecked_switch_denied',not coalesce(has_function_privilege('authenticated',to_regprocedure('public.activate_pilot_term(uuid)'),'execute'),false),
  'anonymous_context_denied',not coalesce(has_function_privilege('anon',to_regprocedure('public.get_pilot_term_switch_context(uuid)'),'execute'),false),
  'anonymous_switch_denied',not coalesce(has_function_privilege('anon',to_regprocedure('public.activate_pilot_term_checked(uuid,uuid)'),'execute'),false)

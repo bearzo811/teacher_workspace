@@ -11,7 +11,7 @@
 - 安裝 0045 私有 pg_cron：`teacher-pilot-homework-overdue-v1`，UTC `10 16 * * *`（台灣每日 00:10），command 僅呼叫私有 worker，active=true。沒有新增 HTTP 入口、憑證或 service-role。
 - 安裝後能力檢查兩項均 database_ready=true：四表與 RLS、追蹤欄位、教師限定入口、匿名禁止、私有 worker 不授權一般角色、學期版本表／觸發器與舊入口撤權均符合。
 - 查詢確認啟用作業扣點班級數為 0、扣款來源紀錄數為 0。沒有直接替任何班級啟用扣款。
-- Vercel pilot Production 的 `PILOT_HOMEWORK_OVERDUE_ENABLED`、`PILOT_TERM_SWITCH_GUARD_ENABLED` 設為 true，待新部署生效與網站驗收。
+- Vercel pilot Production 的 `PILOT_HOMEWORK_OVERDUE_ENABLED`、`PILOT_TERM_SWITCH_GUARD_ENABLED` 設為 true，已部署生效。
 
 ## 原資料一致性
 
@@ -25,6 +25,18 @@
 
 新增 `capability-upgrade.test.ts`：先建有學生、已移除學生、四態相關作業、出缺席與金幣帳本的 0043 資料庫，再升級 0044／0046，逐一核對所有既有欄位值不變。確認不自動啟用／扣款，歷史種子保留，revision 44 匯出能完整隔離還原，老師新切換入口可用且舊入口拒絕。完整 72 項測試通過。
 
+## 網站驗收結果
+
+第一輪 1132939 部署 Ready：dpl_5QDKPFZswrCAmDLUE3KrD565SKKx。老師扣點設定頁可載入，保存「未啟用」成功，沒有開啟班級扣款。
+
+雙分頁驗收發現 PostgREST 14 對自訂 40001 無限重試的真實問題，已另以 0047 修正八個業務版本衝突入口，沒有更改權限，詳見 M1_Version_Conflict_Fix.md。修正版本 1c4a48a 部署 Ready：dpl_84dDEKGiWM1fM9ZrHMpDvdrHrodF，固定網址 teacher-workspace-pilot.vercel.app 已指向此版。
+
+修正後實際用兩個分頁驗證：第一頁切換成功，第二頁提交舊版本會回到 `error=changed`，明示「這次沒有切換」，不再卡住。最後恢復原「驗收上學期（虛構）」為唯一啟用學期。保留兩個明確命名的未啟用測試學期：切換驗收乙／丙（虛構），沒有刪除其他資料。
+
+最後再次核對啟用作業扣點班級數 0、扣款紀錄 0。既有卡住 PID 2158349 已自行結束，沒有執行被拒絕的終止操作，不需再取得終止授權。本輪完整回歸增至 73 項通過，Vercel production build 與固定別名確認成功。
+
+驗收畫面保存在 `/private/tmp/teacher-pilot-term-conflict-fixed-20261201.png`、`/private/tmp/teacher-pilot-overdue-settings-20261201.png`、`/private/tmp/teacher-pilot-cron-installed-20261201.png`。這些為本機暫存證據，不是雲端自動備份。
+
 ## 尚待驗收
 
-新部署與固定網址、老師設定頁、雙分頁過期切換、最後恢復原啟用學期。自然排程尚未實跑驗證，不能把建立 job 或手動呼叫冒充自然排程成功；既有本機扣款測試也不是線上實扣。
+自然排程尚未實跑驗證，不能把建立 job 或手動呼叫冒充自然排程成功；既有本機扣款測試也不是線上實扣。各班仍需老師自己確認啟用扣點。其他模組整日瀏覽器 smoke test、實體白板與每日自動備份不包含在這次完成範圍。
