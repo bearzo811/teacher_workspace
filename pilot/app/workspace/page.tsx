@@ -22,6 +22,11 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
     allowed = !result.error && result.data === true;
     unavailable = Boolean(result.error);
   }
+  if(process.env.PILOT_DATA_LIFECYCLE_ENABLED==='true'){
+    const lifecycle=await client.rpc('get_pilot_erasure_state');
+    if(lifecycle.error) return <main style={{padding:32}}><h1>班級狀態暫時無法確認</h1><p>請稍後重新整理，暫不提供建立或編輯操作。</p></main>;
+    if(lifecycle.data?.account_pending)redirect('/workspace/privacy');
+  }
   const moduleSelectionReady = process.env.PILOT_MODULE_SELECTION_ENABLED === "true";
   const classes = allowed ? await client.from("pilot_classes").select("*").is("deleted_at", null) : null;
   const classroom = classes?.data?.[0];
@@ -32,6 +37,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
   const managementReady = process.env.PILOT_ROSTER_MANAGEMENT_ENABLED === "true";
   return <main style={{ maxWidth: 900, margin: "auto", padding: "32px 24px", lineHeight: 1.8 }}>
     <p>Teacher Workspace ／ 小班試用版</p>
+    {process.env.PILOT_DATA_LIFECYCLE_ENABLED==='true'&&<p><Link href="/workspace/privacy">資料與帳號刪除</Link></p>}
     <h1>{allowed ? classroom?.name ?? "建立你的班級" : unavailable ? "註冊服務尚未就緒" : "目前無法使用此帳號"}</h1>
     <p>目前登入：{user.email}</p>
     <p><Link href="/guide">第一次使用導覽</Link> · <Link href="/demo">虛構班級試玩</Link></p>

@@ -4,7 +4,7 @@ import {join} from 'node:path';
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {defaultRewardRules} from "../lib/reward-rules";
-import {planDuty,nineStudentDutyTemplate,type DutyStudent} from '../lib/duty';
+import {planDuty,nineStudentDutyTemplate,type DutyStudent,type DutyAssignment} from '../lib/duty';
 import {createHash} from 'node:crypto';
 import {validClassExport,inspectClassExport} from '../lib/class-export';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
@@ -38,7 +38,7 @@ for (const management of [false, true]) test(`Google registration boundaries (ro
     }
     async function register() { return (await db.query<{ ok: boolean }>("select public.register_pilot_teacher() as ok")).rows[0].ok; }
     async function create(name: string) { return (await db.query<{ id: string }>("select public.create_pilot_class($1) as id", [name])).rows[0].id; }
-    async function add(classId: string, seat: number) { return db.query("select public.add_pilot_student($1,$2,$3)", [classId, seat, `測試學生${seat}`]); }
+    async function add(classId: string, seat: number) { return db.query<{add_pilot_student:string}>("select public.add_pilot_student($1,$2,$3)", [classId, seat, `測試學生${seat}`]); }
     await db.exec("set role anon");
     await assert.rejects(register(), /permission denied/);
     await assert.rejects(db.query("select * from public.pilot_classes"), /permission denied/);
@@ -1455,7 +1455,7 @@ for (const management of [false, true]) test(`Google registration boundaries (ro
     const swappedFuture=swapDutyDraft(futurePlan.assignments,nineStudentDutyTemplate,1,2);assert.ok(swappedFuture.assignments);
     await publishDuty(swappedFuture.assignments!,'a0000000-0000-0000-0000-000000000002',1,'2026-11-30');
     const swappedMonth=(await db.query<{p:{assignments:{day:string;job_id:string;slot:number;student_id:string}[]}}>("select public.get_pilot_duty_month($1,$2,'2026-11-01') p",[cf,ft])).rows[0].p;
-    for(const index of [1,2]){const row=swappedFuture.assignments![index];assert.equal(swappedMonth.assignments.find(a=>a.day===row.day&&a.job_id===row.job_id&&a.slot===row.slot)?.student_id,row.student_id,'teacher-approved draft swaps survive publication and month reads');}
+    for(const index of [1,2]){const row:DutyAssignment=swappedFuture.assignments![index];assert.equal(swappedMonth.assignments.find(a=>a.day===row.day&&a.job_id===row.job_id&&a.slot===row.slot)?.student_id,row.student_id,'teacher-approved draft swaps survive publication and month reads');}
     await assert.rejects(db.query("update public.pilot_duty_plans set revision=99 where id=$1",[published]),/permission denied/);
     const december=(await db.query<{p:{assignments:unknown[]}}>("select public.get_pilot_duty_month($1,$2,'2026-12-01') p",[cf,ft])).rows[0].p;
     assert.equal(december.assignments.length,4*17,'latest revision replaces future days without duplicate roles');

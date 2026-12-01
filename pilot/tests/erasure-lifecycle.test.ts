@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {testDatabase} from './helpers/database';
+test('explicit class and account erasure retain 30-day restoration, never purge pauses and remove class business data atomically',async()=>{
+ const {db,login,teacher}=await testDatabase('0051'),a=randomUUID(),b=randomUUID();
+ try {
+  await teacher(a);const ca=(await db.query<{id:string}>("select create_pilot_class_with_modules('A 虛構班',array['homework','rewards']) id")).rows[0].id;
+  const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[ca])).rows[0].id;
+  await db.query("select adjust_pilot_rewards($1,$2,$3,8,2,'虛構帳本')",[ca,student,randomUUID()]);
+  await teacher(b);const cb=(await db.query<{id:string}>("select create_pilot_class_with_modules('B 虛構班',array['rewards']) id")).rows[0].id;
+  await login(a);
+  await assert.rejects(db.query("select request_pilot_erasure($1,$2,'刪除班級','測試')",[cb,randomUUID()]),/access denied/);
+  await assert.rejects(db.query("select request_pilot_erasure($1,$2,'錯誤文字','測試')",[ca,randomUUID()]),/confirmation/);
+  const key=randomUUID();await db.query("select request_pilot_erasure($1,$2,'刪除班級','測試')",[ca,key]);await db.query("select request_pilot_erasure($1,$2,'刪除班級','測試')",[ca,key]);
+  const state=async()=>(await db.query<{v:{account_pending:any;classes:any[]}}>('select get_pilot_erasure_state() v')).rows[0].v;
+  const pending=(await state()).classes[0];assert.equal(pending.class_id,ca);
+  assert.equal((Date.parse(pending.purge_after)-Date.parse(pending.requested_at))/86400000,30);
+  assert.equal((await db.query('select * from pilot_reward_balances')).rows.length,0);
+  await assert.rejects(db.query("select change_pilot_class_state($1,'resume',(select deleted_at from public.pilot_classes where id=$1),$2,'繞過刪除')",[ca,randomUUID()]),/changed|30 days/);
+  await db.exec('reset role');
+  const sweep=async()=>(await db.query<{v:{classes:number;accounts:number}}>('select pilot_private.purge_expired_erasure() v')).rows[0].v;
+  assert.deepEqual(await sweep(),{classes:0,accounts:0});
+  await login(a);const restoreKey=randomUUID();await db.query('select restore_pilot_erasure($1,$2)',[pending.id,restoreKey]);await db.query('select restore_pilot_erasure($1,$2)',[pending.id,restoreKey]);
+  assert.equal((await state()).classes.length,0);assert.equal(Number((await db.query<{coin_net:string}>('select coin_net from pilot_reward_balances')).rows[0].coin_net),8);
+  // A paused class is not a deletion request, even after 30 days.
+  await db.query("select change_pilot_class_state($1,'pause',null,$2,'只暫停')",[ca,randomUUID()]);
+  await db.exec('reset role');await db.exec("create or replace function pilot_private.erasure_now() returns timestamptz language sql stable set search_path='' as $$ select now()+interval '31 days' $$");
+  assert.deepEqual(await sweep(),{classes:0,accounts:0});
+  await login(a);const accountKey=randomUUID();await db.query("select request_pilot_erasure(null,$1,'刪除帳號','測試')",[accountKey]);await db.query("select request_pilot_erasure(null,$1,'刪除帳號','測試')",[accountKey]);
+  const account=(await state()).account_pending;assert.ok(account);
+  await assert.rejects(db.query("select create_pilot_class('不可繼續用')"),/access denied/);
+  await db.query('select restore_pilot_erasure($1,$2)',[account.id,randomUUID()]);assert.equal((await state()).account_pending,null);
+  assert.equal((await db.query("select * from pilot_classes where deleted_at is null")).rows.length,0,'account restore leaves class paused');
+  await db.query("select request_pilot_erasure(null,$1,'刪除帳號','再測試')",[randomUUID()]);
+  await db.exec('reset role');await db.exec("create or replace function pilot_private.erasure_now() returns timestamptz language sql stable set search_path='' as $$ select now()+interval '62 days' $$");
+  await login(a);await assert.rejects(db.query('select restore_pilot_erasure($1,$2)',[(await state()).account_pending.id,randomUUID()]),/window closed/);
+  await db.exec('reset role');assert.deepEqual(await sweep(),{classes:1,accounts:1});
+  assert.equal((await db.query('select * from auth.users where id=$1',[a])).rows.length,0);
+  assert.equal((await db.query('select * from pilot_students where class_id=$1',[ca])).rows.length,0);
+  assert.equal((await db.query('select * from pilot_reward_ledger where class_id=$1',[ca])).rows.length,0);
+  assert.equal((await db.query('select * from pilot_classes where id=$1',[cb])).rows.length,1,'other teacher data retained');
+  assert.deepEqual(await sweep(),{classes:0,accounts:0});
+  await login(b);
+  const classKey=randomUUID();await db.query("select request_pilot_erasure($1,$2,'刪除班級','B 班測試')",[cb,classKey]);
+  const classRequest=(await state()).classes[0];
+  const replacement=(await db.query<{id:string}>("select create_pilot_class('B 新班級') id")).rows[0].id;
+  await assert.rejects(db.query('select restore_pilot_erasure($1,$2)',[classRequest.id,randomUUID()]),/Another class/);
+  await db.exec('reset role');await db.exec("create or replace function pilot_private.erasure_now() returns timestamptz language sql stable set search_path='' as $$ select now()+interval '92 days' $$");
+  assert.deepEqual(await sweep(),{classes:1,accounts:0},'exact 30-day deadline is eligible');
+  assert.equal((await db.query('select * from auth.users where id=$1',[b])).rows.length,1,'class deletion retains teacher login');
+  assert.equal((await db.query('select * from pilot_classes where id=$1',[replacement])).rows.length,1,'new active class is not purged');
+  await login(b);await assert.rejects(db.query('select pilot_private.purge_expired_erasure()'),/permission denied/);
+ }finally{await db.close()}
+});
