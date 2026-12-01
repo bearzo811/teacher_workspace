@@ -27,4 +27,6 @@
 
 本機瀏覽器九人虛構預覽已點選交換掃前／拖前，確認兩位學生互換、其餘工作未變、工作設定鎖定、純預覽發布停用。證據 `/private/tmp/pilot-preserved-duty-exchange-20261201.jpg`。虛構預覽僅 development 可用，不讀寫資料庫。
 
-完整 90 項回歸與最後 production build 通過，部署結果後續補記；沒有在雲端改動任何班級值日資料。
+完整 90 項回歸與最後 production build 通過。4be8c0e 已推送，部署 `dpl_Be7pruetBvXiUWBoosind9EzizAW` Ready，部署結果確認固定網址 `teacher-workspace-pilot.vercel.app` 已指向此版；沒有在雲端改動任何班級值日資料。
+
+新版線上值日頁因瀏覽器登入狀態消失而導向登入；點正常 Google 登入後停在電子郵件頁，需使用者登入原測試帳號，再繼續線上來源讀取／發布驗收。這不是自動審查拒絕，也未以其他途徑取得登入憑證或繞過驗證。尚不能把本機虛構預覽與 SQL 測試當成已完成雲端操作驗收。
