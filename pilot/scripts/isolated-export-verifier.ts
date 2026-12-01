@@ -5,8 +5,9 @@ import {validClassExport,inspectClassExport,type ClassExport} from '../lib/class
 
 const identifier=(name:string)=>{if(!/^[a-z][a-z0-9_]*$/.test(name))throw new Error('Unsupported schema identifier');return '"'+name+'"';};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
+const sourceMigrationDirectory=(base:string)=>new URL('../supabase/migrations/',base);
 /** Always creates a fresh in-memory database. No connection string, cloud client or network access. */
-export async function verifyIsolatedExport(envelope:ClassExport,classId:string){
+export async function verifyIsolatedExport(envelope:ClassExport,classId:string,migrationDirectory?:URL){
  if(!validClassExport(envelope,classId)||createHash('sha256').update(envelope.payload).digest('hex')!==envelope.sha256)throw new Error('Invalid export or checksum');
  const inspection=inspectClassExport(envelope,classId);if(inspection.problems.length)throw new Error('Export inspection failed: '+inspection.problems.join(' '));
  const snapshot=JSON.parse(envelope.payload),tables=Object.keys(snapshot.tables).sort(),db=new PGlite();
@@ -17,7 +18,7 @@ export async function verifyIsolatedExport(envelope:ClassExport,classId:string){
    create function auth.uid() returns uuid language sql as 'select (nullif(current_setting(''request.jwt.claims'',true),'''')::jsonb->>''sub'')::uuid';
    create function auth.jwt() returns jsonb language sql as 'select coalesce(nullif(current_setting(''request.jwt.claims'',true),''''),''{}'')::jsonb';
    grant usage on schema auth to authenticated;`);
-  const migrations=new URL('../supabase/migrations/',import.meta.url);
+  const migrations=migrationDirectory??sourceMigrationDirectory(import.meta.url);
   const migrationLimit=snapshot.schema_revision===44?'0044':'0042';
   for(const file of (await readdir(migrations)).filter(name=>/^\d{4}_.*\.sql$/.test(name)&&name.slice(0,4)<=migrationLimit&&!name.startsWith('0021_')).sort())await db.exec(await readFile(new URL(file,migrations),'utf8'));
   const actualTables=(await db.query<{name:string}>("select tablename name from pg_tables where schemaname='public' and tablename like 'pilot_%' order by tablename")).rows.map(r=>r.name);

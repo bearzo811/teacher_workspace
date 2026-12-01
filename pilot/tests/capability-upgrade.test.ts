@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {PGlite} from '@electric-sql/pglite';
 import {readFile,readdir} from 'node:fs/promises';
 import {defaultRewardRules} from '../lib/reward-rules';
 import {validClassExport,type ClassExport} from '../lib/class-export';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
+import {createBackupKey} from '../lib/encrypted-backup.server';
+import {runDailyClassBackup,type DailyBackupStore} from '../lib/daily-backup.server';
 test('upgrading an occupied revision-43 classroom preserves business values and leaves deductions off',async()=>{
  const db=new PGlite(),teacher='74000000-0000-4000-8000-000000000001';
  try{
@@ -57,6 +60,14 @@ test('upgrading an occupied revision-43 classroom preserves business values and 
   const snapshot=(await db.query<{value:ClassExport}>('select export_pilot_class($1) value',[room])).rows[0].value;
   assert.ok(validClassExport(snapshot,room));assert.equal(JSON.parse(snapshot.payload).schema_revision,44);
   const restored=await verifyIsolatedExport(snapshot,room);assert.equal(restored.businessDataMatches,true);assert.equal(restored.restoresLoginAccess,false);
+  const backupKey=createBackupKey(),objects=new Map<string,string>();
+  const backupStore:DailyBackupStore={read:async p=>objects.get(p)??null,create:async(p,v)=>{if(objects.has(p))return false;objects.set(p,v);return true;}};
+  try{
+   const daily={classId:room,day:'2026-12-01',currentKey:backupKey,findKey:()=>backupKey,source:async()=>snapshot,store:backupStore,verifyRestore:verifyIsolatedExport};
+   assert.equal((await runDailyClassBackup(daily)).status,'stored');
+   assert.equal((await runDailyClassBackup({...daily,source:async()=>{throw new Error('must not export twice');}})).status,'already-complete');
+   assert.equal(objects.size,2);
+  }finally{backupKey.fill(0);}
   const context=(await db.query<{value:{version:string;active_term:string}}>('select get_pilot_term_switch_context($1) value',[room])).rows[0].value;assert.equal(context.active_term,term);
   await db.query('select activate_pilot_term_checked($1,$2)',[next,context.version]);
   await assert.rejects(db.query('select activate_pilot_term_checked($1,$2)',[term,context.version]),{code:'PT409'});
@@ -65,5 +76,54 @@ test('upgrading an occupied revision-43 classroom preserves business values and 
   await assert.rejects(db.query("select change_pilot_class_state($1,'pause','2026-01-01T00:00:00Z',gen_random_uuid(),'測試過期')",[room]),{code:'PT409'});
   assert.deepEqual((await db.query('select deleted_at from pilot_classes where id=$1',[room])).rows,paused.rows);
   await assert.rejects(db.query('select activate_pilot_term($1)',[term]),/permission denied/i);
+  // Worker capability is installed disabled: neither a teacher nor an anonymous
+  // caller can obtain a source snapshot just by knowing a class identifier.
+  await db.exec('reset role');
+  await db.exec(await readFile(new URL('0048_daily_backup_worker.sql',directory),'utf8'));
+  await db.exec("create or replace function pilot_private.backup_now() returns timestamptz language sql stable set search_path='' as $$select '2026-12-01T16:05:00Z'::timestamptz$$");
+  for(const role of ['anon','authenticated']){
+   await db.exec(`set role ${role}`);
+   await assert.rejects(db.query('select claim_pilot_daily_backup()'),{code:'42501'});
+   await assert.rejects(db.query('select * from pilot_private.daily_backup_jobs'),{code:'42501'});
+   await assert.rejects(db.query('select pilot_private.backup_class_export($1)',[room]),{code:'42501'});
+   await db.exec('reset role');
+  }
+  const workerKey='ab'.repeat(32),workerHash=createHash('sha256').update(workerKey).digest('hex');
+  await db.query('insert into pilot_private.daily_backup_config(singleton,enabled,key_hash) values(true,false,$1)',[workerHash]);
+  await db.query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-pilot-backup-key':workerKey})]);
+  await db.exec('set role anon');await assert.rejects(db.query('select claim_pilot_daily_backup()'),{code:'42501'});await db.exec('reset role');
+  await db.exec('update pilot_private.daily_backup_config set enabled=true');
+  await db.query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-pilot-backup-key':'cd'.repeat(32)})]);
+  await db.exec('set role anon');await assert.rejects(db.query('select claim_pilot_daily_backup()'),{code:'42501'});await db.exec('reset role');
+  await db.query("select set_config('request.headers',$1,false)",[JSON.stringify({'x-pilot-backup-key':workerKey})]);
+  await db.exec('set role anon');
+  type Claim={class_id:string;day:string;lease_id:string;export:ClassExport};
+  const claim=(await db.query<{value:Claim}>('select claim_pilot_daily_backup() value')).rows[0].value;
+  assert.equal(claim.class_id,room);assert.equal(claim.day,'2026-12-02','worker uses Taiwan calendar date');
+  assert.ok(validClassExport(claim.export,room));
+  assert.equal((await verifyIsolatedExport(claim.export,room)).businessDataMatches,true,'worker export really restores');
+  assert.equal((await db.query<{value:null}>('select claim_pilot_daily_backup() value')).rows[0].value,null,'live lease cannot be claimed twice');
+  await assert.rejects(db.query("select finish_pilot_daily_backup($1,$2,$3,true,null,null,null)",[room,claim.day,claim.lease_id]),{code:'23514'});
+  assert.equal((await db.query<{value:boolean}>("select finish_pilot_daily_backup($1,$2,gen_random_uuid(),false,null,null,'storage') value",[room,claim.day])).rows[0].value,false,'stale lease cannot finish another worker');
+  await db.query("select finish_pilot_daily_backup($1,$2,$3,false,null,null,'storage')",[room,claim.day,claim.lease_id]);
+  const retry=(await db.query<{value:Claim}>('select claim_pilot_daily_backup() value')).rows[0].value;
+  assert.notEqual(retry.lease_id,claim.lease_id);
+  await db.query('select finish_pilot_daily_backup($1,$2,$3,true,$4,123,null)',[room,retry.day,retry.lease_id,'ef'.repeat(32)]);
+  assert.equal((await db.query<{value:null}>('select claim_pilot_daily_backup() value')).rows[0].value,null,'successful day is immutable');
+  const summary=(await db.query<{value:{success:number;total:number;pending:number}}>('select get_pilot_daily_backup_run() value')).rows[0].value;
+  assert.equal(summary.success,1);assert.equal(summary.total,1);assert.equal(summary.pending,0);
+  await db.exec('reset role');await login();
+  const status=(await db.query<{value:Record<string,unknown>[]}>('select get_pilot_class_backup_status($1) value',[room])).rows[0].value;
+  assert.equal(status.length,1);assert.equal(status[0].status,'success');assert.equal(status[0].attempts,2);
+  assert.ok(!('lease_id' in status[0])&&!('ciphertext_sha256' in status[0]));
+  await assert.rejects(db.query('select get_pilot_class_backup_status(gen_random_uuid())'),{code:'42501'});
+  await db.exec('reset role');
+  await db.exec("update pilot_private.daily_backup_jobs set day='2026-12-01'");
+  await db.exec('set role anon');
+  for(let attempt=1;attempt<=3;attempt++){
+   const failed=(await db.query<{value:Claim}>('select claim_pilot_daily_backup() value')).rows[0].value;
+   await db.query("select finish_pilot_daily_backup($1,$2,$3,false,null,null,'restore')",[room,failed.day,failed.lease_id]);
+  }
+  assert.equal((await db.query<{value:null}>('select claim_pilot_daily_backup() value')).rows[0].value,null,'failed worker stops after three attempts');
  }finally{await db.close();}
 });
