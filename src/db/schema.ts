@@ -636,7 +636,7 @@ export const gamificationSettings = pgTable("gamification_settings", {
   ...timestamps,
 });
 
-/** 快速讀取用投影；coin_net 可為負，畫面顯示時最低為 0。 */
+/** 快速讀取用投影；金幣最低為 0，不累積負債。 */
 export const studentGameProfiles = pgTable("student_game_profiles", {
   studentId: uuid("student_id")
     .primaryKey()
@@ -665,6 +665,7 @@ export const gamificationEffects = pgTable(
     sourceId: text("source_id").notNull(),
     effectType: text("effect_type").notNull(),
     amount: integer("amount").notNull().default(0),
+    appliedAmount: integer("applied_amount"),
     ruleSnapshot: text("rule_snapshot").notNull().default("{}"),
     ...timestamps,
   },

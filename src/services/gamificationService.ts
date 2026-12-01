@@ -1,3 +1,4 @@
+import { coinEffectTransition } from "@/lib/coinPolicy";
 import { and, desc, eq, gte, inArray, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -135,6 +136,21 @@ type SetEffectInput = {
  */
 type EffectDatabase = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+/** Append an auditable forgiveness entry; caller holds the student's profile lock. */
+export async function clearNegativeCoinBalance(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], studentId: string, balance: number) {
+  let remaining = -Math.min(0, balance);
+  let current = balance;
+  while (remaining > 0) {
+    const amount = Math.min(remaining, 10000);
+    const key = `coin-policy-reset:${crypto.randomUUID()}`;
+    current += amount;
+    await tx.insert(gamificationEffects).values({ effectKey: key, studentId, currency: "coins", sourceType: "coin_policy", sourceId: "nonnegative-v1", effectType: "debt_forgiveness", amount, appliedAmount: amount });
+    await tx.insert(gamificationLedger).values({ studentId, effectKey: key, currency: "coins", delta: amount, balanceAfter: current, reason: "取消金幣負債：負餘額歸零", metadata: JSON.stringify({ previousBalance: balance, policy: "nonnegative-v1" }) });
+    remaining -= amount;
+  }
+  await tx.update(studentGameProfiles).set({ coinNet: 0, updatedAt: new Date() }).where(eq(studentGameProfiles.studentId, studentId));
+}
+
 export async function setGamificationEffect(input: SetEffectInput, database: EffectDatabase = db) {
   const desiredAmount = Math.trunc(input.amount);
   return database.transaction(async (tx) => {
@@ -146,8 +162,14 @@ export async function setGamificationEffect(input: SetEffectInput, database: Eff
       .values({ studentId: input.studentId })
       .onConflictDoNothing();
 
+    let [lockedProfile] = await tx.select().from(studentGameProfiles)
+      .where(eq(studentGameProfiles.studentId, input.studentId)).for("update");
+    if (lockedProfile.coinNet < 0) {
+      await clearNegativeCoinBalance(tx, input.studentId, lockedProfile.coinNet);
+      lockedProfile = { ...lockedProfile, coinNet: 0 };
+    }
     const [existing] = await tx
-      .select({ amount: gamificationEffects.amount })
+      .select({ amount: gamificationEffects.amount, appliedAmount: gamificationEffects.appliedAmount })
       .from(gamificationEffects)
       .where(eq(gamificationEffects.effectKey, input.effectKey))
       .limit(1);
@@ -156,8 +178,11 @@ export async function setGamificationEffect(input: SetEffectInput, database: Eff
       existing && existing.amount !== 0 && desiredAmount !== 0
         ? existing.amount
         : desiredAmount;
-    const delta = targetAmount - (existing?.amount ?? 0);
-    if (delta === 0) return { delta: 0 };
+    if (targetAmount === (existing?.amount ?? 0)) return { delta: 0 };
+    const previousApplied = existing?.appliedAmount ?? existing?.amount ?? 0;
+    const delta = input.currency === "coins"
+      ? coinEffectTransition(lockedProfile.coinNet, previousApplied, targetAmount).delta
+      : targetAmount - (existing?.amount ?? 0);
 
     const now = new Date();
     const [profile] =
@@ -185,6 +210,7 @@ export async function setGamificationEffect(input: SetEffectInput, database: Eff
         .update(gamificationEffects)
         .set({
           amount: targetAmount,
+          appliedAmount: previousApplied + delta,
           ruleSnapshot: snapshot,
           updatedAt: now,
         })
@@ -198,13 +224,14 @@ export async function setGamificationEffect(input: SetEffectInput, database: Eff
         sourceId: input.sourceId,
         effectType: input.effectType,
         amount: targetAmount,
+        appliedAmount: previousApplied + delta,
         ruleSnapshot: snapshot,
       });
     }
 
     const balanceAfter =
       input.currency === "xp" ? profile.xpTotal : profile.coinNet;
-    await tx.insert(gamificationLedger).values({
+    if (delta !== 0) await tx.insert(gamificationLedger).values({
       studentId: input.studentId,
       effectKey: input.effectKey,
       currency: input.currency,

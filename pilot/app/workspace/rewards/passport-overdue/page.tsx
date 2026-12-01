@@ -21,7 +21,7 @@ export default async function PassportOverdue({searchParams}:{searchParams:Promi
  {unavailable?<p role="alert">資料讀取失敗，不提供操作。</p>:!enabled?<p>請先開啟金幣與商店模組。</p>:<>
  <h2>班級開關：{settings?.data?.enabled?"已啟用":"未啟用"}</h2>
  <p>這個開關與護照完成獎勵分開；還需要平台排程正常執行，不表示已發生扣款。</p>
- <ul><li>凌晨結算台灣時間前一天，僅扣「前幾週」未完成護照；當週尚未完成不扣。每本、每週、每學生、每日分開計算。</li><li>只扣啟用學期的上課日。週末／放假不扣，補課照扣；已登記當天請假者免扣。尚未點名暫按出席。</li><li>完成狀態按該日結束時的紀錄判斷；今天完成不會抹掉昨天的逾期。金額採結算時已確認規則，帳本保存版本；只扣金幣，不扣 XP。</li><li>從本班啟用日開始，不補扣先前日期；關閉期間不扣，重新啟用不追補停用期間。漏跑不掃描舊日期，重跑不重複扣。</li><li>結算後補登請假或修改舊紀錄，不自動改寫扣款。老師可在帳本新增反向調整並註明原因。</li><li>金幣淨額可為負，可用金幣最低顯示 0。班級單次結算失敗會整批撤回，錯誤留在下方。</li></ul>
+ <ul><li>凌晨結算台灣時間前一天，僅扣「前幾週」未完成護照；當週尚未完成不扣。每本、每週、每學生、每日分開計算。</li><li>只扣啟用學期的上課日。週末／放假不扣，補課照扣；已登記當天請假者免扣。尚未點名暫按出席。</li><li>完成狀態按該日結束時的紀錄判斷；今天完成不會抹掉昨天的逾期。金額採結算時已確認規則，帳本保存版本；只扣金幣，不扣 XP。</li><li>從本班啟用日開始，不補扣先前日期；關閉期間不扣，重新啟用不追補停用期間。漏跑不掃描舊日期，重跑不重複扣。</li><li>結算後補登請假或修改舊紀錄，不自動改寫扣款。老師可在帳本新增反向調整並註明原因。</li><li>金幣最多扣到 0，不累積負債，也不從之後獎勵追扣。班級單次結算失敗會整批撤回，錯誤留在下方。</li></ul>
  <p>請先<Link href="/workspace/rewards/rules">確認本班規則</Link>，並確認<Link href="/workspace/attendance">出缺席</Link>。{settings?.data?.enabled_on&&<>本輪起算日：{settings.data.enabled_on}。</>}</p>
  {!passport&&<p>護照模組未開啟，目前只能關閉扣點。</p>}
  <form action={configurePassportOverdue}><input type="hidden" name="classId" value={classroom!.id}/><p><label><input type="checkbox" name="enabled" value="yes" defaultChecked={Boolean(settings?.data?.enabled&&passport)} disabled={!passport||!rules?.data}/>啟用本班護照逾期扣點</label></p><p><label><input type="checkbox" name="confirm" value="yes" required/>我了解以上規則並確認這次設定。</label></p><Submit>確認儲存啟用狀態</Submit></form>

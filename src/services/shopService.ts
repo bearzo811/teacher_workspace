@@ -100,7 +100,12 @@ async function addHistory(rewardId: string, action: string, actor: "student" | "
 export async function purchaseShopItem(input: { studentId: string; itemId: string }) {
   const [settings, gameSettings] = await Promise.all([getClassSettings(), getGamificationSettings()]);
   if (!settings.shopOpen) throw new Error("目前不是商店時間");
-  const reward = await db.transaction(async (tx) => {
+  return purchaseShopItemAtomically(input, gameSettings.levelBaseXp);
+}
+
+/** Internal transaction entry point, also used by isolated database verification. */
+export async function purchaseShopItemAtomically(input: { studentId: string; itemId: string }, levelBaseXp: number, database: typeof db = db) {
+  return database.transaction(async (tx) => {
     // 依商品上鎖，避免不同學生同時搶最後一份庫存時超賣。
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`shop:${input.itemId}`}))`);
     const [item] = await tx.select().from(shopItems).where(eq(shopItems.id, input.itemId)).limit(1);
@@ -108,9 +113,12 @@ export async function purchaseShopItem(input: { studentId: string; itemId: strin
     const [student] = await tx.select({ id: students.id }).from(students)
       .where(and(eq(students.id, input.studentId), eq(students.isActive, true))).limit(1);
     if (!student) throw new Error("找不到學生");
+    await tx.insert(studentGameProfiles).values({ studentId: input.studentId }).onConflictDoNothing();
+    // Serialize different products bought by the same student, and keep payment
+    // with stock/backpack changes so insufficient funds can never yield a free item.
     const [profile] = await tx.select().from(studentGameProfiles)
-      .where(eq(studentGameProfiles.studentId, input.studentId)).limit(1);
-    const level = gamificationProgress(profile?.xpTotal ?? 0, gameSettings.levelBaseXp).level;
+      .where(eq(studentGameProfiles.studentId, input.studentId)).for("update");
+    const level = gamificationProgress(profile?.xpTotal ?? 0, levelBaseXp).level;
     if (level < item.minLevel) throw new Error(`需要 Lv.${item.minLevel} 才能兌換`);
     if ((profile?.coinNet ?? 0) < item.price) throw new Error("金幣不足");
     if (item.stock >= 0) {
@@ -127,20 +135,19 @@ export async function purchaseShopItem(input: { studentId: string; itemId: strin
       pricePaid: item.price,
       source: "purchase",
     }).returning();
+    await setGamificationEffect({
+      effectKey: `reward-purchase:${created.id}`,
+      studentId: input.studentId,
+      currency: "coins",
+      sourceType: "reward",
+      sourceId: created.id,
+      effectType: "purchase",
+      amount: -created.pricePaid,
+      reason: `兌換：${created.itemName}`,
+    }, tx);
+    await tx.insert(studentRewardHistory).values({ rewardId: created.id, action: "purchased", actor: "student", note: "" });
     return created;
   });
-  await setGamificationEffect({
-    effectKey: `reward-purchase:${reward.id}`,
-    studentId: input.studentId,
-    currency: "coins",
-    sourceType: "reward",
-    sourceId: reward.id,
-    effectType: "purchase",
-    amount: -reward.pricePaid,
-    reason: `兌換：${reward.itemName}`,
-  });
-  await addHistory(reward.id, "purchased", "student");
-  return reward;
 }
 
 /** 老師贈送不扣學生金幣，也不影響商品庫存。 */
