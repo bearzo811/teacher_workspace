@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PGlite} from '@electric-sql/pglite';
+import {readFile,readdir} from 'node:fs/promises';
+import {defaultRewardRules} from '../lib/reward-rules';
+import {validClassExport,type ClassExport} from '../lib/class-export';
+import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
+test('upgrading an occupied revision-43 classroom preserves business values and leaves deductions off',async()=>{
+ const db=new PGlite(),teacher='74000000-0000-4000-8000-000000000001';
+ try{
+  await db.exec(`create role anon;create role authenticated;create schema auth;
+   create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create table auth.identities(user_id uuid,provider text);
+   create function auth.uid() returns uuid language sql as 'select (nullif(current_setting(''request.jwt.claims'',true),'''')::jsonb->>''sub'')::uuid';
+   create function auth.jwt() returns jsonb language sql as 'select coalesce(nullif(current_setting(''request.jwt.claims'',true),''''),''{}'')::jsonb';grant usage on schema auth to authenticated;
+   insert into auth.users values('${teacher}',now());insert into auth.identities values('${teacher}','google');`);
+  const directory=new URL('../supabase/migrations/',import.meta.url);
+  const readinessSql=await readFile(new URL('../supabase/checks/capability-readiness.sql',import.meta.url),'utf8');
+  for(const file of (await readdir(directory)).filter(f=>/^\d{4}_.*\.sql$/.test(f)&&f.slice(0,4)<='0043'&&!f.startsWith('0021_')).sort())await db.exec(await readFile(new URL(file,directory),'utf8'));
+  const login=async()=>{await db.exec('reset role');await db.query("select set_config('request.jwt.claims',$1,false)",[JSON.stringify({sub:teacher,app_metadata:{provider:'google'}})]);await db.exec('set role authenticated');};
+  await login();await db.query('select register_pilot_teacher()');
+  const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('既有資料升級班',array['homework','rewards']) id")).rows[0].id;
+  const students:string[]=[];for(let i=1;i<=3;i++)students.push((await db.query<{id:string}>('select add_pilot_student($1,$2,$3) id',[room,i,`虛構學生${i}`])).rows[0].id);
+  const term=(await db.query<{id:string}>("select create_pilot_term($1,'既有學期','2026-09-01','2027-01-20') id",[room])).rows[0].id;
+  const next=(await db.query<{id:string}>("select create_pilot_term($1,'未啟用學期','2027-02-01','2027-06-30') id",[room])).rows[0].id;
+  const book=(await db.query<{id:string}>("select save_pilot_workbook($1,null,'國語','習作') id",[room])).rows[0].id;
+  const work=(await db.query<{id:string}>("select save_pilot_assignment($1,$2,'2026-11-30',null,$3,'12–15',true,false) id",[room,term,book])).rows[0].id;
+  for(const [i,status] of ['pending','correction','completed'].entries())await db.query('select set_pilot_homework_check($1,$2,$3,$4)',[room,work,students[i],status]);
+  await db.query("select set_pilot_attendance($1,$2,'2026-11-30',true)",[room,students[1]]);
+  await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify(defaultRewardRules)]);
+  await db.query("select adjust_pilot_rewards($1,$2,gen_random_uuid(),7,4,'既有帳本')",[room,students[0]]);
+  await db.query('select archive_pilot_student($1)',[students[2]]);
+  // Capture actual columns, not just counts: migration may add columns but must
+  // leave all pre-existing values and rows byte-for-byte equivalent in JSONB.
+  await db.exec('reset role');
+  const beforeReadiness=await db.query<{capability:string;database_ready:boolean}>(readinessSql);assert.ok(beforeReadiness.rows.every(r=>!r.database_ready),'old installation must not look ready');
+  const tables=['pilot_classes','pilot_students','pilot_terms','pilot_workbooks','pilot_assignments','pilot_homework_checks','pilot_attendance','pilot_reward_ledger','pilot_reward_balances','pilot_reward_rules'];
+  const original=new Map<string,{columns:string[];rows:unknown[]}>();
+  for(const table of tables){
+   const columns=(await db.query<{column_name:string}>("select column_name from information_schema.columns where table_schema='public' and table_name=$1 order by ordinal_position",[table])).rows.map(r=>r.column_name);
+   original.set(table,{columns,rows:(await db.query(`select to_jsonb(t) value from (select ${columns.map(c=>'"'+c+'"').join(',')} from public.${table}) t order by to_jsonb(t)::text`)).rows});
+  }
+  await db.exec(await readFile(new URL('0044_homework_overdue.sql',directory),'utf8'));
+  await db.exec(await readFile(new URL('0046_term_switch_guard.sql',directory),'utf8'));
+  const afterReadiness=await db.query<{capability:string;database_ready:boolean}>(readinessSql);assert.equal(afterReadiness.rows.length,2);assert.ok(afterReadiness.rows.every(r=>r.database_ready),'installed capabilities and grants must match the rollout contract');
+  for(const [table,{columns,rows}] of original)assert.deepEqual((await db.query(`select to_jsonb(t) value from (select ${columns.map(c=>'"'+c+'"').join(',')} from public.${table}) t order by to_jsonb(t)::text`)).rows,rows,table);
+  assert.deepEqual((await db.query<{status:string}>('select status from pilot_homework_check_history order by status')).rows,[{status:'completed'},{status:'correction'},{status:'pending'}]);
+  for(const table of ['pilot_homework_overdue_settings','pilot_homework_overdue_entries','pilot_homework_overdue_runs'])assert.equal((await db.query(`select * from ${table}`)).rows.length,0,table);
+  await db.query('select pilot_private.run_homework_overdue()');
+  assert.equal((await db.query('select * from pilot_homework_overdue_entries')).rows.length,0,'migration never opts a class into deductions');
+  await login();
+  const snapshot=(await db.query<{value:ClassExport}>('select export_pilot_class($1) value',[room])).rows[0].value;
+  assert.ok(validClassExport(snapshot,room));assert.equal(JSON.parse(snapshot.payload).schema_revision,44);
+  const restored=await verifyIsolatedExport(snapshot,room);assert.equal(restored.businessDataMatches,true);assert.equal(restored.restoresLoginAccess,false);
+  const context=(await db.query<{value:{version:string;active_term:string}}>('select get_pilot_term_switch_context($1) value',[room])).rows[0].value;assert.equal(context.active_term,term);
+  await db.query('select activate_pilot_term_checked($1,$2)',[next,context.version]);
+  await assert.rejects(db.query('select activate_pilot_term($1)',[term]),/permission denied/i);
+ }finally{await db.close();}
+});
