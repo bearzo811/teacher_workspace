@@ -41,6 +41,12 @@ test('upgrading an occupied revision-43 classroom preserves business values and 
   }
   await db.exec(await readFile(new URL('0044_homework_overdue.sql',directory),'utf8'));
   await db.exec(await readFile(new URL('0046_term_switch_guard.sql',directory),'utf8'));
+  const functionMetaSql="select p.oid,p.proacl::text,p.prosecdef,p.proconfig from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','pilot_private') order by p.oid";
+  const functionMetaBefore=(await db.query(functionMetaSql)).rows;
+  const conflictPatch=await readFile(new URL('0047_version_conflict_http.sql',directory),'utf8');
+  await db.exec(conflictPatch);await db.exec(conflictPatch);
+  assert.deepEqual((await db.query(functionMetaSql)).rows,functionMetaBefore,'conflict patch retains ownership scope, grants and function identities');
+  assert.equal((await db.query("select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','pilot_private') and p.prosrc like '%errcode=''40001''%'")).rows.length,0,'no business conflict may trigger serialization retries');
   const afterReadiness=await db.query<{capability:string;database_ready:boolean}>(readinessSql);assert.equal(afterReadiness.rows.length,2);assert.ok(afterReadiness.rows.every(r=>r.database_ready),'installed capabilities and grants must match the rollout contract');
   for(const [table,{columns,rows}] of original)assert.deepEqual((await db.query(`select to_jsonb(t) value from (select ${columns.map(c=>'"'+c+'"').join(',')} from public.${table}) t order by to_jsonb(t)::text`)).rows,rows,table);
   assert.deepEqual((await db.query<{status:string}>('select status from pilot_homework_check_history order by status')).rows,[{status:'completed'},{status:'correction'},{status:'pending'}]);
@@ -53,6 +59,11 @@ test('upgrading an occupied revision-43 classroom preserves business values and 
   const restored=await verifyIsolatedExport(snapshot,room);assert.equal(restored.businessDataMatches,true);assert.equal(restored.restoresLoginAccess,false);
   const context=(await db.query<{value:{version:string;active_term:string}}>('select get_pilot_term_switch_context($1) value',[room])).rows[0].value;assert.equal(context.active_term,term);
   await db.query('select activate_pilot_term_checked($1,$2)',[next,context.version]);
+  await assert.rejects(db.query('select activate_pilot_term_checked($1,$2)',[term,context.version]),{code:'PT409'});
+  await assert.rejects(db.query("select save_pilot_display_settings($1,22,array['contact'],99)",[room]),{code:'PT409'});
+  const paused=await db.query('select deleted_at from pilot_classes where id=$1',[room]);assert.deepEqual(paused.rows,[{deleted_at:null}]);
+  await assert.rejects(db.query("select change_pilot_class_state($1,'pause','2026-01-01T00:00:00Z',gen_random_uuid(),'測試過期')",[room]),{code:'PT409'});
+  assert.deepEqual((await db.query('select deleted_at from pilot_classes where id=$1',[room])).rows,paused.rows);
   await assert.rejects(db.query('select activate_pilot_term($1)',[term]),/permission denied/i);
  }finally{await db.close();}
 });

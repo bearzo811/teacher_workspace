@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { serverClient } from "../../../lib/supabase";
-import { nextSchoolDay, schoolDay, taipeiToday, termWeek, validDate, type Term, type DayOverride } from "../../../lib/calendar";
+import { nextSchoolDay, schoolDay, taipeiToday, termWeek, type Term, type DayOverride } from "../../../lib/calendar";
 import { Submit } from "../submit";
 import { createTerm, updateTerm, activateTerm, setDay } from "./actions";
 import { Events } from "./events";

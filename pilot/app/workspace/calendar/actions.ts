@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { serverClient } from "../../../lib/supabase";
 import { validDate, validRange } from "../../../lib/calendar";
+import {isVersionConflict} from '../../../lib/version-conflict';
 
 async function teacher() {
   if (process.env.PILOT_CALENDAR_ENABLED !== "true") redirect("/workspace");
@@ -42,7 +43,7 @@ export async function activateTerm(form: FormData) {
   if(process.env.PILOT_TERM_SWITCH_GUARD_ENABLED==='true'){
     const expected_version=id(form,'termVersion');
     const result=await client.rpc('activate_pilot_term_checked',{target_term,expected_version});
-    if(result.error?.code==='40001')redirect(`/workspace/calendar?term=${target_term}&error=changed`);
+    if(isVersionConflict(result.error))redirect(`/workspace/calendar?term=${target_term}&error=changed`);
     done(result.error);
   }else done((await client.rpc('activate_pilot_term',{target_term})).error);
 }
