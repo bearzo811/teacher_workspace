@@ -9,6 +9,7 @@ import {createHash} from 'node:crypto';
 import {validClassExport,inspectClassExport} from '../lib/class-export';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
 import {swapDutyDraft} from '../lib/duty-swap';
+import {preservePublishedDuty,type PublishedDutyContext} from '../lib/duty-published';
 
 for (const management of [false, true]) test(`Google registration boundaries (roster management ${management ? "enabled" : "disabled"})`, async () => {
   const db = new PGlite();
@@ -1458,6 +1459,23 @@ for (const management of [false, true]) test(`Google registration boundaries (ro
     await assert.rejects(db.query("update public.pilot_duty_plans set revision=99 where id=$1",[published]),/permission denied/);
     const december=(await db.query<{p:{assignments:unknown[]}}>("select public.get_pilot_duty_month($1,$2,'2026-12-01') p",[cf,ft])).rows[0].p;
     assert.equal(december.assignments.length,4*17,'latest revision replaces future days without duplicate roles');
+    const preserveContext=(await db.query<{p:PublishedDutyContext}>("select public.get_pilot_duty_planning($1,$2,'2026-11-30') p",[cf,ft])).rows[0].p;
+    const preservePlans=(await db.query('select id,class_id,term_id,revision,effective_from::text,jobs from public.pilot_duty_plans where class_id=$1 and term_id=$2',[cf,ft])).rows;
+    const preserveMonths=[];
+    for(const month of ['2026-11','2026-12'])preserveMonths.push({month,data:(await db.query<{p:unknown}>("select public.get_pilot_duty_month($1,$2,$3::date) p",[cf,ft,month+'-01'])).rows[0].p});
+    const preserved=preservePublishedDuty(cf,preserveContext,preservePlans,preserveMonths);assert.ok(preserved.assignments,preserved.error);
+    const inherited=preserved.assignments!,firstSwap=inherited.findIndex(r=>r.day==='2026-11-30'&&r.job_id==='clean-0'),secondSwap=inherited.findIndex(r=>r.day==='2026-11-30'&&r.job_id==='clean-1');
+    const onlyTwo=swapDutyDraft(inherited,nineStudentDutyTemplate,firstSwap,secondSwap);assert.ok(onlyTwo.assignments);
+    const copiedKey='a0000000-0000-0000-0000-000000000003',third=(await publishDuty(onlyTwo.assignments!,copiedKey,2,'2026-11-30')).rows[0].id;
+    assert.equal((await publishDuty(onlyTwo.assignments!,copiedKey,2,'2026-11-30')).rows[0].id,third,'retry preserves one publication');
+    const afterCopy=(await db.query<{p:{assignments:{day:string;job_id:string;slot:number;student_id:string}[]}}>("select public.get_pilot_duty_month($1,$2,'2026-11-01') p",[cf,ft])).rows[0].p.assignments;
+    assert.deepEqual(afterCopy.filter(r=>r.day<'2026-11-30'),swappedMonth.assignments.filter(r=>r.day<'2026-11-30'),'today and history are untouched');
+    const afterAll=[...afterCopy,...(await db.query<{p:{assignments:{day:string;job_id:string;slot:number;student_id:string}[]}}>("select public.get_pilot_duty_month($1,$2,'2026-12-01') p",[cf,ft])).rows[0].p.assignments];
+    for(let i=0;i<inherited.length;i++){
+     const old=inherited[i],actual=afterAll.find(r=>r.day===old.day&&r.job_id===old.job_id&&r.slot===old.slot)!;
+     assert.equal(actual.student_id,onlyTwo.assignments![i].student_id,'only the chosen two slots change');
+    }
+    await assert.rejects(publishDuty(inherited,'a0000000-0000-0000-0000-000000000004',2,'2026-11-30'),/changed/);
     await login(a);assert.deepEqual((await db.query("select * from public.pilot_duty_plans where class_id=$1",[cf])).rows,[]);
     await assert.rejects(db.query("select public.get_pilot_duty_month($1,$2,'2026-11-01')",[cf,ft]),/access denied/);
     await assert.rejects(publishDuty(),/access denied/);
