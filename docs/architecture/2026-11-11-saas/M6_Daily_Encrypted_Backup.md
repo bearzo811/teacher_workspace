@@ -1,6 +1,6 @@
-# 每日加密備份（準備中）
+# 每日加密備份
 
-2026-12-01：使用者確認保留 30 天，並另行同意新版每日完整業務資料讀取、加密保存及 30 天自動清除。0048 已在新版安裝；東京私有 Blob `store_80TKdQw20ZV9tVF2` 已只連接 pilot production，新工作密鑰雜湊及敏感環境設定已備妥。尚待部署後實跑、後台結果與自然排程驗收，不能列為每日備份已完成驗收。舊站完全不動。
+2026-12-01：使用者確認保留 30 天，並另行同意新版每日完整業務資料讀取、加密保存及 30 天自動清除。0048 已在新版安裝；東京私有 Blob `store_80TKdQw20ZV9tVF2` 已只連接 pilot production，新工作密鑰雜湊及敏感環境設定已生效。bd09530 部署 `dpl_61Hyrx7UMkGk6DKMjQww38nFMZd5` Ready，兩個啟用虛構班級實跑成功、各完成加密保存與隔離還原；同日再次觸發處理 0 班，仍為 2 成功／0 失敗。後台虛構 B 班顯示已驗證保存。每日排程設定已加入本輪待部署，尚未觀察自然觸發或等待 30 天後的實際到期清除。舊站完全不動。
 
 ## 已實作
 
@@ -20,14 +20,14 @@
 
 參考：[Blob TTL](https://vercel.com/docs/vercel-blob/using-blob-sdk#blob-ttl)、[私有儲存](https://vercel.com/docs/vercel-blob/private-storage)、[費用與限額](https://vercel.com/docs/vercel-blob/usage-and-pricing)。Hobby 在含量內免費，超量會停止存取；沒有自動升級或新增付費方案。建置時新套件的間接 zod 漏洞已以相容修正版 4.6.6 固定，npm audit 為 0。
 
-## 上線條件（仍待完成）
+## 上線設定與剩餘驗收
 
-1. 當次同意在新版資料庫啟用專用完整業務資料讀取／結果權限；執行 0048 後檢查一般使用者與私表權限。此 migration 不自動建立密鑰或啟用工作。
-2. 僅在 pilot 建立東京私有 Blob 並連接 production，不使用 root 舊站的 Vercel 設定，不建立公開儲存。
-3. 生成全新工作密鑰與 AES 密鑰，透過敏感伺服器環境變數保存；加密密鑰另存使用者控制且不在 Git／備份儲存中的私有位置。不可讀取或挪用舊站 service-role。輪替時必須保留尚未到期備份的舊密鑰。
-4. 設定 `CRON_SECRET`、`PILOT_BACKUP_WORKER_KEY`、`PILOT_BACKUP_KEYRING`、`BLOB_READ_WRITE_TOKEN`，資料庫只寫工作密鑰雜湊。確認 30 天自動清除範圍後才開啟 `PILOT_DAILY_BACKUP_ENABLED`。
-5. 通過首次雲端實跑後，在新版 `vercel.json` 加每日 `0 18 * * *`（台灣 02:00）的私有入口 `/api/private/daily-backup`。目前檔案 crons 仍是空陣列。Hobby 可能在該小時內觸發，不承諾準點。
-6. 部署後先以虛構班級實跑，核對私有檔案、解密／隔離還原、同日重跑不覆寫與 HTTP 未授權拒絕；最後觀察一次自然排程。尚未做到這一步，不能宣稱恢復演練或雲端備份成功。
+1. 已取得當次同意並執行 0048；一般老師／匿名沒有私有原始來源入口權限，專用公開 RPC 仍須備份密鑰才可使用。
+2. 已建立 pilot 東京私有 Blob，僅連接 production，沒有建立公開儲存或升級方案。
+3. 全新工作密鑰與 AES 密鑰已存為敏感伺服器環境變數，另存使用者控制的 `~/.local/share/teacher-workspace-pilot-backup/` 私有檔案（600），不在 Git／Blob 中。未讀取或挪用舊站 service-role。輪替時必須保留尚未到期備份的舊密鑰；移轉主機前必須另行保管這份恢復資料。
+4. `CRON_SECRET`、`PILOT_BACKUP_WORKER_KEY`、`PILOT_BACKUP_KEYRING`、`BLOB_READ_WRITE_TOKEN` 皆在新版 production，資料庫只存工作密鑰雜湊，`PILOT_DAILY_BACKUP_ENABLED=true`。
+5. 首次雲端實跑通過後，新增每日 `0 18 * * *`（台灣 02:00）的私有入口 `/api/private/daily-backup`。本輪待部署確認。Hobby 可能在該小時內觸發，不承諾準點。
+6. 已實際從雲端資料匯出兩個虛構班級、保存加密檔、讀回解密並通過隔離還原；同日重跑無新工作，B 班後台結果可見。這是「雲端備份／一次性隔離還原」驗證，不是將資料回寫正式站。自然排程與 30 天到期清除仍需時間觀察。
 
 目前入口可在同一執行內重試已知失敗；若整個工作中斷，仍需同日人工重觸發才能回收過期租約。每日排程沒有分鐘級自動重試，不補製過去日期的假快照。班級增長超過單次預算前，須升級為可續作的私有佇列。尚無通知告警；必須查看結果／後台狀態。
 

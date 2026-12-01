@@ -1,4 +1,4 @@
 {
   "regions": ["hnd1"],
-  "crons": []
+  "crons": [{"path": "/api/private/daily-backup", "schedule": "0 18 * * *"}]
 }
