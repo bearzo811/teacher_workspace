@@ -25,6 +25,6 @@ export function OrderEditor({classroom,student,term,items,showMore,version,previ
  onPointerCancel={cancel} onLostPointerCapture={cancel}><span aria-hidden>⠿</span></button>{item.label}<label style={{display:'block',fontSize:14}}>位置 <select aria-label={`${item.label}的位置`} value={index} onChange={event=>move(item.id,Number(event.target.value))}>{order.map((_,position)=><option key={position} value={position}>{position+1}</option>)}</select></label></li>)}</ol>
  <p role="status" aria-live="polite">{announcement}</p><label><input type="checkbox" name="show_more" value="yes" defaultChecked={showMore}/> 大屏顯示後面兩項待完成事項</label><p><button type="button" onClick={()=>{setUseDefault(false);setOrder(items);setAnnouncement('已還原本次載入順序，請儲存。');}}>還原本次排序</button> <button type="button" onClick={()=>{setUseDefault(true);setAnnouncement('已改回系統預設，請儲存。');}}>使用系統預設順序</button></p>{preview&&!inline?<button disabled>僅排版預覽</button>:<Submit>儲存個人顯示設定</Submit>}</fieldset>
  {inline&&result.message&&!pending&&<p id={resultId} role={result.ok?'status':'alert'}>{result.message}</p>}
- {inline&&!preview&&result.message&&!result.ok&&!pending&&<button type="button" onClick={()=>router.refresh()}>重新載入最新設定（捨棄本次調整）</button>}
+ {inline&&!preview&&result.message&&!result.ok&&!pending&&<button type="button" onClick={()=>window.location.reload()}>重新載入頁面（捨棄未儲存調整）</button>}
  </form></div></section>;
 }
