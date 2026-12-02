@@ -11,9 +11,10 @@ export function debtOverviewRows(input:{students:readonly {id:string;seat:number
   const homework=work.all.map(item=>({id:item.id,label:`${books.get(item.workbook_id)??'簿本'} ${item.content}`,status:homeworkStatuses.find(s=>s.id===item.status)?.name??'未交',state:item.status,kind:'homework' as const,due:item.due_day}));
   const passports:OverviewItem[]=learning.passports.map(item=>({...item,status:'未完成',kind:'passport'}));
   const reading:OverviewItem[]=learning.reading.map(item=>({...item,kind:'reading'}));
-  const ordered=orderDebt<OverviewItem>([...homework.filter(item=>item.state!=='completed'),...passports,...reading],preference?.ordered_keys);
+  const defaultOrder:OverviewItem[]=[...homework.filter(item=>item.state!=='completed'),...passports,...reading];
+  const ordered=orderDebt<OverviewItem>(defaultOrder,preference?.ordered_keys);
   const learningBlocked=passports.length+reading.length>0;
-  return {...student,ordered,homework,passports,reading,counts:{missing:work.missing,pending:work.pending,correction:work.correction,passport:passports.length,reading:reading.length},blocksBreak:work.blocksBreak||learningBlocked,blocksShop:work.blocksShop||learningBlocked,version:preference?.version??0,showMore:preference?.show_more??true};
+  return {...student,ordered,defaultOrder,homework,passports,reading,counts:{missing:work.missing,pending:work.pending,correction:work.correction,passport:passports.length,reading:reading.length},blocksBreak:work.blocksBreak||learningBlocked,blocksShop:work.blocksShop||learningBlocked,version:preference?.version??0,showMore:preference?.show_more??true};
  });
 }
 export type DebtOverviewRow=ReturnType<typeof debtOverviewRows>[number];

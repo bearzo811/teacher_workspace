@@ -17,6 +17,14 @@ test('overview composes existing rules, preserves completed students and indepen
  assert.equal(debtOverviewRows({...base,preferences:[{student_id:'a',term_id:'other',ordered_keys:['notice'],show_more:false,version:1}]})[0].ordered[0].id,'pending');
  const html=renderToStaticMarkup(<DebtOverview rows={rows} classId="c" termId="t" from="2026-08-31" day="2026-12-02" active preferencesReady={false}/>);
  assert.match(html,/可以下課/);assert.match(html,/商店暫停/);assert.match(html,/所選範圍已全部完成/);assert.match(html,/&lt;長姓名&amp;學生&gt;/);assert.match(html,/student=a&amp;term=t&amp;from=2026-08-31&amp;day=2026-12-02/);
+ assert.doesNotMatch(html,/下一個先完成|明細／|作業狀態（含已完成）/);
+});
+test('simple ordering contains one task list and preserves hidden display preferences without unrelated details',()=>{
+ const {OrderEditor}=require('../app/workspace/debts/order-editor');
+ const {AppRouterContext}=require('next/dist/shared/lib/app-router-context.shared-runtime');
+ const render=(showMore:boolean)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><OrderEditor classroom="c" student="a" term="t" items={[{id:'x',label:'數習 1–3'},{id:'y',label:'國語護照 W3'}]} showMore={showMore} version={1} preview inline simple initialExpanded hideToggle/></AppRouterContext.Provider>);
+ const html=render(true);assert.equal((html.match(/<ol/g)??[]).length,1);assert.match(html,/儲存順序/);assert.match(html,/點選排序／鍵盤操作/);assert.match(html,/type="hidden" name="show_more" value="yes"/);assert.doesNotMatch(html,/type="checkbox"|位置 |全部作業與狀態|大屏顯示後面兩項/);
+ assert.doesNotMatch(render(false),/name="show_more"/);
 });
 test('learning eligibility uses current week and completed months without inventing early debt',()=>{
  const early=debtOverviewRows({...base,cutoff:'2026-09-01',includeReading:true,plans:[{id:'p',name:'國語護照',first_week:3,last_week:3,archived:false}]});assert.equal(early[0].ordered.length,0);assert.equal(early[0].blocksBreak,false);
