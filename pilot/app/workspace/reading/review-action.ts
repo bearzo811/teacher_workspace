@@ -13,7 +13,7 @@ export async function saveReadingInline(form:FormData):Promise<ReadingResult>{
   if(auth.error||!auth.data.user||auth.data.user.app_metadata.provider!=='google')return {ok:false,message:'請另開分頁重新登入，這裡的狀態仍保留。'};
   const result=await client.rpc('set_pilot_reading_check',{target_class:get('classId'),target_term:get('termId'),target_student:get('studentId'),reading_kind:get('kind'),target_month:get('month'),reading_status:get('status')});
   if(result.error)return {ok:false,message:'尚未確認儲存結果，請先核對最新紀錄再重試。'};
-  revalidatePath('/workspace/reading');revalidatePath('/workspace/debts');revalidatePath('/workspace/today');
+  revalidatePath('/workspace/reading');revalidatePath('/workspace/newspaper');revalidatePath('/workspace/debts');revalidatePath('/workspace/today');
   return {ok:true,message:'已儲存。'};
  }catch{return {ok:false,message:'未收到儲存結果，請先核對最新紀錄再重試。'};}
 }
