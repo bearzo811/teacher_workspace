@@ -1,0 +1,142 @@
+[
+  {
+    "documentWidth": 320,
+    "overflow": false,
+    "scenario": "normal",
+    "tinyTargets": false,
+    "width": 320
+  },
+  {
+    "documentWidth": 320,
+    "overflow": false,
+    "scenario": "empty",
+    "tinyTargets": false,
+    "width": 320
+  },
+  {
+    "documentWidth": 320,
+    "overflow": false,
+    "scenario": "failure",
+    "tinyTargets": false,
+    "width": 320
+  },
+  {
+    "documentWidth": 320,
+    "overflow": false,
+    "scenario": "long",
+    "tinyTargets": false,
+    "width": 320
+  },
+  {
+    "documentWidth": 375,
+    "overflow": false,
+    "scenario": "normal",
+    "tinyTargets": false,
+    "width": 375
+  },
+  {
+    "documentWidth": 375,
+    "overflow": false,
+    "scenario": "empty",
+    "tinyTargets": false,
+    "width": 375
+  },
+  {
+    "documentWidth": 375,
+    "overflow": false,
+    "scenario": "failure",
+    "tinyTargets": false,
+    "width": 375
+  },
+  {
+    "documentWidth": 375,
+    "overflow": false,
+    "scenario": "long",
+    "tinyTargets": false,
+    "width": 375
+  },
+  {
+    "documentWidth": 768,
+    "overflow": false,
+    "scenario": "normal",
+    "tinyTargets": false,
+    "width": 768
+  },
+  {
+    "documentWidth": 768,
+    "overflow": false,
+    "scenario": "empty",
+    "tinyTargets": false,
+    "width": 768
+  },
+  {
+    "documentWidth": 768,
+    "overflow": false,
+    "scenario": "failure",
+    "tinyTargets": false,
+    "width": 768
+  },
+  {
+    "documentWidth": 768,
+    "overflow": false,
+    "scenario": "long",
+    "tinyTargets": false,
+    "width": 768
+  },
+  {
+    "documentWidth": 1280,
+    "overflow": false,
+    "scenario": "normal",
+    "tinyTargets": false,
+    "width": 1280
+  },
+  {
+    "documentWidth": 1280,
+    "overflow": false,
+    "scenario": "empty",
+    "tinyTargets": false,
+    "width": 1280
+  },
+  {
+    "documentWidth": 1280,
+    "overflow": false,
+    "scenario": "failure",
+    "tinyTargets": false,
+    "width": 1280
+  },
+  {
+    "documentWidth": 1280,
+    "overflow": false,
+    "scenario": "long",
+    "tinyTargets": false,
+    "width": 1280
+  },
+  {
+    "documentWidth": 1920,
+    "overflow": false,
+    "scenario": "normal",
+    "tinyTargets": false,
+    "width": 1920
+  },
+  {
+    "documentWidth": 1920,
+    "overflow": false,
+    "scenario": "empty",
+    "tinyTargets": false,
+    "width": 1920
+  },
+  {
+    "documentWidth": 1920,
+    "overflow": false,
+    "scenario": "failure",
+    "tinyTargets": false,
+    "width": 1920
+  },
+  {
+    "documentWidth": 1920,
+    "overflow": false,
+    "scenario": "long",
+    "tinyTargets": false,
+    "width": 1920
+  }
+]
