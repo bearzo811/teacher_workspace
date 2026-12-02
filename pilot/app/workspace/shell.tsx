@@ -6,6 +6,7 @@ import {activeWorkspaceNav,type WorkspaceNav} from '../../lib/workspace-navigati
 import styles from './workspace.module.css';
 export function WorkspaceShell({children,className,items,displayReady}:{children:ReactNode;className:string;items:WorkspaceNav[];displayReady:boolean}){
  const pathname=usePathname(),[open,setOpen]=useState(false),active=activeWorkspaceNav(pathname,items);
+ if(pathname==='/workspace/debts/print')return <>{children}</>;
  const labels={daily:'',learning:'教學與學習',life:'班級生活',rewards:'獎勵與商店',settings:''};
  const current=items.find(i=>i.href===active)?.label??'班級管理';
  return <div className={styles.root}>

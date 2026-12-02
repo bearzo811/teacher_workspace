@@ -56,7 +56,8 @@ export default async function Debts({searchParams}:{searchParams:Promise<{term?:
  return <main className={styles.page}><header className={styles.header}><h1>待完成總覽</h1>{enabled&&<form method="get" className={styles.scopeForm}><label>學期<select name="term" defaultValue={term?.id} required>{list.map(item=><option key={item.id} value={item.id}>{item.name}{item.active?'（啟用）':''}</option>)}</select></label><label>繳交日起<input type="date" name="from" defaultValue={from} required/></label><label>截至<input type="date" name="day" defaultValue={cutoff} max={today} required/></label><button>查看</button></form>}</header>
  {params.notice==='ordered'&&<p role="status">個人顯示設定已儲存。</p>}{params.error==='order'&&<p role="alert">設定未能儲存，請核對最新資料後再試。</p>}
  {unavailable?<p role="alert">資料載入失敗，暫不顯示名單或資格判定，請重新整理。</p>:invalidTerm?<p role="alert">所選學期不存在，請重新選擇；未顯示其他學期的判定。</p>:invalid?<p role="alert">開始日不能晚於截止日。</p>:cutoff>today?<p role="alert">請選今天或更早的截止日。</p>:tooMany?<p role="alert">範圍超過 1000 項，請縮短日期；為避免漏列，暫不顯示判定。</p>:!enabled?<p>請先在<Link href="/workspace/settings">班級設定</Link>開啟作業、護照或閱讀模組。</p>:!term?<p>請先建立學期。</p>:<>
- <div className={styles.scopeBar}><p className={styles.scope}>{term.name} · {from}～{cutoff} · {rows.filter(row=>row.ordered.length>0).length} 位有待完成項目</p>
+ <div className={styles.scopeBar}><p className={styles.scope}>{term.name} · {from}～{cutoff}</p>
+ {rows.length>0&&<Link className={styles.printAll} href={`/workspace/debts/print?${new URLSearchParams({student:'all',term:term.id,from,day:cutoff})}`}>列印全班清單</Link>}
  <details className={styles.scope}><summary>範圍與資格說明</summary><p>本頁資格依所選範圍判定；實際商店仍依目前啟用學期的全部到期項目。待確認與未訂正算已交，但未完成。護照列至截止日當週，閱讀／讀報只列已結束月份。</p></details></div>
  <DebtOverview rows={rows} classId={classroom.id} termId={term.id} from={from} day={cutoff} active={term.active} preferencesReady={preferencesReady}/>
  </>}

@@ -16,7 +16,7 @@ test('overview composes existing rules, preserves completed students and indepen
  assert.equal(rows.length,2);assert.equal(rows[0].ordered[0].id,'notice');assert.equal(rows[0].blocksBreak,false);assert.equal(rows[0].blocksShop,true);assert.equal(rows[0].counts.pending,1);assert.equal(rows[0].showMore,false);assert.equal(rows[1].ordered.length,0);assert.equal(rows[1].homework.length,2);assert.equal(rows[1].blocksShop,false);
  assert.equal(debtOverviewRows({...base,preferences:[{student_id:'a',term_id:'other',ordered_keys:['notice'],show_more:false,version:1}]})[0].ordered[0].id,'pending');
  const html=renderToStaticMarkup(<DebtOverview rows={rows} classId="c" termId="t" from="2026-08-31" day="2026-12-02" active preferencesReady={false}/>);
- assert.match(html,/可以下課/);assert.match(html,/商店暫停/);assert.match(html,/所選範圍已全部完成/);assert.match(html,/&lt;長姓名&amp;學生&gt;/);assert.match(html,/student=a&amp;term=t&amp;from=2026-08-31&amp;day=2026-12-02/);
+ assert.match(html,/可以下課/);assert.match(html,/商店暫停/);assert.doesNotMatch(html,/待完成狀態|項待完成|未交 1|待確認 1/);assert.match(html,/&lt;長姓名&amp;學生&gt;/);assert.match(html,/student=a&amp;term=t&amp;from=2026-08-31&amp;day=2026-12-02/);
  assert.doesNotMatch(html,/下一個先完成|明細／|作業狀態（含已完成）/);
 });
 test('simple ordering contains one task list and preserves hidden display preferences without unrelated details',()=>{
