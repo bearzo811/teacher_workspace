@@ -23,7 +23,7 @@ test('simple ordering contains one task list and preserves hidden display prefer
  const {OrderEditor}=require('../app/workspace/debts/order-editor');
  const {AppRouterContext}=require('next/dist/shared/lib/app-router-context.shared-runtime');
  const render=(showMore:boolean)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><OrderEditor classroom="c" student="a" term="t" items={[{id:'x',label:'數習 1–3'},{id:'y',label:'國語護照 W3'}]} showMore={showMore} version={1} preview inline simple initialExpanded hideToggle/></AppRouterContext.Provider>);
- const html=render(true);assert.equal((html.match(/<ol/g)??[]).length,1);assert.match(html,/儲存順序/);assert.match(html,/點選排序／鍵盤操作/);assert.match(html,/type="hidden" name="show_more" value="yes"/);assert.doesNotMatch(html,/type="checkbox"|位置 |全部作業與狀態|大屏顯示後面兩項/);
+ const html=render(true);assert.equal((html.match(/<ol/g)??[]).length,1);assert.match(html,/儲存順序/);assert.match(html,/改用點選排序/);assert.equal((html.match(/數習 1–3<\/span>/g)??[]).length,1);assert.doesNotMatch(html,/<select|<details|下一個<|class="result" role="status"/);assert.match(html,/type="hidden" name="show_more" value="yes"/);assert.doesNotMatch(html,/type="checkbox"|位置 |全部作業與狀態|大屏顯示後面兩項/);
  assert.doesNotMatch(render(false),/name="show_more"/);
 });
 test('learning eligibility uses current week and completed months without inventing early debt',()=>{
