@@ -2,7 +2,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {counts,fixture,groups,transition,type Decision,type PreviewTask,type Scenario,type TaskKind} from './model';
-import styles from './workspace.module.css';
+import styles from '../../workspace/workspace.module.css';
 
 const shortcuts=[{href:'/workspace/contact-book',label:'聯絡簿'},{href:'/workspace/homework',label:'作業檢核'},{href:'/workspace/passports',label:'護照'},{href:'/workspace/reading',label:'閱讀／讀報'},{href:'/workspace/debts',label:'待完成總覽'}];
 export function WorkspacePreview(){
