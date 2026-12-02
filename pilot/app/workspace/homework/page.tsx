@@ -8,6 +8,7 @@ import LegacyHomework from './legacy';
 import {HomeworkReview} from './review';
 import {reviewHomework} from './review-action';
 import styles from './page.module.css';
+import {HomeworkNavigation} from './navigation';
 export const dynamic="force-dynamic";
 export default async function Homework({searchParams}:{searchParams:Promise<{day?:string;notice?:string;error?:string}>}) {
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return LegacyHomework({searchParams});
@@ -30,7 +31,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  const statusMap=new Map(checkBatches.flatMap(batch=>batch.data??[]).map(check=>[`${check.assignment_id}:${check.student_id}`,check.status]));
  const status=(assignment:string,student:string):HomeworkStatus=>{const value=statusMap.get(`${assignment}:${student}`)??"missing";return validHomeworkStatus(value)?value:"missing";};
  return <main className={styles.page}>
-  <header className={styles.header}><h1>作業檢核</h1><form method="get" className={styles.dateForm}><label>繳交日 <input key={day} type="date" name="day" defaultValue={day} required/></label><button>查看</button></form><details className={styles.more}><summary>更多紀錄</summary><Link href="/workspace/homework/progress">各簿本完成率</Link><Link href="/workspace/history/homework">歷史作業紀錄</Link></details></header>
+  <header className={styles.header}><h1>作業檢核</h1><form method="get" className={styles.dateForm}><label>繳交日 <input key={day} type="date" name="day" defaultValue={day} required/></label><button>查看</button></form><details className={styles.more}><summary>更多紀錄</summary><Link href="/workspace/history/homework">歷史作業紀錄</Link></details><HomeworkNavigation current="daily" day={day>taipeiToday()?taipeiToday():day}/></header>
   {params.notice==="saved"&&<p role="status">狀態已儲存。</p>}{params.error&&<p role="alert">狀態未能儲存，請重新整理後確認作業、學生及模組仍可使用，再重試。</p>}
   {unavailable?<p role="alert">作業資料暫時無法載入，目前不顯示檢核表，避免誤判為未交。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。</p>:<>
    {!ids.length&&<p>此繳交日沒有應繳作業。請到<Link href="/workspace/contact-book">聯絡簿</Link>確認指派與繳交日期。</p>}

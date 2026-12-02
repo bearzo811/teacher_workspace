@@ -30,3 +30,14 @@ test('empty homework matrix never renders write controls',()=>{
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview classId="demo" assignments={[]} students={[]} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
  assert.match(html,/沒有應繳作業/);assert.doesNotMatch(html,/<button|<table/);
 });
+test('workbook overview includes completion percentage, distinct dates and editable statuses using the existing formula',()=>{
+ const items=Array.from({length:5},(_,i)=>({id:`a${i}`,title:`頁數${i}`,contact_day:'2026-11-01',due_day:i===4?'2027-01-01':'2026-11-02',workbook:'國語習作'}));
+ const checks=['completed','pending','correction','missing','completed'].map((status,i)=>({assignment_id:`a${i}`,student_id:'s',status}));
+ const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview completion={{cutoff:'2026-12-02'}} classId="demo" assignments={items} students={[{id:'s',seat:1,name:'示範'}]} checks={checks} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
+ assert.match(html,/完成率/);assert.match(html,/25%/);assert.match(html,/繳交 11\/02/);assert.doesNotMatch(html,/頁數4/);
+ assert.equal((html.match(/展開修改"/g)??[]).length,4);
+});
+test('readonly workbook history never offers state editing or quick review',()=>{
+ const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview readOnly completion={{cutoff:'2026-12-02'}} classId="demo" assignments={assignments} students={[{id:'s',seat:1,name:'示範'}]} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
+ assert.match(html,/唯讀紀錄/);assert.match(html,/0%/);assert.doesNotMatch(html,/<button|展開修改|<select/);
+});
