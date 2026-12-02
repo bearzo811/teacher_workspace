@@ -15,7 +15,7 @@ const {ReadingSections}=require('../app/workspace/reading/review');
 test('same-page reading shows precisely selected matrices and supports none without inferring optional activities',()=>{
  const props={classId:'c',termId:'t',students:[{id:'s',seat:1,name:'學生'}],months:['2026-09-01'],checks:[],today:'2026-12-02',preview:true};
  const count=(kinds:string[])=>renderToStaticMarkup(<ReadingSections {...props} kinds={kinds}/>);
- assert.equal((count(['newspaper','reflection']).match(/<table/g)??[]).length,2);
+ const both=count(['newspaper','reflection']);assert.equal((both.match(/<table/g)??[]).length,1);assert.equal((both.match(/scope="row"/g)??[]).length,1);assert.equal((both.match(/scope="colgroup"/g)??[]).length,2);assert.match(both,/rowSpan="2"/i);
  assert.equal((count(['newspaper']).match(/<table/g)??[]).length,1);assert.doesNotMatch(count(['newspaper']),/閱讀心得/);
  assert.match(count([]),/尚未開啟/);assert.deepEqual(activeReadingKinds(undefined),['newspaper','reflection']);assert.deepEqual(activeReadingKinds([]),[]);
  const term={id:'t',name:'上',active:true,start_date:'2026-09-01',end_date:'2027-01-20'};
