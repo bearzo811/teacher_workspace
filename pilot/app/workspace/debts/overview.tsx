@@ -1,0 +1,16 @@
+import React from 'react';
+import Link from 'next/link';
+import type {DebtOverviewRow} from '../../../lib/debt-overview';
+import type {DebtOrderResult} from './actions';
+import {OrderEditor} from './order-editor';
+import styles from './overview.module.css';
+export function DebtOverview({rows,classId,termId,from,day,active,preferencesReady,preview=false,onPreviewSave}:{rows:DebtOverviewRow[];classId:string;termId:string;from:string;day:string;active:boolean;preferencesReady:boolean;preview?:boolean;onPreviewSave?:(form:FormData)=>Promise<DebtOrderResult>}){
+ if(!rows.length)return <p className={styles.empty}>班級尚無使用中學生。</p>;
+ return <div className={styles.scroll} role="region" aria-label="全班待完成總覽，可橫向捲動" tabIndex={0}><table className={styles.table}><caption className={styles.srOnly}>每位學生的優先事項、待完成數量與所選範圍的下課及商店資格。</caption><thead><tr><th scope="col">學生</th><th scope="col">下一個先完成／待完成數量</th><th scope="col">資格（所選範圍）</th><th scope="col">清單</th></tr></thead><tbody>{rows.map(row=><tr key={row.id}><th scope="row"><span className={styles.seat}>{row.seat} 號</span>{row.name}</th><td>{row.ordered.length?<><strong className={styles.priority}>{row.ordered[0].label}</strong><span className={styles.status}>{row.ordered[0].status} · 共 {row.ordered.length} 項待完成</span></>:<strong className={styles.complete}>所選範圍已全部完成</strong>}<div className={styles.counts}>{row.counts.missing>0&&<span>未交 {row.counts.missing}</span>}{row.counts.pending>0&&<span>待確認 {row.counts.pending}</span>}{row.counts.correction>0&&<span>未訂正 {row.counts.correction}</span>}{row.counts.passport>0&&<span>護照 {row.counts.passport}</span>}{row.counts.reading>0&&<span>閱讀／讀報 {row.counts.reading}</span>}</div>
+</td><td><div className={styles.badges}><span className={styles.badge} data-blocked={row.blocksBreak}>{row.blocksBreak?'不能下課':'可以下課'}</span><span className={styles.badge} data-blocked={row.blocksShop}>{row.blocksShop?'商店暫停':'可以兌換'}</span></div></td><td>{preview?<span className={styles.status}>示範資料</span>:<div className={styles.actions}><Link href={`/workspace/debts/print?${new URLSearchParams({student:row.id,term:termId,from,day})}`} aria-label={`列印 ${row.seat} 號 ${row.name} 的待完成清單`}>列印清單</Link></div>} <details className={styles.details}><summary>明細／個人顯示設定</summary><div className={styles.expanded}><h3>依個人順序的待完成項目</h3>{row.ordered.length?<ol>{row.ordered.map(item=><li key={item.id}>{item.label} · {item.status}</li>)}</ol>:<p>沒有待完成項目。</p>}
+ {preferencesReady&&active&&<><h3>調整大屏優先順序</h3><OrderEditor key={`${row.id}:${row.version}`} classroom={classId} student={row.id} term={termId} items={row.ordered} showMore={row.showMore} version={row.version} preview={preview} inline initialExpanded hideToggle onPreviewSave={onPreviewSave}/></>}
+ {!active&&<p>歷史學期維持唯讀。</p>}
+ <h3>作業狀態（含已完成）</h3>{row.homework.length?<ul>{row.homework.map(item=><li key={item.id}>{item.label} · {item.status}<small>繳交 {item.due}{!preview&&active&&<> · <Link href={`/workspace/homework?day=${encodeURIComponent(item.due)}`}>前往檢核</Link></>}</small></li>)}</ul>:<p>此範圍沒有作業。</p>}
+ {!preview&&active&&<p>{row.passports.length>0&&<Link href="/workspace/passports">護照檢核</Link>} {row.reading.length>0&&<Link href="/workspace/reading">閱讀／讀報檢核</Link>}</p>}
+ </div></details></td></tr>)}</tbody></table></div>;
+}

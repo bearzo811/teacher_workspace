@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {redirect} from "next/navigation";
 import {serverClient} from "../../../../lib/supabase";
 import {moduleEnabled} from "../../../../lib/modules";
