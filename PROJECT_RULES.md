@@ -1,7 +1,9 @@
 # PROJECT_RULES.md
 
+> 2026-12-02 規範更新：UI／UX 設計與前端工程採用 [UIUX_GUIDELINES.md](./UIUX_GUIDELINES.md)。與本文件互相衝突的 UI／UX 預設，以新規範及使用者最新明確決策為準。新版 `pilot/` 的產品情境與已確認決策見 [docs/ux/PROJECT_CONTEXT.md](./docs/ux/PROJECT_CONTEXT.md)；不得把本文件早期單人 MVP 的 Auth／資料存取限制重新套用至已授權的新版。未變更的業務與安全界線仍須保留。
+
 Cursor（與所有 AI 協作者）永遠遵守本文件。  
-若與臨時對話衝突，以本文件＋`PRD.md`＋`TDD.md`＋`TDD_ERRATA.md` 為準。
+參照本文件、`PRD.md`、`TDD.md` 與 `TDD_ERRATA.md` 時，須核對適用版本；使用者最新明確指示優先於過時規則。
 
 ---
 

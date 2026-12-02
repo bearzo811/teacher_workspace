@@ -6,6 +6,8 @@
 
 ## Docs
 
+UI／UX 與前端工程遵循 [UIUX_GUIDELINES.md](./UIUX_GUIDELINES.md)，新版設計情境與已確認決策見 [docs/ux/PROJECT_CONTEXT.md](./docs/ux/PROJECT_CONTEXT.md)。
+
 | File | Purpose |
 |------|---------|
 | [PRD.md](./PRD.md) | 產品需求 |
