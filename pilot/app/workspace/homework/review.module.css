@@ -8,3 +8,4 @@
 @media(forced-colors:active){.cellTrigger{border:1px solid ButtonText!important}.choices button[aria-pressed=true]{border:2px solid Highlight}}
 
 @media(any-pointer:coarse){.cellTrigger,.choices button{min-height:44px!important}.table th,.table td{padding-block:4px}}
+.toolbar{justify-content:flex-start;gap:8px 16px;margin-bottom:8px}.tableCount{font-size:12px;color:var(--muted,#526175)}.toolbar .srOnly{font-size:1px!important;margin:0!important}.instructions{margin:0 0 6px!important;font-size:12px}.instructions summary{min-height:24px!important;padding:2px 0!important;font-weight:400!important;color:var(--muted,#526175)}.instructions p{margin:4px 0 8px!important}.quick{margin-bottom:8px}
