@@ -5,14 +5,14 @@ import {studentWork,type DebtAssignment,type DebtCheck} from '../../../lib/debts
 import {studentLearning,type PassportPlan,type PassportCheck,type ReadingCheck} from '../../../lib/learning-debts';
 import {homeworkStatuses} from '../../../lib/homework';
 import {type Term} from '../../../lib/calendar';
-export type Data={preferences?:DebtPreference[];day:string;students:{id:string;seat:number;name:string}[];assignments:(DebtAssignment&{book_name:string})[];checks:DebtCheck[];learning:{term:Term|null;plans:PassportPlan[];passport_checks:PassportCheck[];reading_checks:ReadingCheck[];reading_enabled:boolean}};
+export type Data={preferences?:DebtPreference[];day:string;students:{id:string;seat:number;name:string}[];assignments:(DebtAssignment&{book_name:string})[];checks:DebtCheck[];learning:{term:Term|null;plans:PassportPlan[];passport_checks:PassportCheck[];reading_checks:ReadingCheck[];reading_enabled:boolean;reading_kinds?:string[]}};
 export function DebtsView({data}:{data:Data}){
  const columns=data.students.length>9?5:Math.max(1,Math.min(3,data.students.length));
  return <main style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:displayText('clamp(14px,1vw,24px)')}}>
  <header style={{flexShrink:0,display:'flex',alignItems:'center',gap:24}}><Link href="/display" style={{color:'#a5d8ff'}}>白板首頁</Link><h1 style={{fontSize:displayText('clamp(24px,1.8vw,44px)'),margin:'4px 0'}}>待完成作業</h1></header>
  {!data.learning.term?<p>尚無啟用學期。</p>:<section aria-label="學生待完成卡片" style={{flex:1,minHeight:0,display:'grid',gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gridAutoRows:'minmax(0,1fr)',gap:'clamp(8px,.8vw,20px)'}}>
  {data.students.map(s=>{
-  const work=studentWork(data.assignments,data.checks,s.id,data.day),learning=studentLearning(data.learning.term!,data.day,s.id,data.learning.plans,data.learning.passport_checks,data.learning.reading_checks,data.learning.reading_enabled);
+  const work=studentWork(data.assignments,data.checks,s.id,data.day),learning=studentLearning(data.learning.term!,data.day,s.id,data.learning.plans,data.learning.passport_checks,data.learning.reading_checks,data.learning.reading_enabled,data.learning.reading_kinds);
   const learningBlocked=learning.passports.length+learning.reading.length>0;
   const preference=data.preferences?.find(p=>p.student_id===s.id&&p.term_id===data.learning.term?.id);
   const pending=orderDebt([...work.unfinished.map(a=>({id:a.id,label:`${data.assignments.find(x=>x.id===a.id)?.book_name??''} ${a.content}`,status:homeworkStatuses.find(v=>v.id===a.status)?.name??'未交'})),...learning.passports.map(p=>({...p,status:'未完成'})),...learning.reading],preference?.ordered_keys);

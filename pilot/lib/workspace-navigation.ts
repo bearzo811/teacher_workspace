@@ -8,8 +8,7 @@ export function workspaceNavigation(selected:readonly string[]|null,flags:Record
  add('PILOT_CONTACT_BOOK_ENABLED',has('homework'),'/workspace/contact-book','聯絡簿','learning');
  add('PILOT_HOMEWORK_CHECKS_ENABLED',has('homework'),'/workspace/homework','作業檢核','learning');
  add('PILOT_PASSPORTS_ENABLED',has('passport'),'/workspace/passports','護照','learning');
- add('PILOT_READING_ENABLED',has('reading'),'/workspace/reading','閱讀心得','learning');
- add('PILOT_READING_ENABLED',has('reading'),'/workspace/newspaper','讀報','learning');
+ add('PILOT_READING_ENABLED',has('reading'),'/workspace/reading','閱讀／讀報','learning');
  if((has('homework')&&flags.PILOT_HOMEWORK_CHECKS_ENABLED==='true')||(has('passport')&&flags.PILOT_PASSPORTS_ENABLED==='true')||(has('reading')&&flags.PILOT_READING_ENABLED==='true'))items.push({href:'/workspace/debts',label:'待完成總覽',group:'learning'});
  add('PILOT_ATTENDANCE_ENABLED',true,'/workspace/attendance','出缺席','life');
  add('PILOT_ROUTINES_ENABLED',has('routines'),'/workspace/routines','每日任務','life');

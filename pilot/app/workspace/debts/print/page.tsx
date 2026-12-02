@@ -16,7 +16,7 @@ export default async function DebtPrint({searchParams}:{searchParams:Promise<{st
  const valid=validPrintScope(params,today);
  const client=await serverClient();const {data:{user},error}=await client.auth.getUser();
  if(error||!user) redirect("/login");
- const classes=await client.from("pilot_classes").select("id,name,enabled_modules");const classroom=classes.data?.[0];
+ const classes=await client.from("pilot_classes").select("*");const classroom=classes.data?.[0];
  const homework=classroom&&moduleEnabled(classroom.enabled_modules,"homework")&&process.env.PILOT_HOMEWORK_CHECKS_ENABLED==="true";
  const passport=classroom&&moduleEnabled(classroom.enabled_modules,"passport")&&process.env.PILOT_PASSPORTS_ENABLED==="true";
  const reading=classroom&&moduleEnabled(classroom.enabled_modules,"reading")&&process.env.PILOT_READING_ENABLED==="true";
@@ -54,7 +54,7 @@ export default async function DebtPrint({searchParams}:{searchParams:Promise<{st
  const bookMap=new Map((books?.data??[]).map(book=>[book.id,`${book.subject}／${book.name}`]));
  const sheets=ready?roster.map(person=>{
   const work=studentWork(items,checks,person.id,params.day!);
-  const learning=studentLearning(term!.data as Term,params.day!,person.id,(plans?.data??[]) as PassportPlan[],passportRows,readingRows,Boolean(reading));
+  const learning=studentLearning(term!.data as Term,params.day!,person.id,(plans?.data??[]) as PassportPlan[],passportRows,readingRows,Boolean(reading),classroom?.reading_kinds);
   return {...person,rows:checklistRows(work.unfinished.map(item=>({id:item.id,label:`${bookMap.get(item.workbook_id)??"簿本"} ${item.content}`,status:homeworkStatuses.find(status=>status.id===item.status)?.name??"未交"})),learning)};
  }):[];
  const back=valid?`/workspace/debts?${new URLSearchParams({term:params.term!,from:params.from!,day:params.day!})}`:"/workspace/debts";

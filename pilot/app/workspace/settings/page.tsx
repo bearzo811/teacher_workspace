@@ -61,6 +61,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <Link href="/workspace/displays">大屏字級與配對</Link>
           <Link href="/workspace/exports">設定檢查與備份匯出</Link>
         </div>
+        {process.env.PILOT_READING_KINDS_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,"reading")&&<p><Link href="/workspace/reading">選擇閱讀心得／讀報項目</Link></p>}
         {moduleEnabled(classroom.enabled_modules,"homework")&&<p><Link href="/workspace/workbooks">管理作業簿本</Link></p>}
         {moduleEnabled(classroom.enabled_modules,"rewards")&&<details><summary>獎勵、扣點與商店規則</summary><ul>{[
           ['PILOT_REWARD_RULES_ENABLED','/workspace/rewards/rules','班級獎勵數值'],

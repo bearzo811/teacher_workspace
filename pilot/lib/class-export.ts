@@ -9,7 +9,7 @@ export function validClassExport(value:unknown,classId:string):value is ClassExp
  if(typeof e.id!=='string'||!uuid.test(e.id)||typeof e.payload!=='string'||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>maxExportBytes||new TextEncoder().encode(e.payload).length!==e.bytes||!e.counts||typeof e.counts!=='object'||Array.isArray(e.counts))return false;
  try{
   const snapshot=JSON.parse(e.payload);
-  if(snapshot.format!==exportFormat||![41,44,49,50].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.format!==exportFormat||![41,44,49,50,54].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
   if(snapshot.schema_revision>=50&&!['pilot_duty_makeups','pilot_duty_makeup_events'].every(name=>Array.isArray(snapshot.tables[name])))return false;
  if(snapshot.schema_revision>=44&&!['pilot_homework_check_history','pilot_homework_overdue_settings','pilot_homework_overdue_runs','pilot_homework_overdue_entries'].every(name=>Array.isArray(snapshot.tables[name])))return false;
   const keys=Object.keys(snapshot.tables);

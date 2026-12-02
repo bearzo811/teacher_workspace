@@ -4,10 +4,10 @@ import {homeworkStatuses} from './homework';
 import {orderDebt,type DebtPreference} from './debt-order';
 import type {Term} from './calendar';
 export type OverviewItem={id:string;label:string;status:string;kind:'homework'|'passport'|'reading';due?:string};
-export function debtOverviewRows(input:{students:readonly {id:string;seat:number;name:string}[];term:Term;cutoff:string;assignments:readonly DebtAssignment[];checks:readonly DebtCheck[];books:readonly {id:string;subject:string;name:string}[];plans:readonly PassportPlan[];passportChecks:readonly PassportCheck[];readingChecks:readonly ReadingCheck[];includeReading:boolean;preferences:readonly DebtPreference[]}){
+export function debtOverviewRows(input:{students:readonly {id:string;seat:number;name:string}[];term:Term;cutoff:string;assignments:readonly DebtAssignment[];checks:readonly DebtCheck[];books:readonly {id:string;subject:string;name:string}[];plans:readonly PassportPlan[];passportChecks:readonly PassportCheck[];readingChecks:readonly ReadingCheck[];includeReading:boolean;readingKinds?:readonly string[];preferences:readonly DebtPreference[]}){
  const books=new Map(input.books.map(b=>[b.id,`${b.subject}／${b.name}`]));
  return input.students.map(student=>{
-  const work=studentWork(input.assignments,input.checks,student.id,input.cutoff),learning=studentLearning(input.term,input.cutoff,student.id,input.plans,input.passportChecks,input.readingChecks,input.includeReading),preference=input.preferences.find(p=>p.student_id===student.id&&p.term_id===input.term.id);
+  const work=studentWork(input.assignments,input.checks,student.id,input.cutoff),learning=studentLearning(input.term,input.cutoff,student.id,input.plans,input.passportChecks,input.readingChecks,input.includeReading,input.readingKinds),preference=input.preferences.find(p=>p.student_id===student.id&&p.term_id===input.term.id);
   const homework=work.all.map(item=>({id:item.id,label:`${books.get(item.workbook_id)??'簿本'} ${item.content}`,status:homeworkStatuses.find(s=>s.id===item.status)?.name??'未交',state:item.status,kind:'homework' as const,due:item.due_day}));
   const passports:OverviewItem[]=learning.passports.map(item=>({...item,status:'未完成',kind:'passport'}));
   const reading:OverviewItem[]=learning.reading.map(item=>({...item,kind:'reading'}));

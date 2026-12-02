@@ -19,8 +19,8 @@ export async function verifyIsolatedExport(envelope:ClassExport,classId:string,m
    create function auth.jwt() returns jsonb language sql as 'select coalesce(nullif(current_setting(''request.jwt.claims'',true),''''),''{}'')::jsonb';
    grant usage on schema auth to authenticated;`);
   const migrations=migrationDirectory??sourceMigrationDirectory(import.meta.url);
-  const migrationLimit=snapshot.schema_revision===50?'0050':snapshot.schema_revision===49?'0049':snapshot.schema_revision===44?'0044':'0042';
-  for(const file of (await readdir(migrations)).filter(name=>/^\d{4}_.*\.sql$/.test(name)&&name.slice(0,4)<=migrationLimit&&!name.startsWith('0021_')&&!name.startsWith('0045_')).sort())await db.exec(await readFile(new URL(file,migrations),'utf8'));
+  const migrationLimit=snapshot.schema_revision===54?'0054':snapshot.schema_revision===50?'0050':snapshot.schema_revision===49?'0049':snapshot.schema_revision===44?'0044':'0042';
+  for(const file of (await readdir(migrations)).filter(name=>/^\d{4}_.*\.sql$/.test(name)&&name.slice(0,4)<=migrationLimit&&!name.startsWith('0021_')&&!name.startsWith('0045_')&&!name.startsWith('0052_')).sort())await db.exec(await readFile(new URL(file,migrations),'utf8'));
   const actualTables=(await db.query<{name:string}>("select tablename name from pg_tables where schemaname='public' and tablename like 'pilot_%' order by tablename")).rows.map(r=>r.name);
   const businessTables=actualTables.filter(name=>!['pilot_teachers','pilot_classes','pilot_display_devices','pilot_class_exports'].includes(name));
   if(JSON.stringify(tables)!==JSON.stringify(businessTables))throw new Error('Export table set does not match schema revision');
@@ -84,6 +84,7 @@ export async function verifyIsolatedExport(envelope:ClassExport,classId:string,m
    if(!validClassExport(reexport,classId)||createHash('sha256').update(reexport.payload).digest('hex')!==reexport.sha256)throw new Error('Restored class cannot produce a valid export');
    const equal=(await db.query<{same:boolean}>("select ($1::jsonb)->'tables'=($2::jsonb)->'tables' same",[envelope.payload,reexport.payload])).rows[0].same;
    if(!equal)throw new Error('Restored export business data differs');
+   if(snapshot.schema_revision>=54){const original=snapshot.class,restored=JSON.parse(reexport.payload).class;if(JSON.stringify(original.reading_kinds)!==JSON.stringify(restored.reading_kinds)||original.reading_kinds_version!==restored.reading_kinds_version)throw new Error('Restored reading configuration differs');}
   }finally{await db.exec('rollback');}
   const unsafe=(await db.query<{n:number}>('select count(*)::integer n from public.pilot_display_devices where token_hash is not null or code_hash is not null or revoked_at is null')).rows[0].n;
   const active=(await db.query<{n:number}>('select count(*)::integer n from public.pilot_teachers where active')).rows[0].n;

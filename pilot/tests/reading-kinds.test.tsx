@@ -1,0 +1,52 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {testDatabase} from './helpers/database';
+import {activeReadingKinds} from '../lib/reading-kinds';
+import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
+import type {ClassExport} from '../lib/class-export';
+import {studentLearning} from '../lib/learning-debts';
+const require=createRequire(import.meta.url);
+require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
+const {ReadingSections}=require('../app/workspace/reading/review');
+test('same-page reading shows precisely selected matrices and supports none without inferring optional activities',()=>{
+ const props={classId:'c',termId:'t',students:[{id:'s',seat:1,name:'學生'}],months:['2026-09-01'],checks:[],today:'2026-12-02',preview:true};
+ const count=(kinds:string[])=>renderToStaticMarkup(<ReadingSections {...props} kinds={kinds}/>);
+ assert.equal((count(['newspaper','reflection']).match(/<table/g)??[]).length,2);
+ assert.equal((count(['newspaper']).match(/<table/g)??[]).length,1);assert.doesNotMatch(count(['newspaper']),/閱讀心得/);
+ assert.match(count([]),/尚未開啟/);assert.deepEqual(activeReadingKinds(undefined),['newspaper','reflection']);assert.deepEqual(activeReadingKinds([]),[]);
+ const term={id:'t',name:'上',active:true,start_date:'2026-09-01',end_date:'2027-01-20'};
+ assert.equal(studentLearning(term,'2026-10-01','s',[],[],[],true,['newspaper']).reading.length,1);
+ assert.equal(studentLearning(term,'2026-10-01','s',[],[],[],true,[]).reading.length,0);
+});
+test('independent kinds preserve history, enforce owner and versions, prevent disabled writes and remove disabled shop obligations',async()=>{
+ const {db,teacher,login}=await testDatabase('0054'),owner=randomUUID(),other=randomUUID();
+ try{
+  await teacher(owner);
+  const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('閱讀項目測試',array['reading','rewards']) id")).rows[0].id;
+  const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id;
+  const term=(await db.query<{id:string}>("select create_pilot_term($1,'學期','2026-09-01','2027-01-20') id",[room])).rows[0].id;
+  await db.query("select set_pilot_reading_check($1,$2,$3,'reflection','2026-09-01','completed')",[room,term,student]);
+  await db.query("select configure_pilot_reading_kinds($1,array['newspaper'],0)",[room]);
+  await assert.rejects(db.query("select configure_pilot_reading_kinds($1,array['reflection'],0)",[room]),/changed/);
+  await assert.rejects(db.query("select set_pilot_reading_check($1,$2,$3,'reflection','2026-09-01','not_started')",[room,term,student]),/disabled/);
+  assert.equal((await db.query("select status from pilot_reading_checks where class_id=$1",[room])).rows[0].status,'completed');
+  await db.query("select configure_pilot_reading_kinds($1,array[]::text[],1)",[room]);
+  await db.exec('reset role');await db.exec("create or replace function pilot_private.shop_today() returns date language sql stable as $$select date '2026-10-01'$$;");await login(owner);
+  const eligibility=(await db.query<{v:{reading:number}}>('select get_pilot_shop_eligibility($1,$2) v',[room,student])).rows[0].v;
+  assert.equal(eligibility.reading,0);
+  const pairing=(await db.query<{p:{code:string}}>("select create_pilot_display_pairing($1,'子項測試白板') p",[room])).rows[0].p;
+  await db.exec('reset role;set role anon');
+  const token=(await db.query<{p:{token:string}}>('select pair_pilot_display($1) p',[pairing.code])).rows[0].p.token;
+  const view=(await db.query<{v:{reading_enabled:boolean;reading_kinds:string[]}}>('select get_pilot_display_learning($1) v',[token])).rows[0].v;assert.equal(view.reading_enabled,false);assert.deepEqual(view.reading_kinds,[]);
+  await assert.rejects(db.query("select complete_pilot_display_learning($1,$2,'reading',null,null,'reflection','2026-09-01',$3)",[token,student,randomUUID()]),/disabled/);
+  await login(owner);
+  const snapshot=(await db.query<{v:ClassExport}>('select export_pilot_class($1) v',[room])).rows[0].v;
+  const restored=await verifyIsolatedExport(snapshot,room);assert.equal(restored.businessDataMatches,true);
+  await teacher(other);await assert.rejects(db.query("select configure_pilot_reading_kinds($1,array['reflection'],2)",[room]),/denied/);
+  await db.exec('reset role;set role anon');await assert.rejects(db.query("select configure_pilot_reading_kinds($1,array['reflection'],2)",[room]),/permission denied/);
+ }finally{await db.close();}
+});
