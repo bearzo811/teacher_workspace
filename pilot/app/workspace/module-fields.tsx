@@ -8,7 +8,7 @@ export function ModuleFields({ selected = [] }: { selected?: readonly string[] }
       <input type="checkbox" name="modules" value={module.id} defaultChecked={selected.includes(module.id)} /> {module.name}
       <span style={{ display: "block", marginLeft: 24, color: "#475569" }}>{module.description}</span>
     </label>)}
-    <p>關閉不刪資料；相關獎勵及欠繳限制也應停用。大屏顯示設定將另外管理。</p>
-    <p>功能將分階段開放；勾選會保存使用偏好，不代表尚在開發的模組已可操作。可用入口會出現在工作台。</p>
+    <p>關閉不刪資料，相關自動獎勵與欠繳限制會停用。大屏分頁可另外在白板設定調整。</p>
+    <p>儲存後，可用入口會出現在工作台；自動獎勵、扣點與商店仍需到各自設定確認開啟。</p>
   </fieldset>;
 }

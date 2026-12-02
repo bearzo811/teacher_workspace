@@ -1,3 +1,5 @@
+import {ContactView,type ContactSnapshot} from '../contact-book/view';
+import {ShopView,type ShopSnapshot} from '../shop/view';
 import {notFound} from 'next/navigation';
 import {type ReactNode,type CSSProperties} from 'react';
 import {PointsView,type Points} from '../students/view';
@@ -26,6 +28,15 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  if(params.view==='loading')return params.mode==='workspace'?<div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><WorkspaceLoading/></div>:<DisplayLoading/>;
  if(params.view==='class-state')return <div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><ClassStateView preview room={params.mode==='paused'?undefined:{id:'00000000-0000-4000-8000-000000000001',name:'示範使用中班級'}} records={[{id:'00000000-0000-4000-8000-000000000002',name:'示範已暫停班級',paused_at:'2026-11-26T05:00:00Z'}]}/></div>;
  const students=Array.from({length:count},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,seat:i+1,name:`虛構學生${String(i+1).padStart(2,'0')}`}));
+ if(params.view==='contact'){
+  const works=Array.from({length:18},(_,i)=>({id:`work-${i}`,name:'數學習作',content:`虛構作業 ${i+1}，請完成指定頁數及訂正。`,contact_day:'2026-11-20',due_day:'2026-11-23'}));
+  const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};
+  return wrap(<ContactView preview data={data} student={params.mode==='selected'?students[0].id:null}/>);
+ }
+ if(params.view==='shop'){
+  const data:ShopSnapshot={class_name:'虛構預覽',enabled:true,students,products:Array.from({length:15},(_,i)=>({id:`item-${i}`,name:`虛構獎品 ${i+1}`,icon:'🎁',description:'可使用一次的班級獎勵，文字換行與商品卡片驗收。',price:10+i,min_level:1,stock:3,offer_version:1})),eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:3,homework:0,passports:0,reading:0}};
+  return wrap(<ShopView preview data={data} student={students[0].id}/>);
+ }
  if(params.view==='export'){const fixture=exportFixture(count);return <main style={{height:'100%',overflow:'auto',padding:24,boxSizing:'border-box',background:'#fff',color:'#111827',lineHeight:1.8}}><h1>匯出檔檢查（虛構預覽）</h1><p>此頁不讀寫資料庫。</p><FileCheck classId={fixture.classId} receipts={[fixture.envelope]}/></main>;}
  if(params.view==='media')return wrap(<LunchMediaSurface preview initial={{video_id:params.mode==='short'?'jNQXAC9IVRw':'M7lc1UVf-VE',title:'午餐播放器驗收',version:1}} fallback={<div style={{height:'100%',padding:24,background:'#071020',color:'#fff',boxSizing:'border-box'}}><h1>午餐工作與任務（虛構預覽）</h1><p>影片結束後恢復此區。本預覽不讀寫資料庫。</p></div>}/>);
  if(params.view==='covers')return wrap(<main style={{height:'100%',padding:20,boxSizing:'border-box',background:'#071020',color:'#eef5ff',display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}><section style={{display:'flex',flexDirection:'column',gap:12,minHeight:0,overflowY:'auto'}}><article style={{flex:1,padding:24,border:'6px solid #80501f',background:'#123f30',borderRadius:12}}><h1>聯絡簿（虛構預覽）</h1><p>1. 數學習作 p.35–38</p></article><SubstitutePanel preview student={students[0].id} absent={false} data={{rule_version:1,ready:true,opportunities:[{student_id:'absent',name:'虛構請假同學',jobs:['餐桶（二）','掃前'],cover_id:null,status:null,helper_name:null,coins:3,basis_changed:false}]}}/></section><section><h2>今日進度</h2><p>代班區固定在聯絡簿下方；接班後由老師確認完成。</p></section></main>);
