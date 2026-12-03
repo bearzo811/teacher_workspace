@@ -13,7 +13,7 @@ export const rewardRuleFields=[
  {id:"routine_coins",label:"每項生活任務完成（金幣）",value:2,min:0},
  {id:"routine_xp",label:"每項生活任務完成（XP）",value:2,min:0},
  {id:"level_base_xp",label:"升級基數（XP）",value:100,min:1},
- {id:"substitute_coins",label:"老師確認代班完成（金幣）",value:3,min:0},
+ {id:"substitute_coins",label:"代班完成（金幣）",value:3,min:0},
 ] as const;
 export type RewardRules=Record<typeof rewardRuleFields[number]['id'],number>;
 export const defaultRewardRules=Object.fromEntries(rewardRuleFields.map(field=>[field.id,field.value])) as RewardRules;
