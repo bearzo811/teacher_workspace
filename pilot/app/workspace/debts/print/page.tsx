@@ -42,7 +42,7 @@ export default async function DebtPrint({searchParams}:{searchParams:Promise<{st
     if(result.error){checkError=true;break;}checks.push(...(result.data??[]));
    }
    for(const plan of plans?.data??[]){
-    const result=await client.from("pilot_passport_checks").select("passport_id,student_id,week,completed").eq("class_id",classroom!.id).in("student_id",ids).eq("passport_id",plan.id);
+    const result=await client.from("pilot_passport_checks").select("*").eq("class_id",classroom!.id).in("student_id",ids).eq("passport_id",plan.id);
     if(result.error){learningError=true;break;}passportRows.push(...(result.data??[]));
    }
    if(reading){const result=await client.from("pilot_reading_checks").select("student_id,kind,month,status").eq("class_id",classroom!.id).in("student_id",ids).eq("term_id",term.data.id);if(result.error)learningError=true;else readingRows.push(...(result.data??[]));}

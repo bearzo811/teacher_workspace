@@ -9,7 +9,7 @@ export function debtOverviewRows(input:{students:readonly {id:string;seat:number
  return input.students.map(student=>{
   const work=studentWork(input.assignments,input.checks,student.id,input.cutoff),learning=studentLearning(input.term,input.cutoff,student.id,input.plans,input.passportChecks,input.readingChecks,input.includeReading,input.readingKinds),preference=input.preferences.find(p=>p.student_id===student.id&&p.term_id===input.term.id);
   const homework=work.all.map(item=>({id:item.id,label:`${books.get(item.workbook_id)??'簿本'} ${item.content}`,status:homeworkStatuses.find(s=>s.id===item.status)?.name??'未交',state:item.status,kind:'homework' as const,due:item.due_day}));
-  const passports:OverviewItem[]=learning.passports.map(item=>({...item,status:'未完成',kind:'passport'}));
+  const passports:OverviewItem[]=learning.passports.map(item=>({...item,kind:'passport'}));
   const reading:OverviewItem[]=learning.reading.map(item=>({...item,kind:'reading'}));
   const defaultOrder:OverviewItem[]=[...homework.filter(item=>item.state!=='completed'),...passports,...reading];
   const ordered=orderDebt<OverviewItem>(defaultOrder,preference?.ordered_keys);

@@ -10,6 +10,6 @@ test("print requires explicit valid student, term and non-future ordered dates",
 });
 test("printed checklist preserves work, passport, reading order and state labels",()=>{
  const rows=checklistRows([{id:'same',label:'數習',status:'未訂正完成'}],{passports:[{id:'same',label:'國語 W3'}],reading:[{id:'same',label:'讀報 9月',status:'缺家長'}]});
- assert.deepEqual(rows.map(item=>item.status),['未訂正完成','未開始','缺家長']);assert.equal(new Set(rows.map(item=>item.id)).size,3);
+ assert.deepEqual(rows.map(item=>item.status),['未訂正完成','未完成','缺家長']);assert.equal(new Set(rows.map(item=>item.id)).size,3);
  assert.deepEqual(checklistRows([],{passports:[],reading:[]}),[]);
 });
