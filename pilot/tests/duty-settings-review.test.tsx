@@ -13,9 +13,9 @@ const {WorkSettings}=require('../app/workspace/duty/work-settings');
 const props={students:9,onChange:()=>{},onContinue:()=>{}};
 test('new classroom settings start without forced periods, show optional examples and block incomplete setup',()=>{
  const html=renderToStaticMarkup(<WorkSettings {...props} jobs={[]}/>);
- assert.match(html,/先新增時段/);assert.match(html,/下一步：查看輪排/);assert.match(html,/class="primary" disabled=""/);assert.match(html,/尚未儲存/);assert.doesNotMatch(html,/兼任分組|負擔權重/);
+ assert.match(html,/新增時段/);assert.match(html,/下一步：看班表/);assert.match(html,/class="primary" disabled=""/);assert.match(html,/草稿/);assert.doesNotMatch(html,/兼任分組|負擔權重/);
  const configured=renderToStaticMarkup(<WorkSettings {...props} jobs={basicDutyTemplate}/>);
- assert.match(configured,/早自習打掃/);assert.equal((configured.match(/aria-expanded="false"/g)??[]).length,4);assert.doesNotMatch(configured,/當天不安排其他時段工作|工作負擔 <select/);assert.equal((configured.match(/需要幾人/g)??[]).length,5);assert.doesNotMatch(configured,/class="primary" disabled=""/);
+ assert.match(configured,/早自習打掃/);assert.equal((configured.match(/aria-expanded="false"/g)??[]).length,4);assert.doesNotMatch(configured,/當天只做這組工作|工作負擔 <select/);assert.equal((configured.match(/需要幾人/g)??[]).length,5);assert.doesNotMatch(configured,/class="primary" disabled=""/);
 });
 test('periods preserve stable role IDs, staffing, weights and exclusive flags through an edit round trip',()=>{
  assert.deepEqual(periodJobs(dutyPeriods(bundledLunchTemplate)),bundledLunchTemplate);
