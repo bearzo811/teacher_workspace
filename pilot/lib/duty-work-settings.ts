@@ -4,7 +4,7 @@ export type DutyPeriod={id:string;name:string;roles:DutyRole[]};
 /** A role is one existing engine job: its entire label moves with one assignee. */
 export function dutyPeriods(jobs:readonly DutyJob[]):DutyPeriod[]{
  const result:DutyPeriod[]=[];
- for(const job of jobs){let period=result.find(item=>item.name===job.group);if(!period){period={id:`period-${result.length}`,name:job.group,roles:[]};result.push(period);}const {name,group:_,...role}=job;period.roles.push({...role,tasks:name.split('＋').map(task=>task.trim())});}
+ for(const job of jobs){let period=result.find(item=>item.name===job.group);if(!period){period={id:`period-${result.length}`,name:job.group,roles:[]};result.push(period);}period.roles.push({id:job.id,slots:job.slots,weight:job.weight,exclusive:job.exclusive,tasks:job.name.split('＋').map(task=>task.trim())});}
  return result;
 }
 export function periodJobs(periods:readonly DutyPeriod[]):DutyJob[]{return periods.flatMap(period=>period.roles.map(({tasks,...role})=>({...role,name:tasks.map(task=>task.trim()).join('＋'),group:period.name.trim()})));}

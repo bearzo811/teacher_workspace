@@ -11,11 +11,11 @@ const require=createRequire(import.meta.url);
 require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
 const {WorkSettings}=require('../app/workspace/duty/work-settings');
 const props={students:9,onChange:()=>{},onContinue:()=>{}};
-test('new classroom settings start without forced periods, show optional examples and block incomplete setup',()=>{
+test('work setup only asks for work names and staffing',()=>{
  const html=renderToStaticMarkup(<WorkSettings {...props} jobs={[]}/>);
- assert.match(html,/新增時段/);assert.match(html,/下一步：看班表/);assert.match(html,/class="primary" disabled=""/);assert.match(html,/草稿/);assert.doesNotMatch(html,/兼任分組|負擔權重/);
+ assert.match(html,/有哪些工作/);assert.match(html,/新增工作/);assert.match(html,/class="primary" disabled=""/);assert.doesNotMatch(html,/時段|更多|特殊安排|工作負擔|範例/);
  const configured=renderToStaticMarkup(<WorkSettings {...props} jobs={basicDutyTemplate}/>);
- assert.match(configured,/早自習打掃/);assert.equal((configured.match(/aria-expanded="false"/g)??[]).length,4);assert.doesNotMatch(configured,/當天只做這組工作|工作負擔 <select/);assert.equal((configured.match(/需要幾人/g)??[]).length,5);assert.doesNotMatch(configured,/class="primary" disabled=""/);
+ assert.equal((configured.match(/type="number"/g)??[]).length,4);assert.doesNotMatch(configured,/class="primary" disabled=""/);
 });
 test('periods preserve stable role IDs, staffing, weights and exclusive flags through an edit round trip',()=>{
  assert.deepEqual(periodJobs(dutyPeriods(bundledLunchTemplate)),bundledLunchTemplate);
@@ -54,7 +54,7 @@ test('published monthly view preserves historical names, scopes work periods and
  const {PublishedDutyReview}=require('../app/workspace/duty/published-review');
  const data={days:['2026-12-07','2026-12-08'],assignments:[{id:'1',day:'2026-12-07',student_id:'a',student_name:'甲',job_id:'role',job_name:'餐桶＋掃前',group:'午餐',slot:1},{id:'2',day:'2026-12-08',student_id:'b',student_name:'乙',job_id:'role',job_name:'餐桶＋掃中',group:'午餐',slot:1},{id:'3',day:'2026-12-07',student_id:'b',student_name:'乙',job_id:'sweep',job_name:'掃地',group:'早自習',slot:1}]};
  const html=renderToStaticMarkup(<PublishedDutyReview data={data} today="2026-12-07"/>);
- assert.match(html,/餐桶＋掃前/);assert.match(html,/餐桶＋掃中/);assert.match(html,/今天/);assert.equal((html.match(/scope="row"/g)??[]).length,2);assert.match(html,/早自習/);assert.doesNotMatch(html,/發布值日表/);
+ assert.match(html,/餐桶＋掃前/);assert.match(html,/餐桶＋掃中/);assert.match(html,/今天/);assert.equal((html.match(/scope="row"/g)??[]).length,2);assert.match(html,/掃地/);assert.doesNotMatch(html,/發布值日表/);
  assert.match(renderToStaticMarkup(<PublishedDutyReview data={{days:[],assignments:[]}} today="2026-12-07"/>),/沒有上課日/);
  assert.match(renderToStaticMarkup(<PublishedDutyReview data={{days:['2026-12-07'],assignments:[]}} today="2026-12-07"/>),/尚未發布/);
 });
