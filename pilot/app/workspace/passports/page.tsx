@@ -26,7 +26,7 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
   const batches=await Promise.all((plans?.data??[]).slice(offset,offset+5).map(plan=>client.from("pilot_passport_checks").select("*").eq("class_id",classroom!.id).eq("passport_id",plan.id).in("student_id",roster.map(student=>student.id))));
   if(batches.some(result=>result.error)){checkError=true;break;}rows.push(...batches.flatMap(result=>result.data??[]));
  }
- const unavailable=classes.error||terms?.error||plans?.error||students?.error||checkError;const writable=process.env.PILOT_PASSPORT_STATUS_ENABLED==='true';
+ const unavailable=classes.error||terms?.error||plans?.error||students?.error||checkError;const writable=true;
  const maxWeek=term?Math.min(25,termWeek(term.end_date,term)??25):25;const current=term?termWeek(taipeiToday(),term):null;
  return <main className={styles.page}><header className={styles.header}><h1>護照</h1>{term&&<span className={styles.scope}>{term.name} · {current?`第 ${current} 週`:'今天不在學期期間'}</span>}<Link href="/workspace/history">歷史學期</Link></header>
  {params.notice==='saved'&&<p role="status">護照設定已儲存。</p>}{params.error&&<p role="alert">設定未能儲存，請確認名稱與週次範圍後重試。</p>}
@@ -34,10 +34,10 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
  <details className={styles.settings}><summary>護照設定</summary><h2 style={{fontSize:15}}>新增護照</h2><form action={createPassport}><input type="hidden" name="classId" value={classroom!.id}/><input type="hidden" name="termId" value={term.id}/><label>名稱 <input name="name" required maxLength={60} placeholder="例如：國語護照"/></label><label>開始週 <input type="number" name="first" min={1} max={maxWeek} defaultValue={Math.min(3,maxWeek)} required style={{width:64}}/></label><label>結束週 <input type="number" name="last" min={1} max={maxWeek} defaultValue={Math.min(16,maxWeek)} required style={{width:64}}/></label><Submit>建立護照</Submit></form><p>週次 1～{maxWeek}；每學期最多 20 本（含停用）。已有紀錄的範圍保留，可停用後另建。</p>
  {(plans?.data??[]).map(plan=><details key={plan.id}><summary>{plan.name} · W{plan.first_week}–W{plan.last_week}{plan.archived?'（已停用）':''}</summary><form action={archivePassport}><input type="hidden" name="classId" value={classroom!.id}/><input type="hidden" name="passportId" value={plan.id}/><input type="hidden" name="state" value={String(!plan.archived)}/><label><input type="checkbox" name="confirm" value="yes" required/>確認{plan.archived?'復原':'停用，保留完成紀錄'}</label><Submit>{plan.archived?'復原':'停用'}</Submit></form></details>)}
  </details>
- {!writable&&<p className={styles.scope}>護照三態尚待啟用，目前僅供查看。</p>}
+ {!writable&&<p className={styles.scope}>護照檢核目前僅供查看。</p>}
  <PassportReview classId={classroom!.id} students={roster} plans={(plans?.data??[]).filter(plan=>!plan.archived)} checks={rows} current={current} maxWeek={maxWeek} writable={writable}/>
  {(plans?.data??[]).some(plan=>plan.archived)&&<details className={styles.help}><summary>查看已停用護照（唯讀）</summary><PassportReview classId={classroom!.id} students={roster} plans={(plans?.data??[]).filter(plan=>plan.archived)} checks={rows} current={current} maxWeek={maxWeek} writable={false}/></details>}
  </>}
- <details className={styles.help}><summary>狀態與獎勵說明</summary><p>未完成、缺家長、已完成。缺家長仍屬未完成，只有已完成才依已啟用規則發完成獎勵；從完成退回會回沖。未完成的當週及過去週次依原規則影響下課／商店；逾期扣點仍只依原開關與上課日規則執行。可提前完成，不加入快速檢核。</p><Link href="/workspace/debts">待完成總覽</Link></details>
+ <details className={styles.help}><summary>狀態與獎勵說明</summary><p>空白格表示未完成，打勾表示已完成。個人完成度以整本有效週次計算，包含未到期週次。只有已完成才依已啟用規則發完成獎勵；從完成退回會回沖。未完成的當週及過去週次依原規則影響下課／商店；逾期扣點仍只依原開關與上課日規則執行。可提前完成，不加入快速檢核。</p><Link href="/workspace/debts">待完成總覽</Link></details>
  </main>;
 }

@@ -7,17 +7,24 @@ import {createRequire} from 'node:module';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {testDatabase} from './helpers/database';
 import {defaultRewardRules} from '../lib/reward-rules';
-import {passportStatus} from '../lib/passports';
+import {passportStatus,passportProgress} from '../lib/passports';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
 import type {ClassExport} from '../lib/class-export';
 const require=createRequire(import.meta.url);
 require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
 const {PassportReview}=require('../app/workspace/passports/review');
-test('passport review shares student rows, groups arbitrary plans, displays three states and makes archived plans read-only',()=>{
+test('passport binary overview shows one plan, one student row, weekly and individual completion without a third state',()=>{
  const plans=[{id:'p',name:'<國語>',first_week:3,last_week:4,archived:false},{id:'q',name:'自訂任務',first_week:3,last_week:4,archived:true}];
- const html=renderToStaticMarkup(<PassportReview classId="c" plans={plans} students={[{id:'s',seat:1,name:'學生'}]} checks={[{passport_id:'p',student_id:'s',week:3,completed:false,missing_parent:true},{passport_id:'p',student_id:'s',week:4,completed:true}]} current={3} preview/>);
- assert.equal((html.match(/<table/g)??[]).length,1);assert.equal((html.match(/scope="row"/g)??[]).length,1);assert.match(html,/&lt;國語&gt;/);assert.match(html,/缺家長/);assert.match(html,/已完成/);assert.match(html,/未完成/);assert.match(html,/本週/);assert.equal((html.match(/aria-expanded="false"/g)??[]).length,2);
- assert.equal(passportStatus(undefined),'not_started');assert.equal(passportStatus({completed:true}),'completed');
+ const props={classId:'c',plans,students:[{id:'s',seat:1,name:'學生'}],checks:[{passport_id:'p',student_id:'s',week:3,completed:false,missing_parent:true},{passport_id:'p',student_id:'s',week:4,completed:true}],current:3,preview:true};
+ const html=renderToStaticMarkup(<PassportReview {...props}/>);
+ assert.equal((html.match(/<table/g)??[]).length,1);assert.equal((html.match(/scope="row"/g)??[]).length,1);assert.match(html,/&lt;國語&gt;/);assert.doesNotMatch(html,/缺家長|aria-expanded|選擇狀態/);assert.match(html,/50%/);assert.match(html,/整本完成度/);assert.match(html,/本週 W/);assert.equal((html.match(/role="checkbox"/g)??[]).length,2);assert.match(html,/aria-checked="false"/);assert.match(html,/aria-checked="true"/);
+ const archived=renderToStaticMarkup(<PassportReview {...props} plans={[plans[1]]}/>);assert.doesNotMatch(archived,/role="checkbox"/);
+ assert.equal(passportStatus(undefined),'not_started');
+});
+test('passport completion counts configured valid weeks, separates plans, ignores removed students and duplicate records',()=>{
+ const plan={id:'p',first_week:3,last_week:5},students=[{id:'s'},{id:'t'}];
+ const checks=[{passport_id:'p',student_id:'s',week:3,completed:true},{passport_id:'p',student_id:'s',week:3,completed:true},{passport_id:'p',student_id:'s',week:5,completed:true},{passport_id:'p',student_id:'t',week:3,completed:false},{passport_id:'q',student_id:'t',week:3,completed:true},{passport_id:'p',student_id:'gone',week:3,completed:true}];
+ const result=passportProgress(plan,students,checks,3);assert.deepEqual(result.current,{done:1,total:2});assert.deepEqual(result.students[0],{id:'s',done:2,total:3,percent:67});assert.equal(result.students[1].percent,0);assert.equal(passportProgress(plan,students,checks,2).current,null);assert.equal(passportProgress(plan,students,checks,3,4).students[0].percent,50);assert.equal(passportProgress(plan,students,checks,3,2).students[0].percent,0);
 });
 test('passport migration preserves old checks, keeps rewards atomic and idempotent, tracks parent state and restores exports',async()=>{
  const {db,teacher,login}=await testDatabase('0054'),owner=randomUUID(),other=randomUUID();
