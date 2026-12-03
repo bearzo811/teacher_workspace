@@ -17,7 +17,7 @@ test('passport binary overview shows one plan, one student row, weekly and indiv
  const plans=[{id:'p',name:'<國語>',first_week:3,last_week:4,archived:false},{id:'q',name:'自訂任務',first_week:3,last_week:4,archived:true}];
  const props={classId:'c',plans,students:[{id:'s',seat:1,name:'學生'}],checks:[{passport_id:'p',student_id:'s',week:3,completed:false,missing_parent:true},{passport_id:'p',student_id:'s',week:4,completed:true}],current:3,preview:true};
  const html=renderToStaticMarkup(<PassportReview {...props}/>);
- assert.equal((html.match(/<table/g)??[]).length,1);assert.equal((html.match(/scope="row"/g)??[]).length,1);assert.match(html,/&lt;國語&gt;/);assert.doesNotMatch(html,/缺家長|aria-expanded|選擇狀態/);assert.match(html,/50%/);assert.match(html,/整本完成度/);assert.match(html,/本週 W/);assert.equal((html.match(/role="checkbox"/g)??[]).length,2);assert.match(html,/aria-checked="false"/);assert.match(html,/aria-checked="true"/);
+ assert.equal((html.match(/<table/g)??[]).length,1);assert.equal((html.match(/scope="row"/g)??[]).length,1);assert.match(html,/&lt;國語&gt;/);assert.doesNotMatch(html,/缺家長|aria-expanded|選擇狀態/);assert.match(html,/50%/);assert.doesNotMatch(html,/<progress/);assert.doesNotMatch(html.match(/<thead>[\s\S]*?<\/thead>/)?.[0]??'',/\d+\/\d+/);assert.match(html,/整本完成度/);assert.match(html,/本週 W/);assert.equal((html.match(/role="checkbox"/g)??[]).length,2);assert.match(html,/aria-checked="false"/);assert.match(html,/aria-checked="true"/);
  const archived=renderToStaticMarkup(<PassportReview {...props} plans={[plans[1]]}/>);assert.doesNotMatch(archived,/role="checkbox"/);
  assert.equal(passportStatus(undefined),'not_started');
 });
