@@ -19,6 +19,7 @@ test('calendar puts dates in interactive month cells and preserves independently
 });
 test('outside-term dates never expose school-day mutation forms, while events remain available',()=>{
  const html=render({month:'2027-02'});assert.match(html,/學期外，不設定上課日/);assert.doesNotMatch(html,/name="arrangement"/);assert.match(html,/當天新增活動/);
+ assert.match(render({terms:[{...term,active:false}]}),/非使用中/);
  const disabled=render({eventsEnabled:false,events:[]});assert.doesNotMatch(disabled,/新增活動|接下來的倒數/);
 });
 test('long countdown lists use disclosure and term setup is not repeated for every term',()=>{
