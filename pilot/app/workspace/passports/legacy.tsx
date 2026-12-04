@@ -18,7 +18,7 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
   client.from("pilot_students").select("id,seat,name").eq("class_id",classroom.id).is("deleted_at",null).order("seat"),
  ]):[null,null];
  const roster=students?.data??[];const rows:{passport_id:string;student_id:string;week:number;completed:boolean}[]=[];let checkError=false;
- // Each plan has at most 25 weeks × 15 active students: no silent 1000-row truncation.
+ // Each plan has at most 25 weeks × 35 active students: no silent 1000-row truncation.
  for(let offset=0;enabled&&roster.length&&offset<(plans?.data?.length??0);offset+=5){
   const batches=await Promise.all((plans?.data??[]).slice(offset,offset+5).map(plan=>client.from("pilot_passport_checks").select("passport_id,student_id,week,completed").eq("class_id",classroom!.id).eq("passport_id",plan.id).in("student_id",roster.map(student=>student.id))));
   if(batches.some(result=>result.error)){checkError=true;break;}rows.push(...batches.flatMap(result=>result.data??[]));

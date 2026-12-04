@@ -1,6 +1,6 @@
 import Link from 'next/link';
 const steps=[
- {title:'建立班級與選擇功能',text:'使用 Google 註冊後，輸入班級名稱並新增座號、姓名。只開啟自己需要的模組；之後仍可調整。首版每班最多 15 位學生。',href:'/workspace/settings',label:'班級與名冊'},
+ {title:'建立班級與選擇功能',text:'使用 Google 註冊後，輸入班級名稱並新增座號、姓名。只開啟自己需要的模組；之後仍可調整。首版每班最多 35 位學生。',href:'/workspace/settings',label:'班級與名冊'},
  {title:'設定學期與上課日',text:'建立學期並啟用，填寫實際起訖日期，不必是星期一或星期五。在月曆設定放假、補課與活動；聯絡簿作業的繳交日會依下一個上課日計算。',href:'/workspace/calendar',label:'學期與行事曆'},
  {title:'準備作業、值日與獎勵',text:'有使用作業功能時，先建立簿本；有使用值日時，先檢查工作人數再預覽發布。使用金幣時先確認班級規則，自動獎勵與逾期扣點需要分別開啟。',href:'/workspace/exports',label:'檢查目前設定'},
  {title:'讓教室白板配對',text:'在後台產生一次性配對碼，到白板開啟配對頁輸入。配對後白板可使用本班已開放的功能；老師可在後台調整字級、顯示分頁及撤銷裝置。',href:'/workspace/displays',label:'白板設定與配對'},

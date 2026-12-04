@@ -12,7 +12,7 @@ test('one classroom day connects due work, student submission, rewards, purchase
    create function auth.jwt() returns jsonb language sql as 'select coalesce(nullif(current_setting(''request.jwt.claims'',true),''''),''{}'')::jsonb';grant usage on schema auth to authenticated;
    insert into auth.users values('${teacher}',now());insert into auth.identities values('${teacher}','google');`);
   const directory=new URL('../supabase/migrations/',import.meta.url);
-  for(const file of (await readdir(directory)).filter(f=>/^\d{4}_.*\.sql$/.test(f)&&f.slice(0,4)<='0044'&&!f.startsWith('0021_')).sort())await db.exec(await readFile(new URL(file,directory),'utf8'));
+  for(const file of (await readdir(directory)).filter(f=>/^\d{4}_.*\.sql$/.test(f)&&f.slice(0,4)<='0057'&&!/^00(21|45|52)_/.test(f)).sort())await db.exec(await readFile(new URL(file,directory),'utf8'));
   await db.exec(`create or replace function pilot_private.homework_overdue_now() returns timestamptz language sql stable as $$select current_setting('test.school_now')::timestamptz$$;
    create or replace function pilot_private.display_today() returns date language sql stable as $$select timezone('Asia/Taipei',current_setting('test.school_now')::timestamptz)::date$$;
    create or replace function pilot_private.reward_today() returns date language sql stable as $$select pilot_private.display_today()$$;

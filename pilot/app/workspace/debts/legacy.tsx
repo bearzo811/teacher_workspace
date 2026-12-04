@@ -36,7 +36,7 @@ export default async function Debts({searchParams}:{searchParams:Promise<{term?:
  // Bound concurrent requests and rows per query; archived student histories are not loaded.
  if(enabled&&!tooMany&&studentIds.length) {
   for(let offset=0;offset<ids.length;offset+=250) {
-   const results=await Promise.all(Array.from({length:Math.ceil(Math.min(250,ids.length-offset)/50)},(_,index)=>client.from("pilot_homework_checks").select("assignment_id,student_id,status").eq("class_id",classroom.id).in("assignment_id",ids.slice(offset+index*50,offset+index*50+50)).in("student_id",studentIds)));
+   const results=await Promise.all(Array.from({length:Math.ceil(Math.min(250,ids.length-offset)/25)},(_,index)=>client.from("pilot_homework_checks").select("assignment_id,student_id,status").eq("class_id",classroom.id).in("assignment_id",ids.slice(offset+index*25,offset+index*25+25)).in("student_id",studentIds)));
    if(results.some(result=>result.error)) {checkError=true;break;}
    checkRows.push(...results.flatMap(result=>result.data??[]));
   }

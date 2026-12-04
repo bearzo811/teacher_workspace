@@ -8,9 +8,9 @@ export function simpleDutyIssues(jobs:readonly DutyJob[],students:number):string
  if(!jobs.length)return ['請新增工作。'];if(jobs.length>30)return ['最多 30 種工作。'];
  if(jobs.some(job=>!job.name.trim()||job.name.trim().length>60))return ['請填工作名稱，最多 60 字。'];
  if(new Set(jobs.map(job=>job.name.trim().toLowerCase())).size!==jobs.length)return ['工作名稱重複，請合併人數或改名。'];
- if(jobs.some(job=>!Number.isInteger(job.slots)||job.slots<1||job.slots>15))return ['每項工作請填 1～15 人。'];
+ if(jobs.some(job=>!Number.isInteger(job.slots)||job.slots<1||job.slots>35))return ['每項工作請填 1～35 人。'];
  const slots=jobs.reduce((n,job)=>n+job.slots,0);if(slots>students)return [`工作需要 ${slots} 人，全班只有 ${students} 人。`];
- if(students<1||students>15)return ['目前支援 1～15 位學生。'];return [];
+ if(students<1||students>35)return ['目前支援 1～35 位學生。'];return [];
 }
 function blockKey(day:string,frequency:DutyFrequency){if(frequency==='term')return 'term';if(frequency==='monthly')return day.slice(0,7);if(frequency==='daily')return day;const d=new Date(`${day}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
 export function planRotatingDuty(term:Term,overrides:readonly DayOverride[],students:readonly DutyStudent[],input:readonly DutyJob[],frequency:DutyFrequency,history:readonly DutyHistory[]=[]){

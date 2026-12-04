@@ -22,13 +22,13 @@ export function dutyJobIssues(jobs:readonly DutyJob[],students:number){
  if(jobs.length>30)return ['最多設定 30 種工作。'];
  const ids=new Set<string>(),names=new Set<string>(),groups=new Set<string>();
  for(const job of jobs){
-  if(!/^[a-z0-9_-]{1,64}$/.test(job.id)||ids.has(job.id)||!job.name.trim()||job.name.trim().length>60||!job.group.trim()||job.group.trim().length>40||!Number.isInteger(job.slots)||job.slots<1||job.slots>15||!Number.isInteger(job.weight)||job.weight<1||job.weight>10||typeof job.exclusive!=='boolean')return ['工作設定無效，請確認名稱、人數、負擔權重及不兼任選項。'];
+  if(!/^[a-z0-9_-]{1,64}$/.test(job.id)||ids.has(job.id)||!job.name.trim()||job.name.trim().length>60||!job.group.trim()||job.group.trim().length>40||!Number.isInteger(job.slots)||job.slots<1||job.slots>35||!Number.isInteger(job.weight)||job.weight<1||job.weight>10||typeof job.exclusive!=='boolean')return ['工作設定無效，請確認名稱、人數、負擔權重及不兼任選項。'];
   const name=job.group.trim().toLowerCase()+':'+job.name.trim().toLowerCase();
   if(names.has(name))return ['同一組的工作名稱不能重複，請用所需人數設定多位學生。'];
   ids.add(job.id);names.add(name);groups.add(job.group);
  }
  if(groups.size>6)return ['最多設定 6 組可平行工作的組別。'];
- if(!Number.isInteger(students)||students<1||students>15)return ['請先建立 1～15 位使用中學生。'];
+ if(!Number.isInteger(students)||students<1||students>35)return ['請先建立 1～35 位使用中學生。'];
  const exclusive=jobs.filter(job=>job.exclusive).reduce((n,job)=>n+job.slots,0);
  if(exclusive>students)issues.push(`不兼任工作需要 ${exclusive} 人，但目前只有 ${students} 人。`);
  const available=Math.max(0,students-exclusive);

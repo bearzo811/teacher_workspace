@@ -25,8 +25,8 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
   client.from("pilot_workbooks").select("id,subject,name").eq("class_id",classroom.id),
  ]):[null,null,null];
  const ids=(assignments?.data??[]).map(item=>item.id);
- // At most 50 assignments × 15 students per batch: never silently hit PostgREST's 1000-row cap.
- const checkBatches=enabled&&students?.data?.length&&ids.length<=1000?await Promise.all(Array.from({length:Math.ceil(ids.length/50)},(_,index)=>client.from("pilot_homework_checks").select("assignment_id,student_id,status").eq("class_id",classroom.id).in("assignment_id",ids.slice(index*50,index*50+50)).in("student_id",(students?.data??[]).map(student=>student.id)))):[];
+ // At most 25 assignments × 35 students per batch: never silently hit PostgREST's 1000-row cap.
+ const checkBatches=enabled&&students?.data?.length&&ids.length<=1000?await Promise.all(Array.from({length:Math.ceil(ids.length/25)},(_,index)=>client.from("pilot_homework_checks").select("assignment_id,student_id,status").eq("class_id",classroom.id).in("assignment_id",ids.slice(index*25,index*25+25)).in("student_id",(students?.data??[]).map(student=>student.id)))):[];
  const unavailable=classes.error||assignments?.error||students?.error||books?.error||checkBatches.some(batch=>batch.error)||ids.length>1000;
  const statusMap=new Map(checkBatches.flatMap(batch=>batch.data??[]).map(check=>[`${check.assignment_id}:${check.student_id}`,check.status]));
  const status=(assignment:string,student:string):HomeworkStatus=>{const value=statusMap.get(`${assignment}:${student}`)??"missing";return validHomeworkStatus(value)?value:"missing";};

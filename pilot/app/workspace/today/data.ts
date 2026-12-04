@@ -34,7 +34,7 @@ export async function workspaceData(params:Record<string,string|undefined>){
  const workChecks:{assignment_id:string;student_id:string;status:string}[]=[];let checkError=false;
  const ids=(assignments?.data??[]).map(a=>a.id);
  if(homework&&(assignments?.count??0)<=1000&&roster.length){
-  for(let offset=0;offset<ids.length;offset+=250){const batches=await Promise.all(Array.from({length:Math.ceil(Math.min(250,ids.length-offset)/50)},(_,i)=>client.from('pilot_homework_checks').select('assignment_id,student_id,status').eq('class_id',classroom.id).in('assignment_id',ids.slice(offset+i*50,offset+i*50+50)).in('student_id',roster.map(s=>s.id))));if(batches.some(b=>b.error)){checkError=true;break;}workChecks.push(...batches.flatMap(b=>b.data??[]));}
+  for(let offset=0;offset<ids.length;offset+=250){const batches=await Promise.all(Array.from({length:Math.ceil(Math.min(250,ids.length-offset)/25)},(_,i)=>client.from('pilot_homework_checks').select('assignment_id,student_id,status').eq('class_id',classroom.id).in('assignment_id',ids.slice(offset+i*25,offset+i*25+25)).in('student_id',roster.map(s=>s.id))));if(batches.some(b=>b.error)){checkError=true;break;}workChecks.push(...batches.flatMap(b=>b.data??[]));}
  }
  const progress:WorkspaceSummary['progress']=[];
  if(routines){if(termResult.error||attendance?.error||overrides?.error||checks?.error||returnDay?.error||returnChecks?.error||contact?.error)progress.push({label:'生活任務',completed:0,total:0,available:false,note:'任務或上課日資料無法完整載入。'});else if(!isSchool&&!isReturn)progress.push({label:'生活任務',completed:0,total:0,available:false,note:'這一天沒有上課或返校日任務。'});else progress.push(...dayProgress(roster,(isReturn?returnChecks:checks)?.data??[],attendance?.data??[],isReturn,!!contact?.data));}

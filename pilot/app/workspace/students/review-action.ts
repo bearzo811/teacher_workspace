@@ -13,7 +13,7 @@ export async function saveRosterReview(form:FormData):Promise<RosterResult>{
  try{const client=await serverClient(true),auth=await client.auth.getUser();if(auth.error||auth.data.user?.app_metadata.provider!=='google')return {ok:false,message:'請另開分頁重新登入。'};
  let id=get('studentId');if(mode!=='add'){const current=await client.from('pilot_students').select('id').eq('class_id',classId).eq('id',id).single();if(current.error)return {ok:false,message:'找不到此班學生，請重新整理。'};}
  const saved=mode==='add'?await client.rpc('add_pilot_student',{target_class:classId,student_seat:seat,student_name:name}):mode==='update'?await client.rpc('update_pilot_student',{target_student:id,student_seat:seat,student_name:name}):mode==='archive'?await client.rpc('archive_pilot_student',{target_student:id}):await client.rpc('restore_pilot_student',{target_student:id});
- if(saved.error)return {ok:false,message:mode==='restore'?'無法復原，請確認座號未被使用、名冊未滿 15 人。':mode==='archive'?'未能確認移除結果，請重新整理核對。':mode==='add'?'未能確認新增結果，請核對座號、姓名與名冊人數。':'未能修改，請確認座號未重複，或重新整理核對。',uncertain:mode==='add'};
+ if(saved.error)return {ok:false,message:mode==='restore'?'無法復原，請確認座號未被使用、名冊未滿 35 人。':mode==='archive'?'未能確認移除結果，請重新整理核對。':mode==='add'?'未能確認新增結果，請核對座號、姓名與名冊人數。':'未能修改，請確認座號未重複，或重新整理核對。',uncertain:mode==='add'};
  if(mode==='add')id=String(saved.data);revalidatePath('/workspace','layout');
  const result=await client.from('pilot_students').select('id,seat,name,deleted_at').eq('class_id',classId).eq('id',id).single();return {ok:true,message:result.error?'已儲存，請重新整理核對。':'已儲存。',...(result.data?{student:result.data as RosterStudent}:{})};
  }catch{return {ok:false,message:'未收到結果，請重新整理核對名冊。',uncertain:mode==='add'};}

@@ -22,7 +22,7 @@ export const dynamic='force-dynamic';
 // Pure visual fixtures only. This route never reads or writes any database.
 export default async function Preview({searchParams}:{searchParams:Promise<{count?:string;view?:string;mode?:string;font?:string}>}){
  if(process.env.NODE_ENV!=='development')notFound();
- const params=await searchParams,count=['1','9','15'].includes(params.count??'')?Number(params.count):9;
+ const params=await searchParams,count=['1','9','20','35'].includes(params.count??'')?Number(params.count):9;
  const font=['16','22','32'].includes(params.font??'')?Number(params.font):22;
  const wrap=(node:ReactNode)=><div style={{height:'100%','--pilot-display-scale':font/22} as CSSProperties}>{node}</div>;
  if(params.view==='loading')return params.mode==='workspace'?<div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><WorkspaceLoading/></div>:<DisplayLoading/>;

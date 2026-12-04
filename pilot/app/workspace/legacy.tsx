@@ -46,12 +46,12 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
     {params.error === "modules" && <p role="alert">功能選擇未能儲存，請稍後重試。</p>}
     {!allowed && <p>{unavailable ? "新版資料庫尚未完成設定或連線失敗，請稍後重試。" : "請使用 Google 帳號；若帳號已被停用，請聯絡管理者。"}</p>}
     {readError && <p role="alert">資料暫時無法載入，請重新整理；目前不顯示建立表單，避免重複建立。</p>}
-    {params.error && params.error !== "modules" && <p role="alert">{params.error === "student" ? "學生資料未能儲存：請確認座號未重複、名冊未滿 15 人，再重試。" : params.error === "restore" ? "無法復原：請確認名冊未滿 15 人，且原座號沒有被使用。" : params.error === "archive" ? "學生尚未移除，請稍後重試。" : params.error === "confirm" ? "請先勾選確認移除；資料會保留供復原。" : params.error === "rename" ? "班級名稱未能儲存，請稍後重試。" : params.error === "create" ? "班級未能建立：每人限一個使用中的班級，請重新整理確認。" : params.error === "logout" ? "登出未完成，請重試。" : "請檢查輸入內容後重試。"}</p>}
+    {params.error && params.error !== "modules" && <p role="alert">{params.error === "student" ? "學生資料未能儲存：請確認座號未重複、名冊未滿 35 人，再重試。" : params.error === "restore" ? "無法復原：請確認名冊未滿 35 人，且原座號沒有被使用。" : params.error === "archive" ? "學生尚未移除，請稍後重試。" : params.error === "confirm" ? "請先勾選確認移除；資料會保留供復原。" : params.error === "rename" ? "班級名稱未能儲存，請稍後重試。" : params.error === "create" ? "班級未能建立：每人限一個使用中的班級，請重新整理確認。" : params.error === "logout" ? "登出未完成，請重試。" : "請檢查輸入內容後重試。"}</p>}
     {allowed && !readError && !classroom && <form action={createClass}>
       <label>班級名稱 <input name="name" required maxLength={80} placeholder="例如：四年甲班" style={{ padding: 10, maxWidth: "100%" }} /></label>
       {moduleSelectionReady && <ModuleFields />}
       <Submit>建立班級</Submit>
-      <p>每位老師一個使用中的班級；首版最多 15 位學生。</p>
+      <p>每位老師一個使用中的班級；首版最多 35 位學生。</p>
     </form>}
     {allowed && !readError && classroom && <section>
       <p><Link href="/workspace/today">Today · 日常總覽 →</Link></p>
@@ -101,7 +101,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
         <input type="hidden" name="classId" value={classroom.id} />
         <label>班級名稱 <input name="name" defaultValue={classroom.name} required maxLength={80} style={{ padding: 8, maxWidth: "100%" }} /></label> <Submit>儲存班名</Submit>
       </form></details>}
-      <h2>學生名冊（{activeStudents.length}／15）</h2>
+      <h2>學生名冊（{activeStudents.length}／35）</h2>
       <ul style={{ padding: 0, listStyle: "none" }}>{activeStudents.map(student => <li key={student.id} style={{ padding: "12px 0", borderBottom: "1px solid #cbd5e1" }}>
         <strong>{student.seat} 號　{student.name}</strong>
         {managementReady && <details><summary>編輯／移除 {student.seat} 號學生</summary>
@@ -117,12 +117,12 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
           </form>
         </details>}
       </li>)}</ul>
-      {activeStudents.length < 15 ? <form action={addStudent} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "end" }}>
+      {activeStudents.length < 35 ? <form action={addStudent} style={{ display: "flex", flexWrap: "wrap", gap: 12, alignItems: "end" }}>
         <input type="hidden" name="classId" value={classroom.id} />
         <label>座號<br /><input name="seat" type="number" min={1} max={99} required style={{ width: 90, padding: 10 }} /></label>
         <label>學生姓名<br /><input name="name" required maxLength={80} style={{ padding: 10, maxWidth: "100%" }} /></label>
         <Submit>新增學生</Submit>
-      </form> : <p>名冊已滿 15 人，不能再新增。</p>}
+      </form> : <p>名冊已滿 35 人，不能再新增。</p>}
       {managementReady && archivedStudents.length > 0 && <details><summary>已移除學生（{archivedStudents.length}）</summary>
         <ul>{archivedStudents.map(student => <li key={student.id}>{student.seat} 號　{student.name}
           <form action={restoreStudent}><input type="hidden" name="studentId" value={student.id} /><Submit>復原至名冊</Submit></form>
