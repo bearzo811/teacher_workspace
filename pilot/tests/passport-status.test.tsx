@@ -26,40 +26,28 @@ test('passport completion counts configured valid weeks, separates plans, ignore
  const checks=[{passport_id:'p',student_id:'s',week:3,completed:true},{passport_id:'p',student_id:'s',week:3,completed:true},{passport_id:'p',student_id:'s',week:5,completed:true},{passport_id:'p',student_id:'t',week:3,completed:false},{passport_id:'q',student_id:'t',week:3,completed:true},{passport_id:'p',student_id:'gone',week:3,completed:true}];
  const result=passportProgress(plan,students,checks,3);assert.deepEqual(result.current,{done:1,total:2});assert.deepEqual(result.students[0],{id:'s',done:2,total:3,percent:67});assert.equal(result.students[1].percent,0);assert.equal(passportProgress(plan,students,checks,2).current,null);assert.equal(passportProgress(plan,students,checks,3,4).students[0].percent,50);assert.equal(passportProgress(plan,students,checks,3,2).students[0].percent,0);
 });
-test('passport migration preserves old checks, keeps rewards atomic and idempotent, tracks parent state and restores exports',async()=>{
- const {db,teacher,login}=await testDatabase('0054'),owner=randomUUID(),other=randomUUID();
+test('binary checkpoint preserves checks and rewards, exposes no third-state API and restores exports',async()=>{
+ const {db,teacher,login}=await testDatabase('0054'),owner=randomUUID();
  try{
-  await db.exec("create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-09-14'$$;create or replace function pilot_private.overdue_now() returns timestamptz language sql stable as $$select timestamptz '2026-09-14 12:00:00+08'$$;create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-09-14'$$;");
   await teacher(owner);
-  const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('護照三態測試',array['passport','rewards']) id")).rows[0].id;
+  const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('兩態測試',array['passport','rewards']) id")).rows[0].id;
   const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id;
   const term=(await db.query<{id:string}>("select create_pilot_term($1,'學期','2026-08-31','2027-01-20') id",[room])).rows[0].id;
-  const plan=(await db.query<{id:string}>("select create_pilot_passport($1,$2,'自訂護照',3,4) id",[room,term])).rows[0].id;
+  const plan=(await db.query<{id:string}>("select create_pilot_passport($1,$2,'護照',3,4) id",[room,term])).rows[0].id;
   await db.query('select set_pilot_passport_check($1,$2,$3,4,true)',[room,plan,student]);
-  const old=(await db.query('select completed,completed_at,updated_at from pilot_passport_checks where passport_id=$1',[plan])).rows[0];
+  const before=(await db.query('select * from pilot_passport_checks where passport_id=$1',[plan])).rows;
   await db.exec('reset role');await db.exec(await readFile(new URL('../supabase/migrations/0055_passport_parent_status.sql',import.meta.url),'utf8'));await login(owner);
-  const migrated=(await db.query('select completed,completed_at,updated_at,missing_parent from pilot_passport_checks where passport_id=$1',[plan])).rows[0];assert.deepEqual(migrated,{...old,missing_parent:false});
+  assert.deepEqual((await db.query('select * from pilot_passport_checks where passport_id=$1',[plan])).rows,before);
+  await db.exec('reset role');
+  assert.equal((await db.query<{n:number}>("select count(*)::int n from information_schema.columns where table_schema='public' and table_name='pilot_passport_checks' and column_name='missing_parent'")).rows[0].n,0);
+  assert.equal((await db.query<{n:number}>("select count(*)::int n from pg_proc where proname='set_pilot_passport_status'")).rows[0].n,0);
+  await db.exec("create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-09-14'$$;");await login(owner);
   await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify(defaultRewardRules)]);await db.query('select configure_pilot_passport_rewards($1,true)',[room]);
-  const set=(state:string)=>db.query('select set_pilot_passport_status($1,$2,$3,3,$4)',[room,plan,student,state]);
+  const set=(complete:boolean)=>db.query('select set_pilot_passport_check($1,$2,$3,3,$4)',[room,plan,student,complete]);
   const balance=async()=> (await db.query('select coin_net,xp_total from pilot_reward_balances where class_id=$1 and student_id=$2',[room,student])).rows[0];
-  await set('missing_parent');assert.equal((await db.query('select count(*)::int n from pilot_reward_ledger where class_id=$1',[room])).rows[0].n,0);
-  await set('completed');assert.deepEqual(await balance(),{coin_net:8,xp_total:0});await set('completed');assert.deepEqual(await balance(),{coin_net:8,xp_total:0});
-  await set('missing_parent');assert.deepEqual(await balance(),{coin_net:0,xp_total:0});
-  await db.exec('reset role');const history=(await db.query('select count(*)::int n from pilot_passport_check_history where class_id=$1',[room])).rows[0].n;await login(owner);await set('missing_parent');await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from pilot_passport_check_history where class_id=$1',[room])).rows[0].n,history);await login(owner);
-  await db.query('select set_pilot_passport_check($1,$2,$3,3,false)',[room,plan,student]);assert.equal((await db.query('select missing_parent from pilot_passport_checks where passport_id=$1 and week=3',[plan])).rows[0].missing_parent,false);await set('missing_parent');
-  const pair=(await db.query<{p:{code:string}}>("select create_pilot_display_pairing($1,'三態白板') p",[room])).rows[0].p;
-  await db.exec('reset role;set role anon');const token=(await db.query<{p:{token:string}}>('select pair_pilot_display($1) p',[pair.code])).rows[0].p.token;
-  const display=(await db.query<{v:{passport_checks:{week:number;missing_parent:boolean}[]}}>('select get_pilot_display_learning($1) v',[token])).rows[0].v;assert.equal(display.passport_checks.find(check=>check.week===3)?.missing_parent,true);
-  const request=randomUUID();await db.query("select complete_pilot_display_learning($1,$2,'passport',$3,3,null,null,$4)",[token,student,plan,request]);await db.query("select complete_pilot_display_learning($1,$2,'passport',$3,3,null,null,$4)",[token,student,plan,request]);
-  await assert.rejects(db.query('select set_pilot_passport_status($1,$2,$3,3,$4)',[room,plan,student,'missing_parent']),/permission denied/);
-  await login(owner);assert.deepEqual(await balance(),{coin_net:8,xp_total:0});assert.equal((await db.query('select missing_parent from pilot_passport_checks where passport_id=$1 and week=3',[plan])).rows[0].missing_parent,false);await set('missing_parent');
-  await db.query('select configure_pilot_passport_overdue($1,true)',[room]);
-  await db.exec("reset role;create or replace function pilot_private.overdue_now() returns timestamptz language sql stable as $$select timestamptz '2026-09-22 00:05:00+08'$$;");
-  assert.equal((await db.query<{n:number}>('select pilot_private.settle_passport_overdue_class($1) n',[room])).rows[0].n,1);
-  assert.equal((await db.query<{n:number}>('select pilot_private.settle_passport_overdue_class($1) n',[room])).rows[0].n,0);
-  await login(owner);assert.deepEqual(await balance(),{coin_net:0,xp_total:0});
-  const exported=(await db.query<{v:ClassExport}>('select export_pilot_class($1) v',[room])).rows[0].v;assert.equal(JSON.parse(exported.payload).schema_revision,55);assert.equal((await verifyIsolatedExport(exported,room)).businessDataMatches,true);
-  await teacher(other);await assert.rejects(set('completed'),/denied/);await login(owner);await assert.rejects(set('invalid'),/denied/);
-  await db.query('select archive_pilot_passport($1,$2,true)',[room,plan]);await assert.rejects(set('completed'),/denied/);
+  await set(true);await set(true);assert.deepEqual(await balance(),{coin_net:8,xp_total:0});
+  await set(false);assert.deepEqual(await balance(),{coin_net:0,xp_total:0});
+  const exported=(await db.query<{v:ClassExport}>('select export_pilot_class($1) v',[room])).rows[0].v;
+  assert.equal(JSON.parse(exported.payload).schema_revision,55);assert.equal((await verifyIsolatedExport(exported,room)).businessDataMatches,true);
  }finally{await db.close();}
 });
