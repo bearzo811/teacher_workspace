@@ -33,7 +33,7 @@ test('independent kinds preserve history, enforce owner and versions, prevent di
   await db.query("select configure_pilot_reading_kinds($1,array['newspaper'],0)",[room]);
   await assert.rejects(db.query("select configure_pilot_reading_kinds($1,array['reflection'],0)",[room]),/changed/);
   await assert.rejects(db.query("select set_pilot_reading_check($1,$2,$3,'reflection','2026-09-01','not_started')",[room,term,student]),/disabled/);
-  assert.equal((await db.query("select status from pilot_reading_checks where class_id=$1",[room])).rows[0].status,'completed');
+  assert.equal((await db.query<{status:string}>("select status from pilot_reading_checks where class_id=$1",[room])).rows[0].status,'completed');
   await db.query("select configure_pilot_reading_kinds($1,array[]::text[],1)",[room]);
   await db.exec('reset role');await db.exec("create or replace function pilot_private.shop_today() returns date language sql stable as $$select date '2026-10-01'$$;");await login(owner);
   const eligibility=(await db.query<{v:{reading:number}}>('select get_pilot_shop_eligibility($1,$2) v',[room,student])).rows[0].v;

@@ -10,7 +10,7 @@ export function DebtsView({data}:{data:Data}){
  const columns=data.students.length>9?5:Math.max(1,Math.min(3,data.students.length));
  return <main style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:displayText('clamp(14px,1vw,24px)')}}>
  <header style={{flexShrink:0,display:'flex',alignItems:'center',gap:24}}><Link href="/display" style={{color:'#a5d8ff'}}>白板首頁</Link><h1 style={{fontSize:displayText('clamp(24px,1.8vw,44px)'),margin:'4px 0'}}>待完成作業</h1></header>
- {!data.learning.term?<p>尚無啟用學期。</p>:<section aria-label="學生待完成卡片" style={{flex:1,minHeight:0,display:'grid',gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,gridAutoRows:'minmax(0,1fr)',gap:'clamp(8px,.8vw,20px)'}}>
+ {!data.learning.term?<p>尚無啟用學期。</p>:<section tabIndex={0} aria-label="學生待完成卡片" style={{flex:1,minHeight:0,display:'grid',gridTemplateColumns:`repeat(${columns},minmax(0,1fr))`,overflowY:'auto',overscrollBehavior:'contain',gridAutoRows:data.students.length>9?'minmax(calc(clamp(260px,18vw,440px) * var(--pilot-display-scale,1)),1fr)':'minmax(0,1fr)',gap:'clamp(8px,.8vw,20px)'}}>
  {data.students.map(s=>{
   const work=studentWork(data.assignments,data.checks,s.id,data.day),learning=studentLearning(data.learning.term!,data.day,s.id,data.learning.plans,data.learning.passport_checks,data.learning.reading_checks,data.learning.reading_enabled,data.learning.reading_kinds);
   const learningBlocked=learning.passports.length+learning.reading.length>0;

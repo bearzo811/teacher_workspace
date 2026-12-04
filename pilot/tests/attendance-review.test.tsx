@@ -26,9 +26,9 @@ test('attendance dates include return days, out-of-term and future dates while n
 test('attendance writes remain independent of optional modules and terms and deny other teachers or anonymous writers',async()=>{
  const {db,teacher,login}=await testDatabase('0055'),owner=randomUUID(),other=randomUUID();
  try{await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('獨立點名測試',array[]::text[]) id")).rows[0].id;const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id;
- await db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]);await db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]);assert.equal((await db.query('select count(*)::int n from pilot_attendance where class_id=$1',[room])).rows[0].n,1);
- await db.query("select set_pilot_attendance($1,$2,'2026-08-28',false)",[room,student]);assert.equal((await db.query('select absent from pilot_attendance where class_id=$1',[room])).rows[0].absent,false);
- await db.exec('reset role');assert.equal((await db.query('select count(*)::int n from pilot_routine_checks where class_id=$1',[room])).rows[0].n,0);assert.equal((await db.query('select count(*)::int n from pilot_reward_ledger where class_id=$1',[room])).rows[0].n,0);
+ await db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]);await db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]);assert.equal((await db.query<{n:number}>('select count(*)::int n from pilot_attendance where class_id=$1',[room])).rows[0].n,1);
+ await db.query("select set_pilot_attendance($1,$2,'2026-08-28',false)",[room,student]);assert.equal((await db.query<{absent:boolean}>('select absent from pilot_attendance where class_id=$1',[room])).rows[0].absent,false);
+ await db.exec('reset role');assert.equal((await db.query<{n:number}>('select count(*)::int n from pilot_routine_checks where class_id=$1',[room])).rows[0].n,0);assert.equal((await db.query<{n:number}>('select count(*)::int n from pilot_reward_ledger where class_id=$1',[room])).rows[0].n,0);
  await teacher(other);await assert.rejects(db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]),/denied/);await db.exec('reset role;set role anon');await assert.rejects(db.query("select set_pilot_attendance($1,$2,'2026-08-28',true)",[room,student]),/permission denied/);await login(owner);
  }finally{await db.close();}
 });
