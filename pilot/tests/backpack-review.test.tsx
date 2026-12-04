@@ -26,5 +26,13 @@ test('purchase fulfillment flag and inactive students prevent controls without h
 });
 test('terminal rewards are history-only and empty tabs explain their state',()=>{
  for(const state of ['redeemed','revoked'] as const){assert.equal(rewardMatches({...base,status:state},'history'),true);assert.deepEqual(reviewActions({...base,status:state},student,true),[]);}
- assert.match(render({records:[],total:0}),/目前沒有待核銷獎品/);assert.match(render({records:[],filter:'available',total:0}),/目前沒有可使用獎品/);
+ assert.match(render({records:[],total:0}),/目前沒有待核銷獎品/);assert.match(render({records:[],filter:'available',total:0}),/目前沒有背包物品/);
+});
+
+test('inventory uses backpack wording and never offers teacher use requests for gifts or purchases',()=>{
+ for(const source of ['gift','purchase'] as const){
+ const reward={...base,source,status:'available' as const};const html=render({records:[reward],filter:'available',purchased:true});
+ assert.match(html,/背包物品/);assert.doesNotMatch(html,/>代登使用<|>代登使用申請</);
+ assert.deepEqual(reviewActions(reward,student,true),source==='gift'?['revoke']:[]);
+ }
 });
