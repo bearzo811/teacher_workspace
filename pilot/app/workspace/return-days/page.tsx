@@ -38,6 +38,5 @@ export default async function ReturnDays({searchParams}:{searchParams:Promise<{d
    </section>;})}
    <details><summary>已建立日期（{days?.data?.length??0}）</summary><ul>{days?.data?.map(item=><li key={item.day}><Link href={`/workspace/return-days?day=${item.day}`}>{item.day} {item.label}（{item.enabled?"啟用":"關閉"}）</Link></li>)}</ul></details>
   </>}
-  <p>{process.env.PILOT_ROUTINE_REWARDS_ENABLED==='true'?'本班若另行啟用生活任務自動獎勵，今天新完成會給金幣與 XP，取消會回沖，過去／未來紀錄不發新獎勵。':'目前不啟用生活任務自動獎勵。'}{process.env.PILOT_DISPLAY_ROUTINES_ENABLED==='true'&&process.env.PILOT_DISPLAY_CONTACT_ENABLED==='true'?'已配對且有效的白板，可依當日設定登記完成。':'目前未開放白板完成登記。'}未確認出缺席者暫按出席，請假者原完成紀錄保留。</p>
  </main>;
 }

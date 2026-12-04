@@ -67,7 +67,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
    </section><section className={styles.panel} aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>
    {writable?<ContactForm operation="notes">{scope()}<label htmlFor="contact-notes-input">叮嚀內容</label><textarea id="contact-notes-input" name="notes" defaultValue={notes?.data?.notes??""} maxLength={3000} rows={4} aria-describedby="notes-help"/><Submit>儲存叮嚀</Submit></ContactForm>:<p style={{whiteSpace:"pre-wrap"}}>{notes?.data?.notes||"尚無叮嚀。"}</p>}
-   <details><summary>作業繳交與限制說明</summary><p>學生登記繳交後仍由老師檢核；下課與商店依每項作業的限制設定判斷。行事曆變更不會自動修改既有繳交日，需編輯作業重新計算。</p></details></section></div>
+   </section></div>
   </>}
  </main>;
 }

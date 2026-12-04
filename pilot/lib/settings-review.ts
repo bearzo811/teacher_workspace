@@ -1,5 +1,5 @@
 import {moduleEnabled,type ModuleId} from './modules';
-export type SettingsClass={id:string;name:string;enabled_modules:ModuleId[];modules_configured_at:string|null};
+export type SettingsClass={id:string;name:string;enabled_modules:ModuleId[];modules_configured_at:string|null;reading_kinds?:string[]|null;reading_kinds_version?:number};
 export type SettingsCapabilities={modules:boolean;roster:boolean;calendar:boolean;displays:boolean;exports:boolean;pause:boolean;privacy:boolean;workbooks:boolean;readingKinds:boolean;rewardValues:boolean;routineRewards:boolean;homeworkRewards:boolean;passportRewards:boolean;readingRewards:boolean;passportOverdue:boolean;homeworkOverdue:boolean};
 export function settingsRewardLinks(selected:readonly ModuleId[],caps:SettingsCapabilities){
  if(!moduleEnabled(selected,'rewards'))return [];

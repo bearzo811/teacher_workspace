@@ -14,7 +14,7 @@ export default async function Settings({searchParams}:{searchParams:Promise<{err
  let allowed=false,unavailable=false;if(user.app_metadata.provider==='google'){const result=await client.rpc('register_pilot_teacher');allowed=!result.error&&result.data===true;unavailable=!!result.error;}
  if(process.env.PILOT_DATA_LIFECYCLE_ENABLED==='true'){const lifecycle=await client.rpc('get_pilot_erasure_state');if(lifecycle.error)return <main className={styles.page}><h1>班級狀態暫時無法確認</h1><p role="alert">請重新整理，暫不提供建立或編輯。</p></main>;if(lifecycle.data?.account_pending)redirect('/workspace/privacy');}
  if(!allowed)return <main className={styles.page}><h1>{unavailable?'註冊服務尚未就緒':'目前無法使用此帳號'}</h1><p>請使用可用的 Google 帳號；若帳號已停用，請聯絡管理者。</p><form action={logout}><button>登出／更換帳號</button></form></main>;
- const classes=await client.from('pilot_classes').select('id,name,enabled_modules,modules_configured_at').is('deleted_at',null),classroom=classes.data?.[0];
+ const classes=await client.from('pilot_classes').select('id,name,enabled_modules,modules_configured_at,reading_kinds,reading_kinds_version').is('deleted_at',null),classroom=classes.data?.[0];
  const students=classroom?await client.from('pilot_students').select('id,seat,name,deleted_at').eq('class_id',classroom.id).order('seat'):null;
  if(classes.error||students?.error)return <main className={styles.page}><p role="alert">班級資料無法完整載入，暫不提供建立或修改。</p></main>;
  const enabled=(name:string)=>process.env[name]==='true';

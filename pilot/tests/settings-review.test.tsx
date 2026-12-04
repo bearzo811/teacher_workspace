@@ -35,3 +35,8 @@ test('first module setup is expanded without preselecting optional modules',()=>
 test('existing account action errors still surface without editing login behavior',()=>{
  assert.match(render({initialError:'登出未完成，請重試。'}),/登出未完成，請重試/);
 });
+
+test('reading kinds are configured within settings with the saved selection and version',()=>{
+ const html=render({preview:false,classroom:{...classroom,reading_kinds:['reflection'],reading_kinds_version:7}});
+ assert.match(html,/調整閱讀項目/);assert.match(html,/name="version" value="7"/);assert.match(html,/name="kinds" checked="" value="reflection"/);assert.doesNotMatch(html,/name="kinds" checked="" value="newspaper"/);assert.doesNotMatch(html,/href="\/workspace\/reading"/);
+});
