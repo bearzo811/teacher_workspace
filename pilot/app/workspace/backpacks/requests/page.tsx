@@ -8,6 +8,7 @@ import {Submit} from '../../submit';
 import {manageReward} from '../actions';
 export const dynamic='force-dynamic';
 export default async function Requests({searchParams}:{searchParams:Promise<{page?:string;notice?:string;error?:string}>}){
+ if(process.env.PILOT_WORKSPACE_UI_ENABLED==='true'){const params=await searchParams;redirect(`/workspace/backpacks?${new URLSearchParams({state:'requested',...(params.page?{page:params.page}:{})})}`);}
  if(process.env.PILOT_BACKPACK_ENABLED!=='true')redirect('/workspace');
  const params=await searchParams,page=backpackPage(params.page),client=await serverClient(),{data:{user},error}=await client.auth.getUser();if(error||!user)redirect('/login');
  const rooms=await client.from('pilot_classes').select('id,name,enabled_modules'),room=rooms.data?.[0];if(!rooms.error&&!room)redirect('/workspace');
