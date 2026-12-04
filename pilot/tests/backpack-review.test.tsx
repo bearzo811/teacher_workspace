@@ -13,6 +13,7 @@ const base:BackpackReward={id:'reward-01',student_id:'s1',item_name:'點歌一�
 const render=(props:object)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){},push(){}}}><BackpackReview classId="class" students={[student]} items={[]} records={[base]} counts={{requested:1,available:0,history:0}} total={1} {...props}/></AppRouterContext.Provider>);
 test('backpack default is a compact class-wide pending table, with direct redemption and return, not dropdown actions',()=>{
  const html=render({});assert.match(html,/待核銷（1）/);assert.match(html,/&lt;示範學生&gt;/);assert.match(html,/>核銷</);assert.match(html,/>退回</);assert.match(html,/<summary>更多/);assert.doesNotMatch(html,/不應常駐的大段說明|name="action"|贈送原因/);assert.equal((html.match(/<tbody>/g)??[]).length,1);
+ const detail=render({selectedReward:{id:base.id,item_name:base.item_name,description:'取得時的獎品說明'},history:[]});assert.match(detail,/取得時的獎品說明/);
 });
 test('individual units keep unique record links even if the reward has the same name',()=>{
  const html=render({records:[base,{...base,id:'reward-02'}],total:2});assert.match(html,/reward=reward-01/);assert.match(html,/reward=reward-02/);assert.equal((html.match(/scope="row"/g)??[]).length,2);
