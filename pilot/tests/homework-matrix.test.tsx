@@ -16,15 +16,15 @@ test('homework matrix keeps all students and assignments but hides editing choic
  assert.equal(writes,0);assert.doesNotMatch(html,/>儲存<|下一頁|上一頁/);
  assert.match(html,/國語習作/);assert.match(html,/數學習作/);assert.match(html,/&lt;長姓名&amp;學生&gt;/);
  assert.equal((html.match(/展開修改"/g)??[]).length,60);
- assert.equal((html.match(/<button/g)??[]).length,1);
- assert.equal((html.match(/<select/g)??[]).length,1); // Workbook filter, never a per-cell status dropdown.
+ assert.equal((html.match(/<button/g)??[]).length,3);
+ assert.equal((html.match(/<select/g)??[]).length,0); // Daily review shows all books.
  assert.doesNotMatch(html,/role="group"/);
  assert.match(html,/目前已完成，展開修改/);
 });
 test('eight-assignment preview does not multiply always-visible action buttons',()=>{
  const many=Array.from({length:8},(_,i)=>({...assignments[0],id:`a${i}`,title:`作業 ${i+1}`})),students=Array.from({length:30},(_,i)=>({id:`s${i}`,seat:i+1,name:`示範${i+1}`}));
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview classId="demo" assignments={many} students={students} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
- assert.equal((html.match(/展開修改"/g)??[]).length,240);assert.equal((html.match(/<button/g)??[]).length,1);assert.doesNotMatch(html,/role="group"/);
+ assert.equal((html.match(/展開修改"/g)??[]).length,240);assert.equal((html.match(/<button/g)??[]).length,3);assert.doesNotMatch(html,/role="group"/);
 });
 test('empty homework matrix never renders write controls',()=>{
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview classId="demo" assignments={[]} students={[]} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
@@ -39,5 +39,11 @@ test('workbook overview includes completion percentage, distinct dates and edita
 });
 test('readonly workbook history never offers state editing or quick review',()=>{
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview readOnly completion={{cutoff:'2026-12-02'}} classId="demo" assignments={assignments} students={[{id:'s',seat:1,name:'示範'}]} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
- assert.match(html,/唯讀紀錄/);assert.match(html,/0%/);assert.doesNotMatch(html,/<button|展開修改|<select/);
+ assert.match(html,/唯讀紀錄/);assert.match(html,/0%/);assert.doesNotMatch(html,/展開修改|快速檢核|<select/);
+});
+
+test('current workbook without cutoff includes every assignment and omits handed-in summaries',()=>{
+ const items=[{...assignments[0],due_day:'2026-01-01'},{...assignments[1],due_day:'2027-01-01'}];
+ const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview completion={{}} classId="demo" assignments={items} students={[{id:'s',seat:1,name:'示範'}]} checks={[{assignment_id:'a',student_id:'s',status:'completed'}]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
+ assert.match(html,/50%/);assert.equal((html.match(/展開修改"/g)??[]).length,2);assert.doesNotMatch(html,/>已交 /);assert.match(html,/作業表上方橫向捲軸/);assert.match(html,/向右查看作業/);
 });

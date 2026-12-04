@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {serverClient} from "../../../lib/supabase";
+import {workspaceContext} from "../../../lib/workspace-context";
+import {HomeworkDate} from "./controls";
 import {moduleEnabled} from "../../../lib/modules";
 import {taipeiToday,validDate} from "../../../lib/calendar";
 import {validHomeworkStatus,type HomeworkStatus} from "../../../lib/homework";
@@ -14,10 +15,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return LegacyHomework({searchParams});
  if(process.env.PILOT_HOMEWORK_CHECKS_ENABLED!=="true") redirect("/workspace");
  const params=await searchParams;const day=params.day&&validDate(params.day)?params.day:taipeiToday();
- const client=await serverClient();const {data:{user},error}=await client.auth.getUser();
- if(error||!user) redirect("/login");
- const classes=await client.from("pilot_classes").select("id,name,enabled_modules");const classroom=classes.data?.[0];
- if(!classes.error&&!classroom) redirect("/workspace");
+ const {client,classroom,classError}=await workspaceContext();
  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
  const [assignments,students,books]=enabled?await Promise.all([
   client.from("pilot_assignments").select("id,workbook_id,content,contact_day,due_day").eq("class_id",classroom.id).eq("due_day",day).eq("archived",false).order("contact_day").order("id").range(0,1000),
@@ -27,11 +25,11 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  const ids=(assignments?.data??[]).map(item=>item.id);
  // At most 25 assignments × 35 students per batch: never silently hit PostgREST's 1000-row cap.
  const checkBatches=enabled&&students?.data?.length&&ids.length<=1000?await Promise.all(Array.from({length:Math.ceil(ids.length/25)},(_,index)=>client.from("pilot_homework_checks").select("assignment_id,student_id,status").eq("class_id",classroom.id).in("assignment_id",ids.slice(index*25,index*25+25)).in("student_id",(students?.data??[]).map(student=>student.id)))):[];
- const unavailable=classes.error||assignments?.error||students?.error||books?.error||checkBatches.some(batch=>batch.error)||ids.length>1000;
+ const unavailable=classError||assignments?.error||students?.error||books?.error||checkBatches.some(batch=>batch.error)||ids.length>1000;
  const statusMap=new Map(checkBatches.flatMap(batch=>batch.data??[]).map(check=>[`${check.assignment_id}:${check.student_id}`,check.status]));
  const status=(assignment:string,student:string):HomeworkStatus=>{const value=statusMap.get(`${assignment}:${student}`)??"missing";return validHomeworkStatus(value)?value:"missing";};
  return <main className={styles.page}>
-  <header className={styles.header}><h1>作業檢核</h1><form method="get" className={styles.dateForm}><label>繳交日 <input key={day} type="date" name="day" defaultValue={day} required/></label><button>查看</button></form><details className={styles.more}><summary>更多紀錄</summary><Link href="/workspace/history/homework">歷史作業紀錄</Link></details><HomeworkNavigation current="daily" day={day>taipeiToday()?taipeiToday():day}/></header>
+  <header className={styles.header}><h1>作業檢核</h1><HomeworkDate key={day} day={day}/><HomeworkNavigation current="daily" day={day>taipeiToday()?taipeiToday():day}/></header>
   {params.notice==="saved"&&<p role="status">狀態已儲存。</p>}{params.error&&<p role="alert">狀態未能儲存，請重新整理後確認作業、學生及模組仍可使用，再重試。</p>}
   {unavailable?<p role="alert">作業資料暫時無法載入，目前不顯示檢核表，避免誤判為未交。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。</p>:<>
    {!ids.length&&<p>此繳交日沒有應繳作業。請到<Link href="/workspace/contact-book">聯絡簿</Link>確認指派與繳交日期。</p>}
