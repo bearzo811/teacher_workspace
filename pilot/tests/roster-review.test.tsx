@@ -1,0 +1,12 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {nextRosterSeat,restoreRosterReason,type RosterStudent} from '../lib/roster-review';
+const require=createRequire(import.meta.url),{AppRouterContext}=require('../node_modules/next/dist/shared/lib/app-router-context.shared-runtime');require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};const {RosterReview}=require('../app/workspace/students/review');
+const a:RosterStudent={id:'a',seat:1,name:'<學生甲>',deleted_at:null},archived={...a,id:'removed',deleted_at:'2026-12-01'};
+const render=(students:RosterStudent[],managementReady=true)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><RosterReview classId="c" students={students} managementReady={managementReady} preview/></AppRouterContext.Provider>);
+test('roster defaults to compact rows with collapsed removed records and no always-visible edit forms',()=>{const html=render([a,archived]);assert.match(html,/&lt;學生甲&gt;/);assert.match(html,/已移除（1）/);assert.match(html,/座號 1 已被使用/);assert.doesNotMatch(html,/name="name"|name="seat"/);assert.match(render([]),/尚無學生/);});
+test('seat suggestion and restore checks use only active seats and preserve the fifteen-student limit',()=>{assert.equal(nextRosterSeat([a,{...a,id:'c',seat:3},archived]),2);assert.equal(restoreRosterReason(archived,[a,archived]),'座號 1 已被使用');assert.equal(restoreRosterReason(archived,[archived]),null);const full=Array.from({length:15},(_,i)=>({...a,id:String(i),seat:i+1}));assert.match(render(full),/<button[^>]*disabled=""[^>]*>＋ 新增學生/);assert.equal(restoreRosterReason({...archived,seat:99},full),'名冊已滿 15 人');});
+test('management capability does not expose editing removal or restore but keeps original add access',()=>{const html=render([a,archived],false);assert.doesNotMatch(html,/>編輯<|>移除<|>復原</);assert.match(html,/新增學生/);});

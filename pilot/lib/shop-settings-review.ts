@@ -1,2 +1,0 @@
-export type ShopEligibility={rules_confirmed:boolean;term_ready:boolean;learning_clear:boolean;homework:number;passports:number;reading:number;coins:number;level:number|null};
-export function shopEligibilityReasons(state:ShopEligibility){return [!state.rules_confirmed?'尚未確認獎勵規則':null,!state.term_ready?'尚未啟用學期':null,state.homework>0?`作業 ${state.homework} 項`:null,state.passports>0?`護照 ${state.passports} 項`:null,state.reading>0?`讀報／閱讀 ${state.reading} 項`:null].filter((value):value is string=>!!value);}

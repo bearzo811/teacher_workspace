@@ -1,3 +1,4 @@
+import {RosterReview} from '../students/review';
 import { redirect } from "next/navigation";
 import { serverClient } from "../../../lib/supabase";
 import { logout } from "../../login/actions";
@@ -72,7 +73,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           ['PILOT_PASSPORT_OVERDUE_ENABLED','/workspace/rewards/passport-overdue','護照逾期扣點'],
           ['PILOT_HOMEWORK_OVERDUE_ENABLED','/workspace/rewards/homework-overdue','作業未交扣點'],
           ['PILOT_PURCHASE_ENGINE_ENABLED','/workspace/shop/settings','商店開放與購買資格'],
-        ].filter(([flag])=>process.env[flag]==='true').map(([,href,label])=><li key={href}><Link href={href}>{label}</Link></li>)}
+        ].filter(([flag])=>process.env[flag]==='true'&&(flag!=='PILOT_PURCHASE_ENGINE_ENABLED'||process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')).map(([,href,label])=><li key={href}><Link href={href}>{label}</Link></li>)}
           {[process.env.PILOT_PASSPORT_OVERDUE_ENABLED,process.env.PILOT_HOMEWORK_OVERDUE_ENABLED].includes('true')&&<li><Link href="/workspace/rewards/health">扣點結算檢查</Link></li>}
         </ul></details>}
       </section>
@@ -92,6 +93,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <input type="hidden" name="classId" value={classroom.id} />
         <label>班級名稱 <input name="name" defaultValue={classroom.name} required maxLength={80} style={{ padding: 8, maxWidth: "100%" }} /></label> <Submit>儲存班名</Submit>
       </form></details>}
+      {process.env.PILOT_WORKSPACE_UI_ENABLED==='true'?<RosterReview classId={classroom.id} students={students?.data??[]} managementReady={managementReady}/>:<>
       <h2>學生名冊（{activeStudents.length}／15）</h2>
       <ul style={{ padding: 0, listStyle: "none" }}>{activeStudents.map(student => <li key={student.id} style={{ padding: "12px 0", borderBottom: "1px solid #cbd5e1" }}>
         <strong>{student.seat} 號　{student.name}</strong>
@@ -119,6 +121,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           <form action={restoreStudent}><input type="hidden" name="studentId" value={student.id} /><Submit>復原至名冊</Submit></form>
         </li>)}</ul>
       </details>}
+      </>}
       <p>目前為小班試用版，請先用虛構名冊熟悉上方功能。</p>
     </section>}
     <form action={logout}><button style={{ padding: "12px 24px" }}>登出／更換帳號</button></form>

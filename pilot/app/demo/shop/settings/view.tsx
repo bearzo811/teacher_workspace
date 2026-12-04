@@ -1,6 +1,0 @@
-'use client';
-import React,{useState} from 'react';
-import {ShopSettingsReview} from '../../../workspace/shop/settings/review';
-import styles from '../../../workspace/shop/settings/review.module.css';
-const students=[{id:'s1',seat:1,name:'示範學生01'},{id:'s2',seat:2,name:'示範學生02'}],eligible={rules_confirmed:true,term_ready:true,learning_clear:true,homework:0,passports:0,reading:0,coins:40,level:2};
-export function ShopSettingsDemo(){const [failure,setFailure]=useState(false),[reset,setReset]=useState(0),[rules,setRules]=useState(true);return <><div className={styles.preview}><strong>示範，不會儲存</strong><details><summary>測試選項</summary><label><input type="checkbox" checked={failure} onChange={event=>setFailure(event.target.checked)}/>模擬儲存失敗</label><label><input type="checkbox" checked={rules} onChange={event=>{setRules(event.target.checked);setReset(value=>value+1);}}/>已確認獎勵規則</label><button type="button" onClick={()=>setReset(value=>value+1)}>重設</button></details></div><ShopSettingsReview key={reset} classId="demo" initialOpen={false} initialVersion={0} rulesConfirmed={rules} students={students} studentId="s1" eligibility={eligible} preview previewEligibility={{s1:{...eligible,rules_confirmed:rules},s2:{...eligible,rules_confirmed:rules,learning_clear:false,homework:2,passports:1,coins:10,level:1}}} simulateFailure={failure}/></>;}

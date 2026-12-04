@@ -1,0 +1,12 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {adjustmentPreview,ledgerLevel,type LedgerStudent} from '../lib/reward-ledger-review';
+const require=createRequire(import.meta.url),{AppRouterContext}=require('../node_modules/next/dist/shared/lib/app-router-context.shared-runtime');require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};const {LedgerReview}=require('../app/workspace/rewards/review');
+const student:LedgerStudent={id:'s',seat:1,name:'<學生>',coins:5,xp:100};
+const render=(props:object={})=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><LedgerReview classId="c" students={[student]} baseXp={100} preview {...props}/></AppRouterContext.Provider>);
+test('ledger overview keeps all balances in rows and expands no adjustment forms by default',()=>{const html=render();assert.match(html,/&lt;學生&gt;/);assert.match(html,/Lv.2/);assert.match(html,/>調整</);assert.match(html,/>紀錄</);assert.doesNotMatch(html,/name="reason"|<progress/);assert.match(render({students:[]}),/尚無學生/);});
+test('manual preview clips coins at zero without creating debt and disallows negative XP invalid inputs and zero operations',()=>{assert.deepEqual(adjustmentPreview(student,'-100','0'),{ok:true,coins:0,xp:100});assert.equal(adjustmentPreview(student,'0','-101').ok,false);for(const pair of [['0','0'],['10001','0'],['1.5','0'],['','0']])assert.equal(adjustmentPreview(student,...pair as [string,string]).ok,false);assert.equal(ledgerLevel(student,100)?.level,2);});
+test('explicit student history displays immutable signed entries with escaped reasons rather than edit or delete controls',()=>{const html=render({initialStudent:'s',initialEntries:[{id:'entry',coin_delta:-5,xp_delta:0,reason:'<原因>',created_at:'2026-12-04T00:00:00Z'}]});assert.match(html,/最近 100 筆/);assert.match(html,/&lt;原因&gt;/);assert.match(html,/>-5</);assert.doesNotMatch(html,/>刪除<|>覆寫</);});

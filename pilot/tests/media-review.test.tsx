@@ -1,0 +1,10 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+const require=createRequire(import.meta.url),{AppRouterContext}=require('../node_modules/next/dist/shared/lib/app-router-context.shared-runtime');require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};const {MediaReview}=require('../app/workspace/lunch-media/review'),{AppearanceReview}=require('../app/workspace/displays/appearance-review');
+const render=(element:React.ReactNode)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}>{element}</AppRouterContext.Provider>);
+test('empty media shows a simple link input without external embeds or misleading playing status',()=>{const html=render(<MediaReview classId="c" initial={{video_id:null,title:'',version:0}} preview/>);assert.match(html,/目前沒有影片/);assert.match(html,/送出播放設定/);assert.doesNotMatch(html,/<iframe|停止並清空/);});
+test('assigned media keeps a safe inspect link and an explicit stop action without assuming autoplay succeeded',()=>{const html=render(<MediaReview classId="c" initial={{video_id:'M7lc1UVf-VE',title:'<影片>',version:1}} preview/>);assert.match(html,/&lt;影片&gt;/);assert.match(html,/youtube.com\/watch\?v=M7lc1UVf-VE/);assert.match(html,/停止並清空/);assert.match(html,/模擬播放結束/);assert.match(html,/不會再次扣金幣或核銷/);});
+test('display appearance uses a bounded font preview and section checkboxes without granting permissions or exposing pairing tokens',()=>{const html=render(<AppearanceReview classId="c" initial={{base_font:22,visible_sections:['contact','lunch'],version:0}} preview/>);assert.match(html,/min="16" max="32"/);assert.match(html,/font-size:22px/);assert.match(html,/不會開啟功能或改變學生權限/);assert.equal((html.match(/type="checkbox"/g)??[]).length,6);assert.doesNotMatch(html,/配對碼|token_hash/);});
