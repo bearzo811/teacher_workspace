@@ -24,7 +24,7 @@ export default async function Exports(){
  const plans=room&&term&&modules.includes('duty')?await client.from('pilot_duty_plans').select('id',{count:'exact',head:true}).eq('class_id',room.id).eq('term_id',term.id).lte('effective_from',today<term.start_date?term.start_date:today>term.end_date?term.end_date:today):null;
  const unavailable=rooms.error||students?.error||terms?.error||books?.error||rules?.error||devices?.error||history?.error||plans?.error;
  const checks=[
-  {name:'學生名冊',ok:!!students?.count&&students.count<=15,detail:`${students?.count??0} 位使用中學生`,href:'/workspace'},
+  {name:'學生名冊',ok:!!students?.count&&students.count<=35,detail:`${students?.count??0} 位使用中學生`,href:'/workspace'},
   {name:'啟用學期',ok:!!term,detail:term?`${term.name} · ${term.start_date}～${term.end_date}`:'尚未啟用學期',href:'/workspace/calendar'},
   ...(modules.includes('homework')?[{name:'作業簿本',ok:!!books?.count,detail:`${books?.count??0} 本使用中簿本`,href:'/workspace/workbooks'}]:[]),
   ...(modules.includes('rewards')?[{name:'已確認獎勵規則',ok:!!rules?.data,detail:rules?.data?`規則版本 ${rules.data.version}`:'請先檢查並確認金幣／XP 規則',href:'/workspace/rewards/rules'}]:[]),

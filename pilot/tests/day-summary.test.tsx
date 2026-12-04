@@ -1,0 +1,20 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import type {WorkspaceSummary} from '../lib/workspace-summary';
+const require=createRequire(import.meta.url);
+require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
+const {DaySummary}=require('../app/workspace/today/summary');
+const base:WorkspaceSummary={day:'2026-12-04',week:14,termName:'虛構學期',attendanceEnabled:true,attendance:{total:35,present:35,absent:0,unknown:35},progress:[],events:[],eventsError:false,eventsTotal:0,shop:null,shopError:false,routineHref:'/workspace/routines',homeworkEnabled:false,routinesEnabled:false,calendarEnabled:false,settingsNeeded:false};
+test('Today uses default-present attendance language even when no student has an explicit record',()=>{
+ const html=renderToStaticMarkup(<DaySummary data={base}/>);
+ assert.match(html,/<strong>35<\/strong>出席/);
+ assert.match(html,/目前沒有請假學生/);
+ assert.doesNotMatch(html,/暫按|尚未確認|已確認/);
+ const absent=renderToStaticMarkup(<DaySummary data={{...base,attendance:{total:35,present:34,absent:1,unknown:34}}}/>);
+ assert.match(absent,/<strong>34<\/strong>出席/);assert.match(absent,/1 人請假/);
+ const failed=renderToStaticMarkup(<DaySummary data={{...base,attendance:null}}/>);
+ assert.match(failed,/role="alert"/);assert.doesNotMatch(failed,/目前沒有請假學生/);
+});
