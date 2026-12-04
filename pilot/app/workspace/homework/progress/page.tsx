@@ -36,7 +36,7 @@ export default async function Progress({searchParams}:{searchParams:Promise<{ter
  <div className={styles.bookBar}><WorkbookSelect books={books?.data??[]} selected={book?.id??""}/><span className={styles.scope}>{term?.name??"尚無啟用學期"} · 全部作業</span></div>
  {selectionInvalid?<p role="alert">所選簿本無效或已停用，請重新選擇。</p>:!term||!book?<p>請先建立學期與簿本。</p>:<>
  <HomeworkReview key={`${classroom.id}:${term.id}:${book.id}`} classId={classroom.id} completion={{}} readOnly={!term.active||book.archived} assignments={items.map(item=>({...item,title:item.content,workbook:`${book.subject}／${book.name}`}))} students={roster} checks={checks.map(check=>({...check,status:validHomeworkStatus(check.status)?check.status:'missing'}))} save={reviewWorkbookHomework}/>
- <details className={styles.help}><summary>完成率與範圍說明</summary><p>包含目前學期此簿本全部未移除作業。完成率＝已完成訂正份數／應繳份數；待確認與未訂正算已交，不算已完成。</p></details>
+
  </>}
  </>}
  </main>;

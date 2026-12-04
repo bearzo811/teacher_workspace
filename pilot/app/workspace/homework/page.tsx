@@ -34,7 +34,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
   {unavailable?<p role="alert">作業資料暫時無法載入，目前不顯示檢核表，避免誤判為未交。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。</p>:<>
    {!ids.length&&<p>此繳交日沒有應繳作業。請到<Link href="/workspace/contact-book">聯絡簿</Link>確認指派與繳交日期。</p>}
    {!!ids.length&&<HomeworkReview key={`${classroom.id}:${day}`} classId={classroom.id} assignments={(assignments?.data??[]).map(item=>{const book=books?.data?.find(b=>b.id===item.workbook_id);return {...item,workbook:`${book?.subject??''}／${book?.name??'簿本'}`,title:`${book?.subject??''}／${book?.name??'簿本'} ${item.content}`};})} students={students?.data??[]} checks={ids.flatMap(assignment=>(students?.data??[]).map(student=>({assignment_id:assignment,student_id:student.id,status:status(assignment,student.id)})))} save={reviewHomework}/>}
-   <details className={styles.help}><summary>檢核與獎勵說明</summary><p>此表依上方繳交日顯示，不是當日聯絡簿新指派的作業。{process.env.PILOT_HOMEWORK_REWARDS_ENABLED==="true"?<>本班若<Link href="/workspace/rewards/homework-automation">另行確認啟用作業完成獎勵</Link>，新改為已完成會給金幣，退回會回沖；待確認與未訂正完成不給完成獎勵。</>:<>本階段尚未啟用作業自動獎勵。</>}配對白板僅能把今天應繳作業登記為待確認。未交扣點須由老師另行確認啟用。</p></details>
+
   </>}
  </main>;
 }

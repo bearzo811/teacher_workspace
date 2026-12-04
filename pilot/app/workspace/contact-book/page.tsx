@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {redirect} from "next/navigation";
-import {serverClient} from "../../../lib/supabase";
+import {workspaceContext} from "../../../lib/workspace-context";
+import {AddPanel} from "./add-panel";
 import {moduleEnabled} from "../../../lib/modules";
 import {validDate,taipeiToday,schoolDay,nextSchoolDay,type Term,type DayOverride} from "../../../lib/calendar";
 import {Submit} from "../submit";
@@ -25,11 +26,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
  if(process.env.PILOT_CONTACT_BOOK_ENABLED!=="true") redirect("/workspace");
  const params=await searchParams;
  const day=params.day&&validDate(params.day)?params.day:taipeiToday();
- const client=await serverClient(); const {data:{user},error}=await client.auth.getUser();
- if(error||!user) redirect("/login");
- const classes=await client.from("pilot_classes").select("id,name,enabled_modules");
- const classroom=classes.data?.[0];
- if(!classes.error&&!classroom) redirect("/workspace");
+ const {client,classroom,classError}=await workspaceContext();
  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
  const terms=enabled?await client.from("pilot_terms").select("*").eq("class_id",classroom.id).eq("active",true):null;
  const term=terms?.data?.[0] as Term|undefined;
@@ -39,7 +36,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
   client.from("pilot_contact_days").select("notes").eq("class_id",classroom.id).eq("term_id",term.id).eq("day",day).maybeSingle(),
   client.from("pilot_assignments").select("id,workbook_id,content,due_day,blocks_break,blocks_shop,archived").eq("class_id",classroom.id).eq("term_id",term.id).eq("contact_day",day).order("id"),
  ]):[null,null,null,null];
- const unavailable=classes.error||terms?.error||overrides?.error||bookResult?.error||notes?.error||assignments?.error;
+ const unavailable=classError||terms?.error||overrides?.error||bookResult?.error||notes?.error||assignments?.error;
  const books=(bookResult?.data??[]) as Book[];
  const items=(assignments?.data??[]) as Assignment[];
  const active=items.filter(item=>!item.archived),archived=items.filter(item=>item.archived);
@@ -65,7 +62,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
     <details className={styles.remove}><summary>移除這項作業</summary><ContactForm operation="archive">{scope(item)}<label><input type="checkbox" name="confirm" value="yes" required/> 確認移除，可復原</label> <Submit>移除作業</Submit></ContactForm></details>
     </details>
    </article>)}
-   {writable&&due&&(books.some(book=>!book.archived)?<details className={styles.add} open={!active.length}><summary>＋ 新增作業</summary><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books}/></ContactForm></details>:<p>請先到<Link href="/workspace/workbooks">簿本管理</Link>新增簿本。</p>)}
+   {writable&&due&&(books.some(book=>!book.archived)?<AddPanel initialOpen={!active.length}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books}/></ContactForm></AddPanel>:<p>請先到<Link href="/workspace/workbooks">簿本管理</Link>新增簿本。</p>)}
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
    </section><section className={styles.panel} aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>
    {writable?<ContactForm operation="notes">{scope()}<label htmlFor="contact-notes-input">叮嚀內容</label><textarea id="contact-notes-input" name="notes" defaultValue={notes?.data?.notes??""} maxLength={3000} rows={4} aria-describedby="notes-help"/><Submit>儲存叮嚀</Submit></ContactForm>:<p style={{whiteSpace:"pre-wrap"}}>{notes?.data?.notes||"尚無叮嚀。"}</p>}
