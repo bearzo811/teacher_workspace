@@ -38,6 +38,6 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
  <PassportReview classId={classroom!.id} students={roster} plans={(plans?.data??[]).filter(plan=>!plan.archived)} checks={rows} current={current} maxWeek={maxWeek} writable={writable}/>
  {(plans?.data??[]).some(plan=>plan.archived)&&<details className={styles.help}><summary>查看已停用護照（唯讀）</summary><PassportReview classId={classroom!.id} students={roster} plans={(plans?.data??[]).filter(plan=>plan.archived)} checks={rows} current={current} maxWeek={maxWeek} writable={false}/></details>}
  </>}
- <details className={styles.help}><summary>狀態與獎勵說明</summary><p>空白格表示未完成，打勾表示已完成。個人完成度以整本有效週次計算，包含未到期週次。只有已完成才依已啟用規則發完成獎勵；從完成退回會回沖。未完成的當週及過去週次依原規則影響下課／商店；逾期扣點仍只依原開關與上課日規則執行。可提前完成，不加入快速檢核。</p><Link href="/workspace/debts">待完成總覽</Link></details>
+
  </main>;
 }
