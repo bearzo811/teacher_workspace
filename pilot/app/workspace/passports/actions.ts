@@ -23,3 +23,10 @@ export async function setPassport(form:FormData){
  const client=await teacher();const week=Number(form.get("week"));const state=String(form.get("state")??"");if(!validWeeks(week,week)||!["true","false"].includes(state))redirect("/workspace/passports?error=input");
  finish((await client.rpc("set_pilot_passport_check",{target_class:id(form.get("classId")),target_passport:id(form.get("passportId")),target_student:id(form.get("studentId")),target_week:week,is_completed:state==="true"})).error);
 }
+
+export async function deleteEmptyPassport(form:FormData){
+ const client=await teacher();if(form.get('confirm')!=='yes')redirect('/workspace/passports?error=input');
+ const result=await client.rpc('delete_empty_pilot_passport',{target_class:id(form.get('classId')),target_passport:id(form.get('passportId'))});
+ revalidatePath('/workspace/passports');
+ redirect(`/workspace/passports?${result.error?'error=delete':'notice=deleted'}`);
+}
