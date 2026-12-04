@@ -1,3 +1,4 @@
+import {AutoQueryForm} from '../auto-query-form';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {serverClient} from "../../../lib/supabase";
@@ -24,7 +25,7 @@ export default async function ReturnDays({searchParams}:{searchParams:Promise<{d
  const selected=days?.data?.find(item=>item.day===day);const conflict=term&&schoolDay(day,term,overrides?.data??[]);const canEdit=selected?.enabled&&!conflict;
  return <main style={{maxWidth:1100,margin:"auto",padding:24,lineHeight:1.8}}><Link href="/workspace">← 返回工作台</Link><h1>返校日</h1><p>{classroom?.name}</p>
   <p><Link href="/workspace/history/routines">查看學生歷史任務（唯讀）</Link></p>
-  <form method="get"><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required/></label> <button>查看返校日</button></form>
+  <AutoQueryForm><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required/></label></AutoQueryForm>
   {params.notice==="saved"&&<p role="status">返校日已儲存。</p>}{params.error&&<p role="alert">未能儲存。請確認日期、名冊、出缺席、模組與設定筆數；啟用學期上課日應使用一般每日任務。</p>}
   <p>返校日不會改變學期起訖、週次或作業繳交日。只有「上午打掃、交暑假作業」，出缺席仍<Link href={`/workspace/attendance?day=${day}`}>獨立設定</Link>。</p>
   {unavailable?<p role="alert">資料讀取失敗，暫不顯示統計或操作。</p>:!enabled?<p>請先開啟每日任務模組。</p>:<>

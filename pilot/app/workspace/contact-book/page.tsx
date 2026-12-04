@@ -1,3 +1,4 @@
+import {AutoQueryForm} from '../auto-query-form';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {workspaceContext} from "../../../lib/workspace-context";
@@ -46,7 +47,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
  const title=(item:Assignment)=>{const book=books.find(book=>book.id===item.workbook_id);return `${book?.subject??""}／${book?.name??"簿本"} ${item.content}`;};
  return <main className={styles.page}>
   <header className={styles.heading}><h1>聯絡簿</h1><Link href="/workspace/history/contact-book">歷史學期紀錄 ↗</Link></header>
-  <form method="get" className={styles.dateBar}><label>聯絡簿日期 <input key={day} type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required style={input}/></label> <button>查看</button>{process.env.PILOT_HOMEWORK_CHECKS_ENABLED==='true'&&<Link href={`/workspace/homework?day=${due??day}`}>查看繳交狀況 ↗</Link>}</form>
+  <AutoQueryForm className={styles.dateBar}><label>聯絡簿日期 <input key={day} type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required style={input}/></label>{process.env.PILOT_HOMEWORK_CHECKS_ENABLED==='true'&&<Link href={`/workspace/homework?day=${due??day}`}>查看繳交狀況 ↗</Link>}</AutoQueryForm>
   {params.notice==="saved"&&<p className={styles.success} role="status">已儲存，可繼續編寫這一天的聯絡簿。</p>}
   {params.error&&<p role="alert">無法儲存。請確認模組已開啟、日期是啟用學期的上課日、簿本可用且內容未超過限制。學期最後一天沒有後續上課日時，不能新增作業。每日最多保留 50 項（含移除）。</p>}
   {unavailable?<p role="alert">資料暫時無法載入，請重新整理；目前不顯示編輯表單，避免誤存。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。關閉模組不會刪除資料。</p>:!term?<p>請先到<Link href="/workspace/calendar">學期與行事曆</Link>建立並啟用學期。</p>:<>

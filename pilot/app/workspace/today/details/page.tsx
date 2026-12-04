@@ -1,3 +1,4 @@
+import {AutoQueryForm} from '../../auto-query-form';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {serverClient} from "../../../../lib/supabase";
@@ -56,7 +57,7 @@ export default async function Today({searchParams}:{searchParams:Promise<{day?:s
  const section={border:"1px solid #cbd5e1",borderRadius:10,padding:16,marginTop:16};
  return <main style={{maxWidth:1100,margin:"auto",padding:24,lineHeight:1.8}}>
   <Link href="/workspace/today">← 今日工作台</Link><h1>Today · 班級日常總覽</h1><p>{classroom?.name}</p>
-  <form method="get"><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required/></label> <button>查看這一天</button></form>
+  <AutoQueryForm><label>日期 <input type="date" name="day" defaultValue={day} min="2000-01-01" max="2100-12-31" required/></label></AutoQueryForm>
   {coreError?<p role="alert">名冊或班級資料載入失敗，暫不顯示統計。</p>:<>
    <p>{day}｜{terms?.error?"學期載入失敗":term?`${term.name} · ${week?`第 ${week} 週`:"學期外"}`:"尚無啟用學期"}</p>
    {process.env.PILOT_ATTENDANCE_ENABLED==="true"&&<section style={section}><h2>出缺席</h2>{attendance?.error?<p role="alert">出缺席載入失敗，暫不顯示人數。</p>:<><p>名冊 {roster.length} 人 · 請假 {roster.filter(student=>absent.has(student.id)).length} 人 · 未確認 {roster.filter(student=>!known.has(student.id)).length} 人</p><p>請假：{roster.filter(student=>absent.has(student.id)).map(student=>student.name).join("、")||"目前沒有已標記請假的學生"}</p></>}<Link href={`/workspace/attendance?day=${day}`}>管理出缺席</Link></section>}

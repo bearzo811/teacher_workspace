@@ -47,3 +47,11 @@ test('current workbook without cutoff includes every assignment and omits handed
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview completion={{}} classId="demo" assignments={items} students={[{id:'s',seat:1,name:'示範'}]} checks={[{assignment_id:'a',student_id:'s',status:'completed'}]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
  assert.match(html,/50%/);assert.equal((html.match(/展開修改"/g)??[]).length,2);assert.doesNotMatch(html,/>已交 /);assert.match(html,/作業表上方橫向捲軸/);assert.match(html,/向右查看作業/);
 });
+
+test('only columns completed by the entire class collapse and keep editing accessible',()=>{
+ const students=[{id:'s1',seat:1,name:'甲'},{id:'s2',seat:2,name:'乙'}];
+ const checks=[{assignment_id:'a',student_id:'s1',status:'completed'},{assignment_id:'a',student_id:'s2',status:'completed'},{assignment_id:'b',student_id:'s1',status:'completed'},{assignment_id:'b',student_id:'s2',status:'pending'}];
+ const render=(completion:object|undefined)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview completion={completion} classId="demo" assignments={assignments} students={students} checks={checks} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
+ const overview=render({});assert.equal((overview.match(/data-compact="true"/g)??[]).length,1);assert.match(overview,/1 \* var\(--assignment-width\) \+ 1 \* var\(--compact-width\)/);assert.equal((overview.match(/展開修改"/g)??[]).length,4);assert.match(overview,/待確認/);
+ assert.doesNotMatch(render(undefined),/data-compact="true"/);
+});

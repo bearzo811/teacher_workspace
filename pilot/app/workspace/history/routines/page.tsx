@@ -1,3 +1,4 @@
+import {AutoQueryForm} from '../../auto-query-form';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
 import {serverClient} from '../../../../lib/supabase';
@@ -24,7 +25,7 @@ export default async function RoutineHistory({searchParams}:{searchParams:Promis
  ]):[null,null];
  const unavailable=regular?.error||returns?.error||terms?.error||days?.error||(regular?.count??0)>1000||(returns?.count??0)>62||(terms&&terms.count!==termIds.length)||(days&&days.count!==dayIds.length);
  return <main style={{maxWidth:1200,margin:'auto',padding:24,lineHeight:1.8}}><Link href="/workspace">← 工作台</Link><h1>歷史任務：依學生查閱</h1><p>{room?.name}</p><p>唯讀查看這個月份已保存的一般／返校日任務，包含已移除學生與目前關閉的返校日。一般任務另列學期，重疊日期不合併。</p><p>沒有紀錄不推定未完成；不計完成率，不重新判斷出缺席，也不發扣金幣。姓名、座號、學期名稱與返校日設定使用目前保存值，並非歷次修改快照。</p>
- {selectionError?<p role="alert">名冊無法完整載入，暫不顯示紀錄。</p>:!available?<p>請先開啟每日任務模組。</p>:<><form method="get"><label>月份 <input type="month" name="month" defaultValue={month?.month??params.month??''} min="2000-01" max="2100-12" required/></label> <label>學生 <select name="student" required defaultValue={student?.id??''}><option value="" disabled>請選擇學生</option>{roster.map(s=><option key={s.id} value={s.id}>{s.seat} {s.name}{s.deleted_at?'（已移除）':''}</option>)}</select></label> <button>查看紀錄</button></form>
+ {selectionError?<p role="alert">名冊無法完整載入，暫不顯示紀錄。</p>:!available?<p>請先開啟每日任務模組。</p>:<><AutoQueryForm><label>月份 <input type="month" name="month" defaultValue={month?.month??params.month??''} min="2000-01" max="2100-12" required/></label> <label>學生 <select name="student" required defaultValue={student?.id??''}><option value="" disabled>請選擇學生</option>{roster.map(s=><option key={s.id} value={s.id}>{s.seat} {s.name}{s.deleted_at?'（已移除）':''}</option>)}</select></label></AutoQueryForm>
  {!month?<p role="alert">月份無效，請重新選擇；沒有改查其他月份。</p>:params.student!==undefined&&!student?<p role="alert">找不到此班的指定學生，請重新選擇。</p>:!student?<p>請選擇學生。</p>:unavailable?<p role="alert">任務紀錄無法完整載入，暫不顯示表格。</p>:<><h2>{student.seat} {student.name} · {month.month}</h2><RoutineHistoryTable regular={regular?.data??[]} returns={returns?.data??[]} terms={terms?.data??[]} returnDays={days?.data??[]}/></>}
  {(!regularEnabled||!returnEnabled)&&<p>未開啟的任務功能不會在此讀取或顯示紀錄。</p>}</>}
  <p><Link href="/workspace/history/attendance">出缺席另行查閱</Link> · <Link href="/workspace/routines">返回每日任務</Link></p></main>;
