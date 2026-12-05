@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
-import {PGlite} from '../pilot/node_modules/@electric-sql/pglite';
+import {PGlite} from '@electric-sql/pglite';
 import {drizzle} from 'drizzle-orm/pglite';
 // Disposable PostgreSQL exercises the real service transaction; no cloud credentials.
 test('holiday changes move future homework atomically, retain records and never pull dates earlier',async()=>{
