@@ -242,10 +242,10 @@ export function CalendarPageClient() {
           isHoliday: next,
         }),
       });
-      const json = (await response.json()) as { error?: string };
+      const json = (await response.json()) as { error?: string; data?: {rescheduled?:number} };
       if (!response.ok) throw new Error(json.error ?? "更新放假日失敗");
       setDayIsHoliday(next);
-      setMessage(next ? "已設為放假日" : "已設為上課日");
+      setMessage(next ? `已設為放假日${json.data?.rescheduled ? `，${json.data.rescheduled} 項作業已順延` : ""}` : "已設為上課日（既有繳交日不提前）");
       await refreshAll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "更新放假日失敗");

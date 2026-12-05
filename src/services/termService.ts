@@ -1,3 +1,4 @@
+import {findNextTermSchoolDay} from '@/lib/next-term-school-day';
 import { and, asc, eq, ne } from "drizzle-orm";
 import { db } from "@/db";
 import {
@@ -176,14 +177,7 @@ export async function nextActiveTermSchoolDay(date: string): Promise<string> {
   if (!term) return nextSchoolDay(date);
   if (date >= term.endsOn) throw new Error("目前學期找不到下一個上課日");
   const overrides = await listHolidayOverridesInRange(date < term.startsOn ? term.startsOn : date, term.endsOn);
-  const cursor = new Date(`${date}T12:00:00+08:00`);
-  for (let offset = 1; offset <= 370; offset += 1) {
-    cursor.setDate(cursor.getDate() + 1);
-    const candidate = cursor.toLocaleDateString("en-CA", {
-      timeZone: "Asia/Taipei",
-    });
-    if (candidate > term.endsOn) break;
-    if (candidate >= term.startsOn && !resolveIsHoliday(candidate, overrides)) return candidate;
-  }
+  const next=findNextTermSchoolDay(date,term,overrides);
+  if(next)return next;
   throw new Error("目前學期找不到下一個上課日");
 }

@@ -1,6 +1,7 @@
+import {findNextTermSchoolDay} from '@/lib/next-term-school-day';
 import { and, asc, eq, gte, lte } from "drizzle-orm";
 import { db } from "@/db";
-import { calendarDayOverrides, calendarEvents } from "@/db/schema";
+import { calendarDayOverrides, calendarEvents, homework, terms } from "@/db/schema";
 import { daysBetween, formatDateInput, parseDateInput, todayDateString } from "@/lib/dates";
 import { touchDisplayVersion } from "@/services/classSettingsService";
 import {
@@ -297,50 +298,27 @@ export async function setReturnDay(input: {
 export async function setDayHoliday(input: {
   date: string;
   isHoliday: boolean;
-}): Promise<{ date: string; isHoliday: boolean; overridden: boolean }> {
+}): Promise<{ date: string; isHoliday: boolean; overridden: boolean; rescheduled:number }> {
   parseDateInput(input.date);
   const defaultHoliday = isDefaultHoliday(input.date);
-  const existing = await db
-    .select()
-    .from(calendarDayOverrides)
-    .where(eq(calendarDayOverrides.date, input.date))
-    .limit(1);
-
-  if (input.isHoliday === defaultHoliday) {
-    if (existing[0]) {
-      if (!existing[0].isReturnDay) {
-        await db
-          .delete(calendarDayOverrides)
-          .where(eq(calendarDayOverrides.id, existing[0].id));
-      } else {
-        await db
-          .update(calendarDayOverrides)
-          .set({ isHoliday: input.isHoliday })
-          .where(eq(calendarDayOverrides.id, existing[0].id));
-      }
+  const rescheduled=await db.transaction(async tx=>{
+    const [term]=await tx.select().from(terms).where(eq(terms.isActive,true)).for('update');
+    await tx.insert(calendarDayOverrides).values({date:input.date,isHoliday:input.isHoliday})
+      .onConflictDoUpdate({target:calendarDayOverrides.date,set:{isHoliday:input.isHoliday}});
+    if(input.isHoliday===defaultHoliday){
+      await tx.delete(calendarDayOverrides).where(and(eq(calendarDayOverrides.date,input.date),eq(calendarDayOverrides.isReturnDay,false)));
     }
-    return {
-      date: input.date,
-      isHoliday: input.isHoliday,
-      overridden: false,
-    };
-  }
-
-  if (existing[0]) {
-    await db
-      .update(calendarDayOverrides)
-      .set({ isHoliday: input.isHoliday })
-      .where(eq(calendarDayOverrides.id, existing[0].id));
-  } else {
-    await db.insert(calendarDayOverrides).values({
-      date: input.date,
-      isHoliday: input.isHoliday,
-    });
-  }
-
-  return {
-    date: input.date,
-    isHoliday: input.isHoliday,
-    overridden: true,
-  };
+    // Only move today's/future due dates that have just become holidays.
+    // Keep past checks/rewards and do not pull work earlier when a holiday is cancelled.
+    if(!input.isHoliday||input.date<todayDateString()||!term)return 0;
+    const affected=await tx.select({id:homework.id}).from(homework).where(and(eq(homework.date,input.date),gte(homework.contactBookDate,term.startsOn),lte(homework.contactBookDate,term.endsOn)));
+    if(!affected.length)return 0;
+    const days=await tx.select().from(calendarDayOverrides).where(and(gte(calendarDayOverrides.date,input.date),lte(calendarDayOverrides.date,term.endsOn)));
+    const next=findNextTermSchoolDay(input.date,term,Object.fromEntries(days.map(d=>[d.date,d.isHoliday])));
+    if(!next)throw new Error('學期內沒有下一個可繳交日，請先調整作業繳交日');
+    for(const item of affected)await tx.update(homework).set({date:next}).where(eq(homework.id,item.id));
+    return affected.length;
+  });
+  await touchDisplayVersion();
+  return {date:input.date,isHoliday:input.isHoliday,overridden:input.isHoliday!==defaultHoliday,rescheduled};
 }
