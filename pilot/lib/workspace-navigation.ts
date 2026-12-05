@@ -12,7 +12,6 @@ export function workspaceNavigation(selected:readonly string[]|null,flags:Record
  if((has('homework')&&flags.PILOT_HOMEWORK_CHECKS_ENABLED==='true')||(has('passport')&&flags.PILOT_PASSPORTS_ENABLED==='true')||(has('reading')&&flags.PILOT_READING_ENABLED==='true'))items.push({href:'/workspace/debts',label:'待完成總覽',group:'learning'});
  add('PILOT_ATTENDANCE_ENABLED',true,'/workspace/attendance','出缺席','life');
  add('PILOT_ROUTINES_ENABLED',has('routines'),'/workspace/routines','每日任務','life');
- add('PILOT_RETURN_DAYS_ENABLED',has('routines'),'/workspace/return-days','返校日','life');
  add('PILOT_DUTY_PLANNER_ENABLED',has('duty'),'/workspace/duty','值日與代班','life');
  add('PILOT_LUNCH_MEDIA_ENABLED',has('duty')||has('routines'),'/workspace/lunch-media','午餐影音','life');
  add('PILOT_CALENDAR_ENABLED',true,'/workspace/calendar','行事曆','life');

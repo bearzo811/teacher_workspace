@@ -12,7 +12,7 @@ export function WorkspacePreview(){
  const [verified,setVerified]=useState<Record<string,boolean>>({});
  const inFlight=useRef(new Set<string>()),timers=useRef(new Set<ReturnType<typeof setTimeout>>()),generation=useRef(0);
  useEffect(()=>()=>{for(const timer of timers.current)clearTimeout(timer);},[]);
- const totals=counts(tasks),busy=tasks.some(t=>t.phase==='saving');
+ const totals=counts(tasks.filter(t=>t.kind!=='cover')),busy=tasks.some(t=>t.phase==='saving');
  function reset(next:Scenario){
   generation.current++;for(const timer of timers.current)clearTimeout(timer);timers.current.clear();inFlight.current.clear();
   setScenario(next);setTasks(fixture(next));setFilter('all');setMessage('預覽已重設，沒有修改任何班級資料。');setFailedOnce(false);setVerified({});
@@ -28,6 +28,7 @@ export function WorkspacePreview(){
    timers.current.delete(timer);if(currentGeneration!==generation.current)return;inFlight.current.delete(task.id);
    setTasks(current=>transition(current,task.id,fail?'failure':'success'));
    setMessage(fail?'模擬連線中斷：尚未儲存，選擇與確認內容已保留。請按該項目的「重試」。':`預覽操作完成：${task.student}，${task.kind==='homework'?(task.decision==='completed'?'作業已確認完成':'已標記需要訂正'):task.kind==='cover'?'代班已確認':'獎品已核銷'}。未寫入正式資料。`);
+   if(!fail){const remove=setTimeout(()=>{timers.current.delete(remove);if(currentGeneration!==generation.current)return;setTasks(current=>current.filter(row=>row.id!==task.id));setMessage('');},2000);timers.current.add(remove);}
   },550);timers.current.add(timer);
  }
  return <div className={styles.root}>
@@ -48,10 +49,10 @@ export function WorkspacePreview(){
      <div className={styles.layout}>
       <section className={styles.queue} aria-labelledby="queue-heading">
        <div className={styles.sectionHeading}><div><h2 id="queue-heading">需要你處理 <span className={styles.total}>{totals.all}</span></h2><p>待辦包含較早日期，依類型集中處理。</p></div></div>
-       <div className={styles.filters} role="group" aria-label="篩選待辦類型">{([{kind:'all',title:'全部'},...groups] as {kind:TaskKind|'all';title:string}[]).map(g=><button key={g.kind} type="button" aria-pressed={filter===g.kind} onClick={()=>setFilter(g.kind)}>{g.kind==='all'?'全部':g.title}<span>{totals[g.kind]}</span></button>)}</div>
+       <div className={styles.filters} role="group" aria-label="篩選待辦類型">{([{kind:'all',title:'全部'},...groups.filter(g=>g.kind!=='cover')] as {kind:TaskKind|'all';title:string}[]).map(g=><button key={g.kind} type="button" aria-pressed={filter===g.kind} onClick={()=>setFilter(g.kind)}>{g.kind==='all'?'全部':g.title}<span>{totals[g.kind]}</span></button>)}</div>
        <div className={styles.feedback} role="status" aria-live="polite" aria-atomic="true">{message||'檢查每筆內容後再確認；沒有「全部核准」，避免誤操作。'}</div>
        {totals.all===0&&<div className={styles.empty}><span aria-hidden="true">✓</span><h3>目前沒有待確認事項</h3><p>可以登記出缺席，或開始準備今天的聯絡簿。</p><Link href="/workspace/attendance">前往出缺席</Link></div>}
-       {groups.filter(g=>filter==='all'||filter===g.kind).map(group=>{
+       {groups.filter(g=>g.kind!=='cover'&&(filter==='all'||filter===g.kind)).map(group=>{
         const rows=tasks.filter(t=>t.kind===group.kind);if(!rows.length)return null;
         return <section key={group.kind} className={styles.taskGroup} aria-labelledby={`group-${group.kind}`}><div className={styles.groupHeading}><h3 id={`group-${group.kind}`}>{group.title}<span>{totals[group.kind]} 筆待處理</span></h3><Link href={group.kind==='homework'?'/workspace/homework':group.kind==='cover'?'/workspace/duty/covers':'/workspace/backpacks/requests'}>查看完整清單 ↗</Link></div><ul className={styles.taskList}>{rows.map(task=>{
          const saving=task.phase==='saving',done=task.phase==='done',error=task.phase==='error';

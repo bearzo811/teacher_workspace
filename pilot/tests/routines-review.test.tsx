@@ -22,3 +22,8 @@ test('routine matrix retains all 30 students and has an honest empty state',()=>
  const html=renderToStaticMarkup(<RoutineReview {...props} students={Array.from({length:30},(_,i)=>({id:String(i),seat:i+1,name:`學生${i+1}`}))}/>);
  assert.equal((html.match(/scope="row"/g)??[]).length,30);assert.equal((html.match(/aria-pressed=/g)??[]).length,120);
 });
+
+test('return days share the regular student matrix but expose only their two existing tasks',()=>{
+ const html=renderToStaticMarkup(<RoutineReview {...props} termId="" returnDay contactReady={false}/>);
+ assert.match(html,/交暑假作業/);assert.match(html,/上午打掃/);assert.doesNotMatch(html,/抄聯絡簿|午餐刷牙|中午打掃|尚未建立/);assert.equal((html.match(/aria-pressed=/g)??[]).length,4);
+});

@@ -36,3 +36,12 @@ test('inventory uses backpack wording and never offers teacher use requests for 
  assert.deepEqual(reviewActions(reward,student,true),source==='gift'?['revoke']:[]);
  }
 });
+
+test('selected item history renders immediately after its row instead of below the entire inventory',()=>{
+ const html=render({records:[base,{...base,id:'reward-02',item_name:'第二份獎品'}],selectedReward:{id:base.id,item_name:base.item_name},history:[{id:'event',action:'gift',note:'紀錄內容',created_at:'2026-12-01',version:1}]});
+ assert.ok(html.indexOf('獎品操作紀錄')>html.indexOf('點歌一次'));assert.ok(html.indexOf('獎品操作紀錄')<html.indexOf('第二份獎品'));assert.match(html,/收起紀錄/);
+});
+test('whole-class inventory groups students by seat in the preview as in the server-paginated list',()=>{
+ const html=render({preview:true,filter:'available',students:[{id:'s2',seat:2,name:'學生二'},{id:'s1',seat:1,name:'學生一'}],records:[{...base,id:'r2',student_id:'s2',status:'available',item_name:'第二位物品'},{...base,id:'r1',student_id:'s1',status:'available',item_name:'第一位物品'}]});
+ assert.ok(html.indexOf('第一位物品')<html.indexOf('第二位物品'));
+});

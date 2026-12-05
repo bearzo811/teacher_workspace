@@ -3,6 +3,7 @@ import {redirect} from "next/navigation";
 import {serverClient} from "../../../lib/supabase";
 import {moduleEnabled} from "../../../lib/modules";
 import {taipeiToday,schoolDay,type Term} from "../../../lib/calendar";
+import {ReturnTaskPanel} from '../return-days/task-panel';
 import LegacyRoutines from "./legacy";
 import {RoutineReview} from "./review";
 import {RoutineDatePicker} from "./date-picker";
@@ -28,10 +29,13 @@ export default async function Routines({searchParams}:{searchParams:Promise<{day
  ]):[null,null,null,null,null];
  const unavailable=classes.error||terms?.error||students?.error||attendance?.error||checks?.error||overrides?.error||contact?.error;
  const school=term&&schoolDay(day,term,overrides?.data??[]);
+ const returnDay=enabled&&process.env.PILOT_RETURN_DAYS_ENABLED==='true'?await client.from('pilot_return_days').select('label,enabled').eq('class_id',classroom!.id).eq('day',day).maybeSingle():null;
+ if(returnDay?.error)return <main className={styles.page}><p role="alert">日期設定無法載入，請重新整理。</p></main>;
+ if(returnDay?.data?.enabled&&!school&&!invalid&&!unavailable)return <main className={styles.page}><header className={styles.header}><h1>每日任務</h1><RoutineDatePicker key={day} day={day}/><span>{returnDay.data.label}</span></header><div className={styles.links}><Link href={`/workspace/attendance?day=${day}`}>出缺席</Link><Link href={`/workspace/calendar?month=${day.slice(0,7)}&day=${day}`}>日期設定</Link></div><ReturnTaskPanel classId={classroom!.id} day={day}/></main>;
  return <main className={styles.page}><header className={styles.header}><h1>每日任務</h1><RoutineDatePicker key={day} day={day}/><Link href="/workspace/history/routines">歷史紀錄</Link></header>
- <div className={styles.links}><span>{day}</span><Link href={`/workspace/attendance?day=${day}`}>出缺席</Link>{process.env.PILOT_RETURN_DAYS_ENABLED==="true"&&<Link href={`/workspace/return-days?day=${day}`}>返校日任務</Link>}</div>
+ <div className={styles.links}><span>{day}</span><Link href={`/workspace/attendance?day=${day}`}>出缺席</Link></div>
  {params.notice==="saved"&&<p role="status">任務已儲存。</p>}{params.error&&<p role="alert">任務未能儲存，請核對日期、學生與最新紀錄後重試。</p>}
- {unavailable?<p role="alert">資料暫時無法載入，暫不顯示統計或操作，避免誤判。</p>:invalid?<p role="alert">日期無效，請選擇 2000～2100 年間的有效日期。</p>:!enabled?<p>請先在工作台開啟「每日任務」。</p>:!term?<p>請先建立並啟用學期；返校日請使用專屬入口。</p>:!school?<p>此日不是啟用學期的上課日，不開放一般任務。返校日請使用專屬入口，出缺席仍可獨立記錄。</p>:<RoutineReview key={`${classroom!.id}:${term.id}:${day}`} classId={classroom!.id} termId={term.id} day={day} students={students?.data??[]} records={checks?.data??[]} absences={attendance?.data??[]} contactReady={Boolean(contact?.data)}/>}
+ {unavailable?<p role="alert">資料暫時無法載入，暫不顯示統計或操作，避免誤判。</p>:invalid?<p role="alert">日期無效，請選擇 2000～2100 年間的有效日期。</p>:!enabled?<p>請先在工作台開啟「每日任務」。</p>:!term?<p>請先建立並啟用學期，或在行事曆設定返校日。</p>:!school?<p>此日不是啟用學期的上課日，不開放一般任務。可在行事曆設定返校日，出缺席仍可獨立記錄。</p>:<RoutineReview key={`${classroom!.id}:${term.id}:${day}`} classId={classroom!.id} termId={term.id} day={day} students={students?.data??[]} records={checks?.data??[]} absences={attendance?.data??[]} contactReady={Boolean(contact?.data)}/>}
 
  </main>;
 }
