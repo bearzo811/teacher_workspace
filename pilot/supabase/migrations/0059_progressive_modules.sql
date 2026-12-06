@@ -151,6 +151,7 @@ do $$ declare source text;needle text;begin
 end $$;
 -- Device navigation reflects selected modules; display authorization is unchanged.
 do $$ declare source text;needle text;begin
+ source:=pg_get_functiondef('public.get_pilot_display_context(text)'::regprocedure);needle:=$n$jsonb_build_object('class_name',name)$n$;if position(needle in source)=0 then raise exception 'Unexpected display context';end if;execute replace(source,needle,$n$jsonb_build_object('class_name',name,'enabled_modules',enabled_modules)$n$);
  source:=pg_get_functiondef('public.get_pilot_display_settings(text)'::regprocedure);needle:=$n$return jsonb_build_object('base_font'$n$;
  if position(needle in source)=0 then raise exception 'Unexpected display settings';end if;
  execute replace(source,needle,$n$return jsonb_build_object('enabled_modules',(select enabled_modules from public.pilot_classes where id=classroom),'base_font'$n$);
