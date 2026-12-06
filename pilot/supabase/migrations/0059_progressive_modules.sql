@@ -10,6 +10,8 @@ declare result text[];
 begin
  if selected is null or not(selected <@ array['contact','homework','routines','duty','passport','reading','rewards','levels','backpack','shop']::text[]) or array_position(selected,null) is not null then raise exception 'Unknown features' using errcode='23514';end if;
  result:=selected||array['contact'];
+ -- Calls from the old six-module UI retain their original bundled meaning.
+ if not('contact'=any(selected)) and 'rewards'=any(selected) then result:=result||array['shop','backpack','levels'];end if;
  if 'shop'=any(result) then result:=result||array['rewards','backpack'];end if;
  if 'levels'=any(result) then result:=result||array['rewards'];end if;
  return array(select distinct value from unnest(result) value order by value);
@@ -44,7 +46,8 @@ begin
  select enabled_modules into current_modules from public.pilot_classes where id=target_class and owner_id=who and deleted_at is null for update;
  if not found then raise exception 'Class access denied' using errcode='42501';end if;
  if expected_modules is null or not(current_modules @> expected_modules and expected_modules @> current_modules) then raise exception 'Feature selection changed' using errcode='23514';end if;
- perform public.configure_pilot_modules(target_class,selected_modules);
+ if selected_modules is null then raise exception 'Modules required' using errcode='23514';end if;
+ perform public.configure_pilot_modules(target_class,selected_modules||array['contact']);
 end;$$;
 revoke all on function public.configure_pilot_features(uuid,text[],text[]) from public,anon;grant execute on function public.configure_pilot_features(uuid,text[],text[]) to authenticated;
 
