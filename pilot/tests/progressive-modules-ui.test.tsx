@@ -19,8 +19,8 @@ test('paste accepts plain names or numbered Excel columns, rejects ambiguous and
 test('initial setup asks for class name and roster together, without optional feature checklist',()=>{
  const {SettingsReview}=require('../app/workspace/settings/review');const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><SettingsReview classroom={null} students={[]} caps={{modules:true}} progressive preview/></AppRouterContext.Provider>);assert.match(html,/班級名稱/);assert.doesNotMatch(html,/name="modules"/);assert.match(html,/學生名單/);assert.match(html,/建立並進入工作台/);assert.doesNotMatch(html,/開始寫聯絡簿|全部介面預覽/);
 });
-test('new base workspace contains only daily home, roster and settings before adding features',()=>{
- const {workspaceNavigation}=require('../lib/workspace-navigation');assert.deepEqual(workspaceNavigation(['base'],{}).map((row:{label:string})=>row.label),['今日工作台','學生名冊','班級與功能設定']);
+test('new base workspace keeps roster management under settings',()=>{
+ const {workspaceNavigation}=require('../lib/workspace-navigation');assert.deepEqual(workspaceNavigation(['base'],{}).map((row:{label:string})=>row.label),['今日工作台','班級與功能設定']);
  const {changeFeature,featureState}=require('../lib/module-catalog');assert.deepEqual(changeFeature(['base'],'duty',true),['base','duty']);assert.equal(featureState('contact',['base'],facts),'not_added');
 });
 test('demo restoration validates classroom data and retains only known selected features',()=>{
@@ -30,5 +30,5 @@ test('demo restoration validates classroom data and retains only known selected 
 });
 
  test('progressive workspace exposes features in the sidebar rather than a separate discovery step',()=>{
- const {progressiveWorkspaceNavigation}=require('../lib/workspace-navigation');const flags=Object.fromEntries(['CONTACT_BOOK','HOMEWORK_CHECKS','WORKBOOKS','CALENDAR','READING'].map(name=>[`PILOT_${name}_ENABLED`,'true']));const items=progressiveWorkspaceNavigation(['base','contact'],flags,{...facts,roster:true});assert.equal(items.find((row:any)=>row.label==='聯絡簿').href,'/workspace/contact-book');const homework=items.find((row:any)=>row.label==='作業檢核');assert.equal(homework.inactive,true);assert.equal(homework.href,'/workspace/features/setup?feature=homework');assert.equal(items.some((row:any)=>row.label==='班級商店'),false);assert.equal(items.some((row:any)=>row.href==='/workspace/debts'),false);
+ const {progressiveWorkspaceNavigation}=require('../lib/workspace-navigation');const flags=Object.fromEntries(['CONTACT_BOOK','HOMEWORK_CHECKS','WORKBOOKS','CALENDAR','READING'].map(name=>[`PILOT_${name}_ENABLED`,'true']));const items=progressiveWorkspaceNavigation(['base','contact'],flags,{...facts,roster:true});assert.equal(items.find((row:any)=>row.label==='聯絡簿').href,'/workspace/contact-book');const homework=items.find((row:any)=>row.label==='作業檢核');assert.equal(homework.inactive,true);assert.equal(homework.href,'/workspace/features/setup?feature=homework');assert.equal(items.some((row:any)=>row.label==='班級商店'),false);assert.equal(items.some((row:any)=>row.href==='/workspace/debts'),false);assert.equal(items.some((row:any)=>row.label==='學生名冊'),false);
  });
