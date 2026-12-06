@@ -23,3 +23,8 @@ test('new base workspace contains only daily home, roster and settings before ad
  const {workspaceNavigation}=require('../lib/workspace-navigation');assert.deepEqual(workspaceNavigation(['base'],{}).map((row:{label:string})=>row.label),['今日工作台','學生名冊','班級與功能設定']);
  const {changeFeature,featureState}=require('../lib/module-catalog');assert.deepEqual(changeFeature(['base'],'duty',true),['base','duty']);assert.equal(featureState('contact',['base'],facts),'not_added');
 });
+test('demo restoration validates classroom data and retains only known selected features',()=>{
+ const {parseDemoClassroom}=require('../lib/demo-classroom');assert.equal(parseDemoClassroom('{broken'),null);assert.equal(parseDemoClassroom(JSON.stringify({name:'班級',students:[],modules:['base']})),null);assert.equal(parseDemoClassroom(JSON.stringify({name:'班級',students:['甲'],modules:['unknown']})),null);
+ assert.deepEqual(parseDemoClassroom(JSON.stringify({name:'班級',students:['甲','乙'],modules:['base','homework']})),{name:'班級',students:['甲','乙'],modules:['homework','base']});
+ const html=render();assert.match(html,/href="\/demo\/home"/);assert.match(html,/回到工作台/);
+});
