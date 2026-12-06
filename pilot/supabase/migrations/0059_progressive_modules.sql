@@ -1,17 +1,18 @@
--- Pilot only. Existing capabilities retained; new classes can start with contact alone.
+-- Pilot only. Existing capabilities retained; new classes start with their name and roster only.
 begin;
 alter table public.pilot_classes drop constraint pilot_known_modules;
-alter table public.pilot_classes add constraint pilot_known_modules check(enabled_modules <@ array['contact','homework','routines','duty','passport','reading','rewards','levels','backpack','shop']::text[] and array_position(enabled_modules,null) is null);
+alter table public.pilot_classes add constraint pilot_known_modules check(enabled_modules <@ array['base','contact','homework','routines','duty','passport','reading','rewards','levels','backpack','shop']::text[] and array_position(enabled_modules,null) is null);
 -- Additive migration only: no business rows, balances or automation switches changed.
-update public.pilot_classes set enabled_modules=enabled_modules||array['contact']||case when 'rewards'=any(enabled_modules) then array['levels','backpack','shop'] else array[]::text[] end where not('contact'=any(enabled_modules));
+update public.pilot_classes set enabled_modules=enabled_modules||array['base']||case when 'homework'=any(enabled_modules) and not('contact'=any(enabled_modules)) then array['contact'] else array[]::text[] end||case when 'rewards'=any(enabled_modules) then array['levels','backpack','shop'] else array[]::text[] end where not('base'=any(enabled_modules));
 
 create function pilot_private.feature_selection(selected text[]) returns text[] language plpgsql immutable set search_path='' as $$
 declare result text[];
 begin
- if selected is null or not(selected <@ array['contact','homework','routines','duty','passport','reading','rewards','levels','backpack','shop']::text[]) or array_position(selected,null) is not null then raise exception 'Unknown features' using errcode='23514';end if;
- result:=selected||array['contact'];
+ if selected is null or not(selected <@ array['base','contact','homework','routines','duty','passport','reading','rewards','levels','backpack','shop']::text[]) or array_position(selected,null) is not null then raise exception 'Unknown features' using errcode='23514';end if;
+ result:=selected||array['base'];
+ if not(selected && array['base','contact']) and 'homework'=any(selected) then result:=result||array['contact'];end if;
  -- Calls from the old six-module UI retain their original bundled meaning.
- if not('contact'=any(selected)) and 'rewards'=any(selected) then result:=result||array['shop','backpack','levels'];end if;
+ if not(selected && array['base','contact']) and 'rewards'=any(selected) then result:=result||array['shop','backpack','levels'];end if;
  if 'shop'=any(result) then result:=result||array['rewards','backpack'];end if;
  if 'levels'=any(result) then result:=result||array['rewards'];end if;
  return array(select distinct value from unnest(result) value order by value);
@@ -47,7 +48,7 @@ begin
  if not found then raise exception 'Class access denied' using errcode='42501';end if;
  if expected_modules is null or not(current_modules @> expected_modules and expected_modules @> current_modules) then raise exception 'Feature selection changed' using errcode='23514';end if;
  if selected_modules is null then raise exception 'Modules required' using errcode='23514';end if;
- perform public.configure_pilot_modules(target_class,selected_modules||array['contact']);
+ perform public.configure_pilot_modules(target_class,selected_modules||array['base']);
 end;$$;
 revoke all on function public.configure_pilot_features(uuid,text[],text[]) from public,anon;grant execute on function public.configure_pilot_features(uuid,text[],text[]) to authenticated;
 
@@ -117,7 +118,7 @@ declare classroom uuid:=pilot_private.require_display(device_token);result jsonb
 begin
  result:=pilot_private.display_contact_before_59(device_token,selected_student);
  select e.content into entry from public.pilot_contact_entries e join public.pilot_classes c on c.id=e.class_id where e.class_id=classroom and e.day=pilot_private.display_today() and 'contact'=any(c.enabled_modules);
- return result||jsonb_build_object('contact_enabled',true,'contact_exists',coalesce((result->>'contact_exists')::boolean,false) or coalesce(entry,'')<>'','notes',concat_ws(E'\n',nullif(result->>'notes',''),nullif(entry,'')));
+ return result||jsonb_build_object('contact_enabled',exists(select 1 from public.pilot_classes where id=classroom and 'contact'=any(enabled_modules)),'contact_exists',coalesce((result->>'contact_exists')::boolean,false) or coalesce(entry,'')<>'','notes',concat_ws(E'\n',nullif(result->>'notes',''),nullif(entry,'')));
 end;$$;
 revoke all on function public.get_pilot_display_contact(text,uuid) from public,anon,authenticated;grant execute on function public.get_pilot_display_contact(text,uuid) to anon,authenticated;
 create function public.add_pilot_students_batch(target_class uuid,student_names text[]) returns void language plpgsql security definer set search_path='' as $$
@@ -176,5 +177,14 @@ begin
  return jsonb_build_object('roster',exists(select 1 from public.pilot_students where class_id=target_class and deleted_at is null),'term',term is not null,'workbook',exists(select 1 from public.pilot_workbooks where class_id=target_class and not archived),'passport',exists(select 1 from public.pilot_passports where class_id=target_class and term_id=term and not archived),'duty',exists(select 1 from public.pilot_duty_plans where class_id=target_class and term_id=term),'rules',exists(select 1 from public.pilot_reward_rules where class_id=target_class));
 end;$$;
 revoke all on function public.get_pilot_module_setup(uuid) from public,anon,authenticated;grant execute on function public.get_pilot_module_setup(uuid) to authenticated;
+-- First setup is atomic: class name and complete roster succeed together.
+create function public.create_pilot_class_with_roster(class_name text,student_names text[]) returns uuid language plpgsql security definer set search_path='' as $$
+declare result uuid;
+begin
+ result:=public.create_pilot_class_with_modules(class_name,array['base']);
+ perform public.add_pilot_students_batch(result,student_names);
+ return result;
+end;$$;
+revoke all on function public.create_pilot_class_with_roster(text,text[]) from public,anon,authenticated;grant execute on function public.create_pilot_class_with_roster(text,text[]) to authenticated;
 revoke all on function pilot_private.feature_selection(text[]) from public,anon,authenticated;
 commit;

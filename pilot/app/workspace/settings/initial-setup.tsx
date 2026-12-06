@@ -1,0 +1,13 @@
+'use client';
+import React,{useEffect,useState} from 'react';
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {parseRosterNames} from '../../../lib/roster-paste';
+import {createInitialClass} from './initial-action';
+import styles from './review.module.css';
+export function InitialSetup({preview=false,simulateFailure=false}:{preview?:boolean;simulateFailure?:boolean}){
+ const router=useRouter(),[hydrated,setHydrated]=useState(false),[name,setName]=useState(''),[text,setText]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[uncertain,setUncertain]=useState(false),[done,setDone]=useState(false);useEffect(()=>setHydrated(true),[]);const names=parseRosterNames(text);
+ async function save(event:React.FormEvent){event.preventDefault();if(busy||uncertain||!names)return;setBusy(true);setError('');try{const result=preview?{ok:!simulateFailure,message:simulateFailure?'示範儲存失敗，輸入保留。':''}:await createInitialClass(name,names);if(!result.ok){setError(result.message);setUncertain('uncertain' in result&&!!result.uncertain);return;}if(preview)setDone(true);else{router.replace('/workspace/today');router.refresh();}}catch{setError('未收到結果，請重新整理核對。');setUncertain(true);}finally{setBusy(false);}}
+ if(done)return <main className={styles.page}><h1>工作台首頁</h1><p role="status">班級與名單已建立（示範）。</p><section className={styles.section}><h2>{name}</h2><p>{names?.length} 位學生</p><Link className={styles.primary} href="/demo/features">＋加入功能</Link></section></main>;
+ return <main className={styles.page}><h1>建立你的班級</h1><form onSubmit={save} className={styles.form} aria-busy={busy}><label>班級名稱<input name="name" required maxLength={80} placeholder="例如：四年甲班" value={name} onChange={e=>setName(e.target.value)} disabled={busy}/></label><label>學生名單<textarea name="students" required rows={7} maxLength={5000} value={text} onChange={e=>setText(e.target.value)} disabled={busy} placeholder={'一行一個姓名，也可從 Excel 貼上座號與姓名兩欄\n王小明\n林小華'} style={{width:'100%',maxWidth:420,boxSizing:'border-box',display:'block',padding:10,fontSize:14}}/></label>{text&&!names&&<p role="alert">請輸入 1–35 位學生，一行一個姓名。</p>}{names&&<details><summary>確認名單（{names.length} 位，自動編座號）</summary><ol style={{maxHeight:240,overflowY:'auto'}}>{names.map((student,index)=><li key={index}>{student}</li>)}</ol></details>}<button className={styles.primary} disabled={!hydrated||busy||uncertain||!names||!name.trim()}>{busy?'儲存中…':'建立並進入工作台'}</button>{error&&<p role="alert" className={styles.error}>{error}</p>}{uncertain&&<button type="button" onClick={()=>window.location.reload()}>重新整理核對</button>}</form></main>;
+}

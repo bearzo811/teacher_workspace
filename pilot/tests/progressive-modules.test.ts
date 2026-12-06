@@ -7,8 +7,8 @@ import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
 import type {ClassExport} from '../lib/class-export';
 test('only strong dependencies join automatically; removing an account removes shop and levels but not backpack',()=>{
  assert.deepEqual(featureDependencies('homework'),[]);assert.deepEqual(featureDependencies('shop'),['rewards','backpack']);
- assert.deepEqual(changeFeature(['contact'],'shop',true),['contact','rewards','backpack','shop']);
- assert.deepEqual(changeFeature(['contact','rewards','levels','backpack','shop'],'rewards',false),['contact','backpack']);
+ assert.deepEqual(changeFeature(['contact'],'shop',true),['base','contact','rewards','backpack','shop']);
+ assert.deepEqual(changeFeature(['contact','rewards','levels','backpack','shop'],'rewards',false),['base','contact','backpack']);
  const facts:SetupFacts={roster:false,term:false,workbook:false,passport:false,duty:false,rules:false};assert.equal(featureState('contact',['contact'],facts),'ready');assert.equal(featureState('homework',['contact'],facts),'not_added');assert.equal(featureState('homework',['contact','homework'],facts),'setting_up');
 });
 test('contact works without a roster or term, versions and ownership are enforced, and export restores the new table',async()=>{
@@ -16,7 +16,7 @@ test('contact works without a roster or term, versions and ownership are enforce
  await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('基本班',array['contact']) id")).rows[0].id;
  await db.query("select save_pilot_contact_entry($1,'2026-12-06','明天帶水壺',0)",[room]);await assert.rejects(db.query("select save_pilot_contact_entry($1,'2026-12-06','覆蓋',0)",[room]),/changed/);
  await assert.rejects(db.query("select configure_pilot_features($1,array['shop'],array['homework'])",[room]),/changed/);
- await db.query("select configure_pilot_features($1,array['shop'],array['contact'])",[room]);assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['backpack','contact','rewards','shop']);
+ await db.query("select configure_pilot_features($1,array['contact','shop'],array['base','contact'])",[room]);assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['backpack','base','contact','rewards','shop']);
  const snapshot=(await db.query<{v:ClassExport}>('select export_pilot_class($1) v',[room])).rows[0].v;assert.equal((await verifyIsolatedExport(snapshot,room)).businessDataMatches,true);
  await teacher(other);assert.equal((await db.query('select * from pilot_contact_entries')).rows.length,0);await assert.rejects(db.query("select save_pilot_contact_entry($1,'2026-12-06','他班',1)",[room]),/denied/);
  await login(owner);await db.exec('reset role;set role anon');await assert.rejects(db.query("select save_pilot_contact_entry($1,'2026-12-06','匿名',1)",[room]),/permission denied/);
@@ -58,5 +58,11 @@ test('routine coins do not require XP or homework, basic contact enables copying
  await db.query("select save_pilot_contact_entry($1,'2026-12-07','帶水壺',0)",[room]);await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-07','contact_book_copied',true)",[room,term,student]);
  await db.query("select configure_pilot_modules($1,array['contact','routines','rewards','levels'])",[room]);await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-07','lunch_brushing',true)",[room,term,student]);assert.equal((await db.query<{xp_total:number}>('select xp_total from pilot_reward_balances where class_id=$1',[room])).rows[0].xp_total,2);
  await db.query("select configure_pilot_modules($1,array['contact','routines','rewards'])",[room]);await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-07','lunch_brushing',false)",[room,term,student]);assert.equal((await db.query<{xp_total:number}>('select xp_total from pilot_reward_balances where class_id=$1',[room])).rows[0].xp_total,0);
+ }finally{await db.close();}
+});
+test('initial setup creates class and roster atomically without selecting optional features',async()=>{
+ const {db,teacher}=await testDatabase('0059');try{await teacher(randomUUID());await assert.rejects(db.query("select create_pilot_class_with_roster('班級',$1)",[['正常','']]),/Name required/);assert.equal((await db.query('select * from pilot_classes')).rows.length,0);
+ const room=(await db.query<{id:string}>("select create_pilot_class_with_roster('四年甲班',$1) id",[['甲','乙']])).rows[0].id;
+ assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['base']);assert.equal((await db.query('select * from pilot_students')).rows.length,2);
  }finally{await db.close();}
 });

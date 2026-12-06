@@ -3,6 +3,8 @@ export type WorkspaceNav={href:string;label:string;group:'daily'|'learning'|'lif
 export function workspaceNavigation(selected:readonly string[]|null,flags:Record<string,string|undefined>):WorkspaceNav[]{
  if(selected===null)return [{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const items:WorkspaceNav[]=[{href:'/workspace/today',label:'今日工作台',group:'daily'}];
+ if(selected.includes('base'))items.push({href:'/workspace/settings#roster',label:'學生名冊',group:'daily'});
+ if(selected.length===1&&selected[0]==='base')return [...items,{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const add=(flag:string,enabled:boolean,href:string,label:string,group:WorkspaceNav['group'])=>{if(flags[flag]==='true'&&enabled)items.push({href,label,group});};
  const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(selected,id);
  add('PILOT_CONTACT_BOOK_ENABLED',has('contact'),'/workspace/contact-book','聯絡簿','learning');
