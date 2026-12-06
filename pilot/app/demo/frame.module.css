@@ -1,0 +1,1 @@
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid #d8dee8;background:#edf2fa;color:#526175;font-size:13px}.nav a{display:inline-flex;align-items:center;min-height:36px;color:#174ea6}.nav span{font-size:12px}.active :global(a[href="/demo/review"]){display:none}

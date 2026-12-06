@@ -1,0 +1,6 @@
+'use client';
+import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
+import {featureCatalog} from '../../../../lib/module-catalog';
+import {featureSetupUrl} from '../../../../lib/feature-setup';
+export function FeatureSetupReturn(){const params=useSearchParams(),feature=featureCatalog.find(row=>row.id===params.get('setup'));if(!feature)return null;return <nav aria-label="接續功能設定" style={{padding:'8px 16px',fontSize:13,background:'#edf2fa',borderBottom:'1px solid #d8dee8'}}><Link href={featureSetupUrl(feature.id)} style={{display:'inline-flex',alignItems:'center',minHeight:32}}>← 返回{feature.name}設定</Link></nav>;}
