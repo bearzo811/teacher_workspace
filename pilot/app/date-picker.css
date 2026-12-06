@@ -1,0 +1,4 @@
+input[type="date"],input[type="month"],input[type="date"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit{cursor:pointer}
+input[type="date"]:disabled,input[type="month"]:disabled{cursor:not-allowed}
+
+input[type="date"][readonly],input[type="month"][readonly]{cursor:default}
