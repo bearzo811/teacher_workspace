@@ -60,9 +60,9 @@ test('routine coins do not require XP or homework, basic contact enables copying
  await db.query("select configure_pilot_modules($1,array['contact','routines','rewards'])",[room]);await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-07','lunch_brushing',false)",[room,term,student]);assert.equal((await db.query<{xp_total:number}>('select xp_total from pilot_reward_balances where class_id=$1',[room])).rows[0].xp_total,0);
  }finally{await db.close();}
 });
-test('initial setup creates class and roster atomically without selecting optional features',async()=>{
+test('initial setup creates class and roster atomically with basic contact ready and other features off',async()=>{
  const {db,teacher}=await testDatabase('0059');try{await teacher(randomUUID());await assert.rejects(db.query("select create_pilot_class_with_roster('班級',$1)",[['正常','']]),/Name required/);assert.equal((await db.query('select * from pilot_classes')).rows.length,0);
  const room=(await db.query<{id:string}>("select create_pilot_class_with_roster('四年甲班',$1) id",[['甲','乙']])).rows[0].id;
- assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['base']);assert.equal((await db.query('select * from pilot_students')).rows.length,2);
+ assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['base','contact']);assert.equal((await db.query('select * from pilot_students')).rows.length,2);
  }finally{await db.close();}
 });

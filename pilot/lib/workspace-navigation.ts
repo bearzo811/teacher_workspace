@@ -1,5 +1,6 @@
+import {availableFeatures,featureCatalog,type SetupFacts,featureState} from './module-catalog';
 import {moduleEnabled} from './modules';
-export type WorkspaceNav={href:string;label:string;group:'daily'|'learning'|'life'|'rewards'|'settings';setup?:boolean};
+export type WorkspaceNav={href:string;label:string;group:'daily'|'learning'|'life'|'rewards'|'settings';setup?:boolean;inactive?:boolean};
 export function workspaceNavigation(selected:readonly string[]|null,flags:Record<string,string|undefined>):WorkspaceNav[]{
  if(selected===null)return [{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const items:WorkspaceNav[]=[{href:'/workspace/today',label:'今日工作台',group:'daily'}];
@@ -24,4 +25,11 @@ export function workspaceNavigation(selected:readonly string[]|null,flags:Record
 }
 export function activeWorkspaceNav(pathname:string,items:WorkspaceNav[]){
  return [...items].sort((a,b)=>b.href.length-a.href.length).find(i=>pathname===i.href||pathname.startsWith(i.href+'/'))?.href??null;
+}
+
+// Keep discovery in the real navigation; prerequisites open at the selected feature.
+export function progressiveWorkspaceNavigation(selected:readonly string[],flags:Record<string,string|undefined>,facts:SetupFacts):WorkspaceNav[]{
+ const visible=availableFeatures(flags),all=[...new Set([...selected,...visible])];
+ const items=workspaceNavigation(all,flags).filter(item=>item.href==='/workspace/debts'?['homework','passport','reading'].some(id=>moduleEnabled(selected,id as Parameters<typeof moduleEnabled>[1])):item.href==='/workspace/lunch-media'?moduleEnabled(selected,'duty')||moduleEnabled(selected,'routines'):true);
+ return items.map(item=>{const feature=featureCatalog.find(row=>row.href===item.href&&row.id!=='levels');if(!feature)return item;const state=featureState(feature.id,selected,facts);return state==='ready'?item:{...item,href:`/workspace/features/setup?feature=${feature.id}`,inactive:state==='not_added',setup:state==='setting_up'};});
 }

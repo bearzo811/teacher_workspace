@@ -28,3 +28,7 @@ test('demo restoration validates classroom data and retains only known selected 
  assert.deepEqual(parseDemoClassroom(JSON.stringify({name:'班級',students:['甲','乙'],modules:['base','homework']})),{name:'班級',students:['甲','乙'],modules:['homework','base']});
  const html=render();assert.match(html,/href="\/demo\/home"/);assert.match(html,/回到工作台/);
 });
+
+ test('progressive workspace exposes features in the sidebar rather than a separate discovery step',()=>{
+ const {progressiveWorkspaceNavigation}=require('../lib/workspace-navigation');const flags=Object.fromEntries(['CONTACT_BOOK','HOMEWORK_CHECKS','WORKBOOKS','CALENDAR','READING'].map(name=>[`PILOT_${name}_ENABLED`,'true']));const items=progressiveWorkspaceNavigation(['base','contact'],flags,{...facts,roster:true});assert.equal(items.find((row:any)=>row.label==='聯絡簿').href,'/workspace/contact-book');const homework=items.find((row:any)=>row.label==='作業檢核');assert.equal(homework.inactive,true);assert.equal(homework.href,'/workspace/features/setup?feature=homework');assert.equal(items.some((row:any)=>row.label==='班級商店'),false);assert.equal(items.some((row:any)=>row.href==='/workspace/debts'),false);
+ });

@@ -181,7 +181,7 @@ revoke all on function public.get_pilot_module_setup(uuid) from public,anon,auth
 create function public.create_pilot_class_with_roster(class_name text,student_names text[]) returns uuid language plpgsql security definer set search_path='' as $$
 declare result uuid;
 begin
- result:=public.create_pilot_class_with_modules(class_name,array['base']);
+ result:=public.create_pilot_class_with_modules(class_name,array['base','contact']);
  perform public.add_pilot_students_batch(result,student_names);
  return result;
 end;$$;

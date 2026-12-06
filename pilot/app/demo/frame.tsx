@@ -1,10 +1,11 @@
 'use client';
-import React,{Suspense,useEffect,useState,type ReactNode} from 'react';
-import Link from 'next/link';
-import {usePathname,useSearchParams} from 'next/navigation';
-import {readDemoClassroom} from '../../lib/demo-classroom';
-import {featureCatalog} from '../../lib/module-catalog';
-import {featureSetupUrl} from '../../lib/feature-setup';
+import React,{useEffect,useState,type ReactNode} from 'react';
+import {usePathname} from 'next/navigation';
+import {readDemoClassroom,type DemoClassroom} from '../../lib/demo-classroom';
+import {demoSetupFacts} from '../../lib/demo-setup';
+import {progressiveWorkspaceNavigation} from '../../lib/workspace-navigation';
+import {featurePreviewUrl} from '../../lib/feature-setup';
+import {WorkspaceShell} from '../workspace/shell';
 import styles from './frame.module.css';
-function DemoNavigation(){const params=useSearchParams(),feature=featureCatalog.find(row=>row.id===params.get('setup'));return <nav className={styles.nav} aria-label="示範工作台導覽"><Link href="/demo/home">← 回到工作台</Link>{feature?<Link href={featureSetupUrl(feature.id,true)}>繼續{feature.name}設定</Link>:<Link href="/demo/features">加入功能</Link>}<span>此頁為功能操作示意</span></nav>;}
-export function DemoFrame({children}:{children:ReactNode}){const path=usePathname(),[hasRoom,setHasRoom]=useState(false);useEffect(()=>setHasRoom(!!readDemoClassroom()),[path]);const ownNavigation=path==='/demo/start'||path==='/demo/home'||path.startsWith('/demo/features'),active=hasRoom&&!ownNavigation;return <div className={active?styles.active:undefined}>{active&&<Suspense fallback={null}><DemoNavigation/></Suspense>}{children}</div>;}
+const flags=Object.fromEntries(['CONTACT_BOOK','HOMEWORK_CHECKS','WORKBOOKS','CALENDAR','PASSPORTS','READING','ROUTINES','DUTY_PLANNER','REWARD_LEDGER','REWARD_RULES','BACKPACK','SHOP_CATALOG','PURCHASE_ENGINE','ATTENDANCE','LUNCH_MEDIA'].map(name=>[`PILOT_${name}_ENABLED`,'true']));
+export function DemoFrame({children}:{children:ReactNode}){const path=usePathname(),[room,setRoom]=useState<DemoClassroom|null>(null);useEffect(()=>{const load=()=>setRoom(readDemoClassroom());load();window.addEventListener('demo-classroom-updated',load);return()=>window.removeEventListener('demo-classroom-updated',load);},[path]);if(!room||path==='/demo/start'||path==='/demo/workspace')return <>{children}</>;const items=progressiveWorkspaceNavigation(room.modules,flags,demoSetupFacts(room)).map(item=>({...item,href:item.href.startsWith('/workspace/features/setup')?item.href.replace('/workspace','/demo'):item.href==='/workspace/today'?'/demo/home':item.href.startsWith('/workspace/settings')?'/demo/home#roster':featurePreviewUrl(item.href)}));return <WorkspaceShell className={room.name} items={items} displayReady={false} preview><div className={styles.active}><p className={styles.nav}>虛構預覽，資料只保留在目前分頁。</p>{children}</div></WorkspaceShell>;}
