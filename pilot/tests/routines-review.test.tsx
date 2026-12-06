@@ -15,7 +15,7 @@ test('routine matrix shares student rows and excludes absences without erasing t
 });
 test('missing contact book blocks only new copied checks and leaves cancellation available',()=>{
  const html=renderToStaticMarkup(<RoutineReview {...props} contactReady={false} records={[{student_id:'a',task_key:'contact_book_copied',completed:true}]}/>);
- assert.equal((html.match(/disabled=""/g)??[]).length,1);assert.match(html,/未開放/);assert.match(html,/既有紀錄仍可取消/);assert.equal((html.match(/aria-pressed="true"/g)??[]).length,1);
+ assert.equal((html.match(/<button[^>]*aria-pressed=[^>]*disabled=""/g)??[]).length,1);assert.match(html,/未開放/);assert.match(html,/既有紀錄仍可取消/);assert.equal((html.match(/aria-pressed="true"/g)??[]).length,1);
 });
 test('routine matrix retains all 30 students and has an honest empty state',()=>{
  assert.match(renderToStaticMarkup(<RoutineReview {...props} students={[]}/>),/尚無使用中學生/);
