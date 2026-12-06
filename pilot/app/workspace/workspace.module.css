@@ -76,3 +76,5 @@
 @media(max-width:760px){.liveShell>.sidebar{position:static;height:auto;overflow:visible}.taskActions.reviewForm{grid-column:1}.legacyContent>:global(main){padding:24px 16px!important}.legacyContent :global(h1){font-size:24px}.groupMessage{padding-inline:16px}}
 
 .feedback:empty{display:none}
+
+.setupBadge{font-size:11px;color:#744800;background:#fff4df;padding:2px 5px;border-radius:3px;margin-left:auto;white-space:nowrap}.sidebar nav a:has(.setupBadge){display:flex;align-items:center;gap:6px}

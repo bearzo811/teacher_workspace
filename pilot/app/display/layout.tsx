@@ -1,3 +1,4 @@
+import {moduleEnabled} from '../../lib/modules';
 import {type ReactNode,type CSSProperties} from 'react';
 import {cookies} from 'next/headers';
 import {displayClient,displayCookie} from '../../lib/display';
@@ -18,6 +19,7 @@ export default async function DisplayLayout({children}:{children:ReactNode}){
   const token=(await cookies()).get(displayCookie)?.value;
   if(token){const result=await displayClient().rpc('get_pilot_display_settings',{device_token:token});if(!result.error&&result.data)settings=result.data as DisplaySettings;}
  }
+ if(settings.enabled_modules){const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(settings.enabled_modules,id);const allowed:Record<string,boolean>={'/display/contact-book':has('contact'),'/display/learning':has('passport')||has('reading'),'/display/lunch':has('duty')||has('routines'),'/display/students':has('rewards')||has('backpack'),'/display/debts':has('homework')||has('passport')||has('reading'),'/display/calendar':true};for(let index=items.length-1;index>=0;index--)if(allowed[items[index].href]===false)items.splice(index,1);}
  const keys:Record<string,string>={'/display/contact-book':'contact','/display/learning':'learning','/display/lunch':'lunch','/display/students':'students','/display/debts':'debts','/display/calendar':'calendar','/display/shop':'students','/display/backpack':'students'};
  return <div style={{'--pilot-display-scale':settings.base_font/22,height:'100dvh',display:'flex',flexDirection:'column',overflow:'hidden',fontSize:`${settings.base_font}px`} as CSSProperties}><div style={{flex:1,minHeight:0,overflow:'hidden'}}>{children}</div><DisplayNavigation items={items.filter(item=>settings.visible_sections.includes(keys[item.href]))}/></div>;
 }

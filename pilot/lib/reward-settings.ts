@@ -12,7 +12,7 @@ export const rewardGroups = [
 ] as const;
 export type RewardGroupId=typeof rewardGroups[number]['id'];
 export const compactRewardLabels:Record<keyof RewardRules,string>={routine_coins:'每項金幣',routine_xp:'每項 XP',homework_on_time_coins:'準時金幣',homework_late_coins:'補交金幣',homework_missed_coins:'每份扣除金幣',passport_monday_coins:'提早／週一',passport_tuesday_coins:'週二',passport_wednesday_coins:'週三',passport_thursday_coins:'週四',passport_friday_coins:'週五',passport_overdue_daily_coins:'每日扣除金幣',reading_newspaper_coins:'讀報金幣',reading_reflection_coins:'閱讀心得金幣',substitute_coins:'每次金幣',level_base_xp:'升級基數 XP'};
-export function visibleRewardGroups(selected:readonly ModuleId[],flags:Record<string,boolean>){return rewardGroups.filter(group=>(!('module' in group)||moduleEnabled(selected,group.module))&&(!('flag' in group)||flags[group.flag]));}
+export function visibleRewardGroups(selected:readonly ModuleId[],flags:Record<string,boolean>){return rewardGroups.filter(group=>(group.id!=='level'||moduleEnabled(selected,'levels'))&&(!('module' in group)||moduleEnabled(selected,group.module))&&(!('flag' in group)||flags[group.flag]));}
 export function groupRulePatch(id:string,input:Record<string,unknown>):Partial<RewardRules>|null{
  const group=rewardGroups.find(row=>row.id===id);if(!group)return null;
  const entries=group.fields.map(key=>[key,input[key]] as const);if(entries.some(([,value])=>typeof value!=='number'||!Number.isInteger(value)))return null;

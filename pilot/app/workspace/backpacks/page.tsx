@@ -17,7 +17,7 @@ export default async function Backpacks({searchParams}:{searchParams:Promise<Par
  const client=await serverClient(),auth=await client.auth.getUser();if(auth.error||!auth.data.user)redirect('/login');
  const rooms=await client.from('pilot_classes').select('id,enabled_modules'),room=rooms.data?.[0];if(!rooms.error&&!room)redirect('/workspace');
  if(rooms.error)return <main className={styles.page}><p role="alert">班級資料暫時無法載入。</p></main>;
- if(!moduleEnabled(room!.enabled_modules,'rewards'))return <main className={styles.page}><p>請先開啟金幣與商店模組。</p></main>;
+ if(!moduleEnabled(room!.enabled_modules,'backpack'))return <main className={styles.page}><p>請先開啟金幣與商店模組。</p></main>;
  const [students,items]=await Promise.all([client.from('pilot_students').select('id,seat,name,deleted_at').eq('class_id',room!.id).order('seat'),client.from('pilot_shop_items').select('id,name,icon').eq('class_id',room!.id).eq('archived',false).order('min_level',{ascending:false}).order('price',{ascending:false}).order('name').order('id').range(0,200)]);
  if(students.error||items.error||(items.data?.length??0)>200)return <main className={styles.page}><p role="alert">學生或商品資料無法完整載入。</p></main>;
  if(params.student&&!students.data?.some(s=>s.id===params.student))return <main className={styles.page}><p role="alert">找不到此班學生。</p><Link href="/workspace/backpacks">回到全班</Link></main>;

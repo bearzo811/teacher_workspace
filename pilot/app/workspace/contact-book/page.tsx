@@ -1,3 +1,4 @@
+import {BasicContact} from './basic';
 import {AutoQueryForm} from '../auto-query-form';
 import Link from "next/link";
 import {redirect} from "next/navigation";
@@ -29,8 +30,10 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
  const day=params.day&&validDate(params.day)?params.day:taipeiToday();
  const {client,classroom,classError}=await workspaceContext();
  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
+ if(process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&classroom&&!enabled)return <BasicContact day={day}/>;
  const terms=enabled?await client.from("pilot_terms").select("*").eq("class_id",classroom.id).eq("active",true):null;
  const term=terms?.data?.[0] as Term|undefined;
+ if(process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&classroom&&!term&&!terms?.error)return <><BasicContact day={day}/><p><Link href="/workspace/features?feature=homework">繼續設定作業檢核</Link></p></>;
  const [overrides,bookResult,notes,assignments]=enabled&&term?await Promise.all([
   client.from("pilot_day_overrides").select("day,is_school_day,note").eq("term_id",term.id),
   client.from("pilot_workbooks").select("id,subject,name,archived").eq("class_id",classroom.id).order("subject").order("name"),
@@ -53,6 +56,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
   {unavailable?<p role="alert">資料暫時無法載入，請重新整理；目前不顯示編輯表單，避免誤存。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。關閉模組不會刪除資料。</p>:!term?<p>請先到<Link href="/workspace/calendar">學期與行事曆</Link>建立並啟用學期。</p>:<>
    <p className={styles.dayContext}><span>{term.name}</span><strong>這天新增的作業 → {due??"學期內沒有下一個上課日"}{due&&" 繳交"}</strong></p>
    {!writable&&<p role="status">此日期不是啟用學期的上課日，暫不開放新增或修改。請確認行事曆。</p>}
+   {process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&<BasicContact day={day} compact/>}
    <div key={`${classroom.id}:${term.id}:${day}`} className={styles.columns}><section className={styles.panel} aria-labelledby="contact-assignments"><h2 id="contact-assignments">作業項目 <span className={styles.count}>{active.length} 項</span></h2>
    {!active.length&&<p className={styles.empty}>這天尚未安排作業。</p>}
    {active.map((item,index)=><article key={item.id} className={styles.assignment}>

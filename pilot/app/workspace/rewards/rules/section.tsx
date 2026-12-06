@@ -6,9 +6,9 @@ import {compactRewardLabels,rewardGroups,type RewardGroupId} from '../../../../l
 import {rewardRuleFields,type RewardRules} from '../../../../lib/reward-rules';
 import {saveRuleSection} from './review-action';
 import styles from './settings.module.css';
-export function RuleSection({id,classId,version,rules,enabled,readingKinds,preview=false,simulateFailure=false}:{id:RewardGroupId;classId:string;version:number;rules:RewardRules;enabled?:boolean;readingKinds?:string[];preview?:boolean;simulateFailure?:boolean}){
+export function RuleSection({id,classId,version,rules,enabled,readingKinds,levels=true,preview=false,simulateFailure=false}:{id:RewardGroupId;classId:string;version:number;rules:RewardRules;enabled?:boolean;readingKinds?:string[];levels?:boolean;preview?:boolean;simulateFailure?:boolean}){
  const group=rewardGroups.find(row=>row.id===id)!,router=useRouter(),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[on,setOn]=useState(enabled??false),[draftOn,setDraftOn]=useState(enabled??false),[edit,setEdit]=useState(false),[dirty,setDirty]=useState(false);const lock=useRef(false);
- const fields=group.fields.filter(key=>id!=='reading'||!readingKinds||key!=='reading_newspaper_coins'&&key!=='reading_reflection_coins'||readingKinds.includes(key==='reading_newspaper_coins'?'newspaper':'reflection'));
+ const fields=group.fields.filter(key=>(levels||key!=='routine_xp')&&(id!=='reading'||!readingKinds||key!=='reading_newspaper_coins'&&key!=='reading_reflection_coins'||readingKinds.includes(key==='reading_newspaper_coins'?'newspaper':'reflection')));
  async function save(event:React.FormEvent<HTMLFormElement>){event.preventDefault();if(lock.current||uncertain)return;lock.current=true;setBusy(true);setError('');setMessage('');const form=new FormData(event.currentTarget);for(const [key,value]of Object.entries({classId,version:String(version),group:id,confirm:'yes'}))form.set(key,value);
  // Unselected reading kinds retain their existing amounts; one shared switch remains explicit.
  for(const key of group.fields)if(!form.has(key))form.set(key,String(rules[key]));

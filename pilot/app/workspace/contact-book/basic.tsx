@@ -1,0 +1,12 @@
+import React from 'react';
+import Link from 'next/link';
+import {workspaceContext} from '../../../lib/workspace-context';
+import {BasicContactEditor} from './basic-editor';
+import {AutoQueryForm} from '../auto-query-form';
+import styles from './contact-book.module.css';
+export async function BasicContact({day,compact=false}:{day:string;compact?:boolean}){
+ const {client,classroom}=await workspaceContext();const entry=await client.from('pilot_contact_entries').select('content,version').eq('class_id',classroom!.id).eq('day',day).maybeSingle();
+ const editor=entry.error?<p role="alert">聯絡事項無法載入，請重新整理後再編輯。</p>:<BasicContactEditor key={day} classId={classroom!.id} day={day} content={entry.data?.content??''} version={entry.data?.version??0}/>;
+ if(compact)return <details className={styles.panel} open={!!entry.data?.content}><summary>其他聯絡事項（不列入作業檢核）</summary>{editor}</details>;
+ return <main className={styles.page}><header className={styles.heading}><h1>聯絡簿</h1></header><AutoQueryForm className={styles.dateBar}><label>日期 <input type="date" name="day" defaultValue={day} required min="2000-01-01" max="2100-12-31"/></label></AutoQueryForm><section className={styles.panel}>{editor}</section><p><Link href="/workspace/features?feature=homework">想記錄誰交了作業？加入作業檢核</Link></p></main>;
+}

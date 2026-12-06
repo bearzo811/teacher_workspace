@@ -21,5 +21,5 @@ export default async function Rewards({searchParams}:{searchParams:Promise<{stud
  const selected=params.student?students.data?.find(row=>row.id===params.student):null;if(params.student&&!selected)return <main className={styles.page}><p role="alert">找不到此班使用中的學生。</p></main>;
  const ledger=selected?await client.from('pilot_reward_ledger').select('id,coin_delta,xp_delta,reason,created_at').eq('class_id',room!.id).eq('student_id',selected.id).order('created_at',{ascending:false}).order('id').limit(100):null;
  if(ledger?.error)return <main className={styles.page}><p role="alert">帳本暫時無法載入。</p></main>;
- return <LedgerReview key={selected?.id??'all'} classId={room!.id} students={rows as LedgerStudent[]} baseXp={config.level_base_xp} defaultRules={!rules?.data} initialStudent={selected?.id} initialEntries={ledger?.data as LedgerEntry[]|undefined}/>;
+ return <LedgerReview levels={moduleEnabled(room!.enabled_modules,'levels')} shop={moduleEnabled(room!.enabled_modules,'shop')} backpack={moduleEnabled(room!.enabled_modules,'backpack')} key={selected?.id??'all'} classId={room!.id} students={rows as LedgerStudent[]} baseXp={config.level_base_xp} defaultRules={!rules?.data} initialStudent={selected?.id} initialEntries={ledger?.data as LedgerEntry[]|undefined}/>;
 }

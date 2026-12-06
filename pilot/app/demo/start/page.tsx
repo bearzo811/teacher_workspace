@@ -1,0 +1,2 @@
+import {SettingsReview} from '../../workspace/settings/review';
+export default function Demo(){return <><p style={{padding:12}}>虛構預覽，不會建立真實班級。</p><SettingsReview classroom={null} students={[]} caps={{modules:true,roster:true,calendar:true,displays:true,exports:false,pause:false,privacy:false,workbooks:true,readingKinds:true,rewardValues:true,routineRewards:true,homeworkRewards:true,passportRewards:true,readingRewards:true,passportOverdue:true,homeworkOverdue:true}} progressive preview/></>;}

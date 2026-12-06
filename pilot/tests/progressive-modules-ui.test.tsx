@@ -1,0 +1,21 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {parseRosterNames} from '../lib/roster-paste';
+const require=createRequire(import.meta.url),{AppRouterContext}=require('../node_modules/next/dist/shared/lib/app-router-context.shared-runtime');require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
+const {FeaturesReview}=require('../app/workspace/features/review');
+const facts={roster:false,term:false,workbook:false,passport:false,duty:false,rules:false};
+const render=(props:object={})=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><FeaturesReview classId="c" selected={['contact']} facts={facts} preview {...props}/></AppRouterContext.Provider>);
+test('feature discovery shows only essential dependencies, with readable text statuses and a ready basic contact',()=>{const html=render();assert.match(html,/聯絡簿/);assert.match(html,/可使用/);assert.match(html,/未加入/);assert.match(html,/一起加入：金幣獎勵、學生背包/);assert.doesNotMatch(html,/disabled=""/);});
+test('selected but incomplete feature shows the next concrete setup action; ready feature opens directly',()=>{
+ const incomplete=render({selected:['contact','homework'],focus:'homework'});assert.match(incomplete,/設定中/);assert.match(incomplete,/加入學生名單/);assert.doesNotMatch(incomplete,/每週檢核/);
+ const complete=render({selected:['contact','homework'],focus:'homework',facts:{...facts,roster:true,term:true,workbook:true}});assert.match(complete,/開始使用/);assert.doesNotMatch(complete,/設定中|前往設定/);
+});
+test('paste accepts plain names or numbered Excel columns, rejects ambiguous and oversized input',()=>{
+ assert.deepEqual(parseRosterNames('甲\n乙'),['甲','乙']);assert.deepEqual(parseRosterNames('1\t甲\r\n2\t乙'),['甲','乙']);assert.equal(parseRosterNames(''),null);assert.equal(parseRosterNames('科目\t姓名'),null);assert.equal(parseRosterNames(Array(36).fill('甲').join('\n')),null);
+});
+test('new class creation asks only for its name, with no optional feature checklist',()=>{
+ const {SettingsReview}=require('../app/workspace/settings/review');const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><SettingsReview classroom={null} students={[]} caps={{modules:true}} progressive preview/></AppRouterContext.Provider>);assert.match(html,/班級名稱/);assert.doesNotMatch(html,/name="modules"/);assert.match(html,/建立班級/);
+});

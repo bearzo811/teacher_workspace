@@ -7,7 +7,8 @@ export type SettingsResult={ok:boolean;message:string;classroom?:SettingsClass;u
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export async function saveSettingsReview(form:FormData):Promise<SettingsResult>{
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return {ok:false,message:'新版設定尚未開放。'};
- const get=(key:string)=>String(form.get(key)??''),mode=get('mode'),name=get('name').trim(),selected=validateModules(form.getAll('modules'));
+ const get=(key:string)=>String(form.get(key)??''),mode=get('mode'),name=get('name').trim(),selected=validateModules(form.get('basic')==='yes'&&process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'?['contact']:form.getAll('modules'));
+ if(mode==='modules'&&process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true')return {ok:false,message:'請重新整理，改由「加入功能」逐項管理。'};
  if(!['create','rename','modules'].includes(mode)||mode!=='create'&&!uuid.test(get('classId')))return {ok:false,message:'班級資料不完整，請重新整理。'};
  if(mode==='rename'&&process.env.PILOT_ROSTER_MANAGEMENT_ENABLED!=='true'||mode==='modules'&&process.env.PILOT_MODULE_SELECTION_ENABLED!=='true')return {ok:false,message:'這項設定尚未開放。'};
  if((mode==='create'||mode==='rename')&&(!name||name.length>80)||selected===null)return {ok:false,message:'請檢查班名與功能選擇。'};
