@@ -118,7 +118,11 @@ declare classroom uuid:=pilot_private.require_display(device_token);result jsonb
 begin
  result:=pilot_private.display_contact_before_59(device_token,selected_student);
  select e.content into entry from public.pilot_contact_entries e join public.pilot_classes c on c.id=e.class_id where e.class_id=classroom and e.day=pilot_private.display_today() and 'contact'=any(c.enabled_modules);
- return result||jsonb_build_object('contact_enabled',exists(select 1 from public.pilot_classes where id=classroom and 'contact'=any(enabled_modules)),'contact_exists',coalesce((result->>'contact_exists')::boolean,false) or coalesce(entry,'')<>'','notes',concat_ws(E'\n',nullif(result->>'notes',''),nullif(entry,'')));
+ if not exists(select 1 from public.pilot_classes where id=classroom and 'homework'=any(enabled_modules)) and exists(select 1 from public.pilot_classes where id=classroom and 'contact'=any(enabled_modules)) then
+ select concat_ws(E'\n',nullif(entry,''),nullif(d.notes,'')) into entry from (select 1) base left join public.pilot_terms t on t.class_id=classroom and t.active left join public.pilot_contact_days d on d.class_id=classroom and d.term_id=t.id and d.day=pilot_private.display_today();
+ result:=result||jsonb_build_object('assigned',coalesce((select jsonb_agg(jsonb_build_object('id',a.id,'name',b.name,'content',a.content,'due_day',a.due_day) order by a.id) from public.pilot_assignments a join public.pilot_terms t on t.id=a.term_id and t.class_id=a.class_id join public.pilot_workbooks b on b.id=a.workbook_id and b.class_id=a.class_id where a.class_id=classroom and t.active and a.contact_day=pilot_private.display_today() and not a.archived),'[]'::jsonb));
+ end if;
+ return result||jsonb_build_object('contact_enabled',exists(select 1 from public.pilot_classes where id=classroom and 'contact'=any(enabled_modules)),'contact_exists',coalesce((result->>'contact_exists')::boolean,false) or coalesce(entry,'')<>'' or jsonb_array_length(coalesce(result->'assigned','[]'::jsonb))>0,'notes',concat_ws(E'\n',nullif(result->>'notes',''),nullif(entry,'')));
 end;$$;
 revoke all on function public.get_pilot_display_contact(text,uuid) from public,anon,authenticated;grant execute on function public.get_pilot_display_contact(text,uuid) to anon,authenticated;
 create function public.add_pilot_students_batch(target_class uuid,student_names text[]) returns void language plpgsql security definer set search_path='' as $$
@@ -139,10 +143,10 @@ do $$ declare source text;needle text;begin
  needle:=$n$if routine_key='contact_book_copied' and is_completed and ($n$;
  if position(needle in source)=0 then raise exception 'Unexpected routine contact guard';end if;
  source:=replace(source,needle,$n$if routine_key='contact_book_copied' and is_completed and not exists(select 1 from public.pilot_contact_entries where class_id=target_class and day=target_day and content<>'') and ($n$);
- execute source;
+ source:=replace(source,$n$'homework'=any(enabled_modules)$n$,$n$enabled_modules && array['contact','homework']$n$);execute source;
  source:=pg_get_functiondef('public.complete_pilot_display_routine(text,uuid,text,uuid)'::regprocedure);needle:=$n$if routine_key='contact_book_copied' and ($n$;
  if position(needle in source)=0 then raise exception 'Unexpected display contact guard';end if;
- execute replace(source,needle,$n$if routine_key='contact_book_copied' and not exists(select 1 from public.pilot_contact_entries where class_id=classroom and day=today and content<>'') and ($n$);
+ source:=replace(source,needle,$n$if routine_key='contact_book_copied' and not exists(select 1 from public.pilot_contact_entries where class_id=classroom and day=today and content<>'') and ($n$);execute replace(source,$n$'homework'=any(enabled_modules)$n$,$n$enabled_modules && array['contact','homework']$n$);
  source:=pg_get_functiondef('public.get_pilot_workspace_queue(uuid,integer,integer,integer)'::regprocedure);needle:=$n$if 'rewards'=any(room.enabled_modules) then$n$;
  if position(needle in source)=0 then raise exception 'Unexpected backpack queue guard';end if;
  execute replace(source,needle,$n$if 'backpack'=any(room.enabled_modules) then$n$);
@@ -187,4 +191,23 @@ begin
 end;$$;
 revoke all on function public.create_pilot_class_with_roster(text,text[]) from public,anon,authenticated;grant execute on function public.create_pilot_class_with_roster(text,text[]) to authenticated;
 revoke all on function pilot_private.feature_selection(text[]) from public,anon,authenticated;
+
+-- Writing a contact-book assignment does not enable student homework checking.
+create function pilot_private.lock_contact_authoring_class(target_class uuid) returns void language plpgsql security definer set search_path='' as $$
+declare teacher uuid:=pilot_private.require_teacher();
+begin
+ perform 1 from public.pilot_classes where id=target_class and owner_id=teacher and deleted_at is null and enabled_modules && array['contact','homework'] for update;
+ if not found then raise exception 'Contact authoring access denied' using errcode='42501';end if;
+end;$$;
+revoke all on function pilot_private.lock_contact_authoring_class(uuid) from public,anon,authenticated;
+do $$ declare name text;source text;needle text:='pilot_private.lock_homework_class(target_class)';begin
+ foreach name in array array['public.save_pilot_workbook(uuid,uuid,text,text)','public.archive_pilot_workbook(uuid,uuid,boolean)','pilot_private.contact_scope(uuid,uuid,date)','public.archive_pilot_assignment(uuid,uuid,boolean)'] loop
+  source:=pg_get_functiondef(name::regprocedure);if position(needle in source)=0 then raise exception 'Unexpected contact authoring function %',name;end if;
+  execute replace(source,needle,'pilot_private.lock_contact_authoring_class(target_class)');
+ end loop;
+end $$;
+alter policy workbook_owner on public.pilot_workbooks using(exists(select 1 from public.pilot_classes c where c.id=class_id and c.enabled_modules && array['contact','homework']));
+alter policy contact_owner on public.pilot_contact_days using(exists(select 1 from public.pilot_classes c where c.id=class_id and c.enabled_modules && array['contact','homework']));
+alter policy assignment_owner on public.pilot_assignments using(exists(select 1 from public.pilot_classes c where c.id=class_id and c.enabled_modules && array['contact','homework']));
+
 commit;

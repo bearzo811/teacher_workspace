@@ -3,7 +3,7 @@ import {revalidatePath} from 'next/cache';
 import {workspaceContext} from '../../../../lib/workspace-context';
 import {moduleSetup} from '../../../../lib/module-setup';
 import {featureCatalog,availableFeatures} from '../../../../lib/module-catalog';
-import {nextSetupKey,setupFormValues,maximumPassportWeek,type SetupTerm} from '../../../../lib/feature-setup';
+import {nextContactAssignmentSetup,nextSetupKey,setupFormValues,maximumPassportWeek,type SetupTerm} from '../../../../lib/feature-setup';
 import {defaultRewardRules} from '../../../../lib/reward-rules';
 import {moduleEnabled} from '../../../../lib/modules';
 import {saveCalendarReview} from '../../calendar/review-action';
@@ -14,7 +14,7 @@ export async function saveFeatureSetup(form:FormData):Promise<{ok:boolean;messag
  const id=String(form.get('feature')),feature=featureCatalog.find(row=>row.id===id);if(!feature||!availableFeatures(process.env).includes(feature.id))return {ok:false,message:'找不到可設定的功能。'};
  let writing=false;
  try{const {classroom,classError}=await workspaceContext();if(classError||!classroom||!moduleEnabled(classroom.enabled_modules,feature.id))return {ok:false,message:'功能尚未加入，請重新整理。'};
- const client=await serverClient(true),setup=await moduleSetup(),step=nextSetupKey(feature.id,setup.facts);if(setup.error||!step||step!==form.get('step'))return {ok:false,message:'設定進度已更新，請重新整理後繼續。'};
+ const client=await serverClient(true),setup=await moduleSetup(),assignment=feature.id==='contact'&&form.get('task')==='assignment',step=assignment?nextContactAssignmentSetup(setup.facts):nextSetupKey(feature.id,setup.facts);if(setup.error||!step||step!==form.get('step'))return {ok:false,message:'設定進度已更新，請重新整理後繼續。'};
  const term=await client.from('pilot_terms').select('id,name,start_date,end_date,active').eq('class_id',classroom.id).eq('active',true).maybeSingle();if(term.error)return {ok:false,message:'學期無法載入，請稍後再試。'};
  const values=setupFormValues(step,form,maximumPassportWeek(term.data as SetupTerm|null));if(!values)return {ok:false,message:step==='passport'?'請檢查名稱與週次範圍。':'請確認必填欄位與日期。'};
  const data=new FormData();data.set('classId',classroom.id);for(const [key,value]of Object.entries(values))data.set(key,String(value));

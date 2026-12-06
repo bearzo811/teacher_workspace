@@ -66,3 +66,23 @@ test('initial setup creates class and roster atomically with basic contact ready
  assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['base','contact']);assert.equal((await db.query('select * from pilot_students')).rows.length,2);
  }finally{await db.close();}
 });
+
+test('contact-only teachers can author assignments without enabling homework checking',async()=>{
+ const {db,teacher,login}=await testDatabase('0059');const owner=randomUUID(),other=randomUUID();try{
+ await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_roster('聯絡簿班',array['甲']) id")).rows[0].id;
+ const student=(await db.query<{id:string}>('select id from pilot_students where class_id=$1',[room])).rows[0].id;
+ const term=(await db.query<{id:string}>("select create_pilot_term($1,'上學期','2026-08-31','2027-01-20') id",[room])).rows[0].id;
+ const book=(await db.query<{id:string}>("select save_pilot_workbook($1,null,'國語','國習') id",[room])).rows[0].id;
+ const assignment=(await db.query<{id:string}>("select save_pilot_assignment($1,$2,'2026-12-04',null,$3,'12-15',true,true) id",[room,term,book])).rows[0].id;
+ assert.equal((await db.query<{due_day:string}>('select due_day::text from pilot_assignments where id=$1',[assignment])).rows[0].due_day,'2026-12-07');
+ assert.deepEqual((await db.query<{enabled_modules:string[]}>('select enabled_modules from pilot_classes where id=$1',[room])).rows[0].enabled_modules,['base','contact']);
+ await assert.rejects(db.query("select set_pilot_homework_check($1,$2,$3,'completed')",[room,assignment,student]),/denied/);
+ await db.query('select archive_pilot_assignment($1,$2,true)',[room,assignment]);await db.query('select archive_pilot_assignment($1,$2,false)',[room,assignment]);
+ await db.query("select save_pilot_contact_notes($1,$2,'2026-12-04','帶水壺')",[room,term]);
+ await db.exec('reset role');await db.exec("create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-04'$$");await login(owner);
+ const pair=(await db.query<{p:{code:string}}>("select create_pilot_display_pairing($1,'測試白板') p",[room])).rows[0].p;await db.exec('reset role;set role anon');const token=(await db.query<{p:{token:string}}>('select pair_pilot_display($1) p',[pair.code])).rows[0].p.token;
+ const display=(await db.query<{v:{homework_enabled:boolean;assigned:unknown[];due:unknown[];notes:string;contact_exists:boolean}}>('select get_pilot_display_contact($1) v',[token])).rows[0].v;assert.equal(display.homework_enabled,false);assert.equal(display.assigned.length,1);assert.equal(display.due.length,0);assert.equal(display.contact_exists,true);assert.match(display.notes,/帶水壺/);
+ await teacher(other);assert.equal((await db.query('select * from pilot_assignments')).rows.length,0);await assert.rejects(db.query("select save_pilot_workbook($1,null,'數學','數習')",[room]),/denied/);
+ await db.exec('reset role;set role anon');await assert.rejects(db.query("select save_pilot_workbook($1,null,'數學','數習')",[room]),/permission denied/);
+ }finally{await db.close();}
+});

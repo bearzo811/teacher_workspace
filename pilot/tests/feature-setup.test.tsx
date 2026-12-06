@@ -30,3 +30,12 @@ test('turning on rules is a distinct explicit step; prerequisites persist withou
 test('basic contact preview keeps dated notes independently from setup and rejects malformed storage',()=>{
  const value={...room,contacts:{'2026-12-06':'帶水壺'}};assert.equal(parseDemoClassroom(JSON.stringify(value))?.contacts?.['2026-12-06'],'帶水壺');assert.equal(featurePreviewUrl('/workspace/contact-book'),'/demo/contact-basic');for(const contacts of [{'2026-02-30':'x'},{'2026-12-06':99},[]])assert.equal(parseDemoClassroom(JSON.stringify({...room,contacts})),null);
 });
+
+test('contact assignment setup asks only for missing term and workbook and returns to the chosen day',async()=>{
+ const {nextContactAssignmentSetup,contactAssignmentSetupUrl,contactAssignmentResumeUrl}=await import('../lib/feature-setup');assert.equal(nextContactAssignmentSetup(facts),'term');assert.equal(nextContactAssignmentSetup({...facts,term:true}),'workbook');assert.equal(nextContactAssignmentSetup({...facts,term:true,workbook:true}),null);
+ assert.equal(contactAssignmentSetupUrl('2026-12-04',true),'/demo/features/setup?feature=contact&task=assignment&day=2026-12-04');assert.equal(contactAssignmentResumeUrl('2026-12-04',true),'/demo/contact-basic?day=2026-12-04&add=1');
+ const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><FeatureSetupReview feature="contact" facts={facts} term={null} contactAssignmentDay="2026-12-04" preview/></AppRouterContext.Provider>);assert.match(html,/學期名稱/);assert.match(html,/返回聯絡簿/);assert.doesNotMatch(html,/啟用作業檢核/);
+});
+test('preview authored work is date-scoped and malformed entries are rejected',()=>{
+ const assignments={'2026-12-04':[{id:'one',book:'國語／國習',content:'12-15',removed:false}]};assert.equal(parseDemoClassroom(JSON.stringify({...room,assignments}))?.assignments?.['2026-12-04'][0].content,'12-15');assert.equal(parseDemoClassroom(JSON.stringify({...room,assignments:{'bad':assignments['2026-12-04']}})),null);
+});

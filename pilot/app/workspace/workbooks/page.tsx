@@ -17,7 +17,7 @@ export default async function Workbooks({searchParams}:{searchParams:Promise<{er
   const classes=await client.from("pilot_classes").select("id,name,enabled_modules");
   const classroom=classes.data?.[0];
   if(!classes.error&&!classroom) redirect("/workspace");
-  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
+  const enabled=classroom&&(moduleEnabled(classroom.enabled_modules,"homework")||process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,"contact"));
   const result=enabled?await client.from("pilot_workbooks").select("id,subject,name,archived").eq("class_id",classroom.id).order("subject").order("name"):null;
   const books=(result?.data??[]) as Workbook[];
   const active=books.filter(book=>!book.archived),archived=books.filter(book=>book.archived);
