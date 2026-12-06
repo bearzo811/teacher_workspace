@@ -6,6 +6,7 @@ import {Submit} from '../../submit';
 import {configureHomeworkOverdue} from './actions';
 export const dynamic='force-dynamic';
 export default async function HomeworkOverdue({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
+ if(process.env.PILOT_WORKSPACE_UI_ENABLED==='true'&&process.env.PILOT_REWARD_RULES_ENABLED==='true')redirect('/workspace/rewards/rules#homework-overdue');
  if(process.env.PILOT_HOMEWORK_OVERDUE_ENABLED!=='true')redirect('/workspace');
  const params=await searchParams,client=await serverClient(),{data:{user},error}=await client.auth.getUser();if(error||!user)redirect('/login');
  const classes=await client.from('pilot_classes').select('id,name,enabled_modules'),room=classes.data?.[0];if(!classes.error&&!room)redirect('/workspace');

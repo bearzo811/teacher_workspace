@@ -6,6 +6,7 @@ import {Submit} from "../../submit";
 import {configureRoutineRewards} from "./actions";
 export const dynamic="force-dynamic";
 export default async function Automation({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
+ if(process.env.PILOT_WORKSPACE_UI_ENABLED==='true'&&process.env.PILOT_REWARD_RULES_ENABLED==='true')redirect('/workspace/rewards/rules#routine');
  if(process.env.PILOT_ROUTINE_REWARDS_ENABLED!=="true")redirect("/workspace");
  const params=await searchParams;const client=await serverClient();const {data:{user},error}=await client.auth.getUser();if(error||!user)redirect("/login");
  const classes=await client.from("pilot_classes").select("id,name,enabled_modules");const classroom=classes.data?.[0];if(!classes.error&&!classroom)redirect("/workspace");

@@ -1,29 +1,36 @@
-import Link from "next/link";
-import {redirect} from "next/navigation";
-import {serverClient} from "../../../../lib/supabase";
-import {moduleEnabled} from "../../../../lib/modules";
-import {defaultRewardRules,rewardRuleFields,validRewardRules} from "../../../../lib/reward-rules";
-import {Submit} from "../../submit";
-import {saveRewardRules} from "./actions";
-export const dynamic="force-dynamic";
-export default async function RewardRules({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
- if(process.env.PILOT_REWARD_RULES_ENABLED!=="true")redirect("/workspace");
- const params=await searchParams;const client=await serverClient();const {data:{user},error}=await client.auth.getUser();if(error||!user)redirect("/login");
- const classes=await client.from("pilot_classes").select("id,name,enabled_modules");const classroom=classes.data?.[0];if(!classes.error&&!classroom)redirect("/workspace");
- const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"rewards");
- const [current,history]=enabled?await Promise.all([
-  client.from("pilot_reward_rules").select("version,rules,confirmed_at").eq("class_id",classroom.id).maybeSingle(),
-  client.from("pilot_reward_rule_history").select("version,rules,confirmed_at").eq("class_id",classroom.id).order("version",{ascending:false}).limit(20),
- ]):[null,null];
- const rules=current?.data?.rules??defaultRewardRules;const unavailable=classes.error||current?.error||history?.error||!validRewardRules(rules);
- return <main style={{maxWidth:1100,margin:"auto",padding:24,lineHeight:1.8}}><Link href="/workspace">← 返回工作台</Link><h1>班級獎勵規則</h1><p>{classroom?.name}</p>
- {params.notice==="saved"&&<p role="status">規則已確認保存；既有帳本與已計獎任務不重算。</p>}{params.error&&<p role="alert">未能儲存。請確認數值及確認勾選；護照獎勵需隨星期不遞增。若其他分頁已更新，請重新整理再編輯。</p>}
- <p>這裡保存每班獨立規則，不回算舊帳，手動帳本不受此範本影響。{process.env.PILOT_ROUTINE_REWARDS_ENABLED==="true"?<>生活任務須<Link href="/workspace/rewards/automation">另行確認啟用自動獎勵</Link>。</>:"自動獎勵尚未啟用。"}</p>
- {unavailable?<p role="alert">規則無法完整讀取，暫不顯示可儲存範本。</p>:!enabled?<p>請先開啟金幣與商店模組。</p>:<>
- <h2>{current?.data?`已確認版本 ${current.data.version}`:"建議範本（尚未確認）"}</h2><p>護照範本：提早到該週前完成採週一金幣，逾週只在上課日計算。讀報／閱讀只有金幣、不給 XP。各項自動獎勵需另外確認啟用；保存這些數值不會直接開啟自動發扣。代班獎勵仍在開發。</p>
- {process.env.PILOT_READING_REWARDS_ENABLED==="true"&&<p>閱讀／讀報須<Link href="/workspace/rewards/reading-automation">另行確認啟用完成獎勵</Link>，保存數值不會自動啟用或追補。</p>}
- <form action={saveRewardRules}><input type="hidden" name="classId" value={classroom!.id}/><input type="hidden" name="version" value={current?.data?.version??0}/><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,300px),1fr))",gap:16}}>{rewardRuleFields.map(field=><label key={field.id}>{field.label}<input style={{display:"block",padding:8}} type="number" name={field.id} step={1} min={field.min} max={field.min<0?0:10000} defaultValue={rules[field.id]} required/></label>)}</div><p>升級基數：下一級需要「基數 × 目前等級」XP。所有值必須為整數，扣點可設 0 關閉；護照週一到週五獎勵不可遞增。</p><p><label><input type="checkbox" name="confirm" value="yes" required/>我已檢查並確認保存這份班級規則，了解不回算舊帳，生活任務需另行確認啟用。</label></p><Submit>確認保存規則</Submit></form>
- <details><summary>最近 20 個規則版本（最多保留 1000 版）</summary>{!history?.data?.length?<p>尚無已確認版本。</p>:history.data.map(item=><section key={item.version}><h3>版本 {item.version} · {new Date(item.confirmed_at).toLocaleString("zh-TW",{timeZone:"Asia/Taipei",hour12:false})}</h3>{validRewardRules(item.rules)?<ul>{rewardRuleFields.map(field=><li key={field.id}>{field.label}：{item.rules[field.id]}</li>)}</ul>:<p>此歷史版本格式無法顯示。</p>}</section>)}</details>
- </>}
+import Link from 'next/link';
+import {redirect} from 'next/navigation';
+import {serverClient} from '../../../../lib/supabase';
+import {moduleEnabled} from '../../../../lib/modules';
+import {defaultRewardRules,rewardRuleFields,validRewardRules} from '../../../../lib/reward-rules';
+import {rewardGroups,visibleRewardGroups} from '../../../../lib/reward-settings';
+import {activeReadingKinds} from '../../../../lib/reading-kinds';
+import {RuleSection} from './section';
+import Legacy from './legacy';
+import styles from './settings.module.css';
+export const dynamic='force-dynamic';
+export default async function RewardSettings({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
+ if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return Legacy({searchParams});
+ if(process.env.PILOT_REWARD_RULES_ENABLED!=='true')redirect('/workspace');
+ const client=await serverClient(),auth=await client.auth.getUser();if(auth.error||!auth.data.user)redirect('/login');
+ const rooms=await client.from('pilot_classes').select('id,name,enabled_modules,reading_kinds'),room=rooms.data?.[0];if(!rooms.error&&!room)redirect('/workspace');
+ if(rooms.error)return <main className={styles.page}><p role="alert">班級無法載入，請重新整理。</p></main>;
+ if(!moduleEnabled(room!.enabled_modules,'rewards'))return <main className={styles.page}><p>請先在班級設定選用金幣與商店。</p><Link href="/workspace/settings">班級與功能設定</Link></main>;
+ const flags=Object.fromEntries(rewardGroups.filter(group=>'flag' in group).map(group=>['flag' in group?group.flag:'', 'flag' in group&&process.env[group.flag]==='true']));
+ const groups=visibleRewardGroups(room!.enabled_modules,flags);
+ const [current,history,...switches]=await Promise.all([
+ client.from('pilot_reward_rules').select('version,rules').eq('class_id',room!.id).maybeSingle(),
+ client.from('pilot_reward_rule_history').select('version,rules,confirmed_at').eq('class_id',room!.id).order('version',{ascending:false}).limit(20),
+ ...groups.map(group=>'table' in group?client.from(group.table).select('enabled').eq('class_id',room!.id).maybeSingle():Promise.resolve(null)),
+ ]);
+ const rules=current.data?.rules??defaultRewardRules;
+ if(current.error||history.error||switches.some(row=>row?.error)||!validRewardRules(rules))return <main className={styles.page}><h1>獎勵設定</h1><p role="alert">設定未能完整載入，暫不提供儲存。請重新整理。</p></main>;
+ const section=(group:typeof groups[number])=><RuleSection key={group.id} id={group.id} classId={room!.id} version={current.data?.version??0} rules={rules} enabled={switches[groups.indexOf(group)]?.data?.enabled} readingKinds={activeReadingKinds(room!.reading_kinds)}/>;
+ return <main className={styles.page}><nav className={styles.links}><Link href="/workspace/settings">← 班級設定</Link><Link href="/workspace/rewards">金幣與 XP 帳本</Link></nav><h1>獎勵設定</h1><p className={styles.hint}>數值與開關分開儲存，不回算舊紀錄。</p>{!current.data&&<p className={styles.warning}>尚未確認規則。首次儲存會採用本頁其他項目的建議數值；不開啟自動發扣。</p>}
+ <h2>完成獎勵</h2>{groups.filter(group=>!group.id.includes('overdue')&&group.id!=='level').map(section)}
+ {groups.some(group=>group.id.includes('overdue'))&&<><h2>逾期扣點</h2><p className={styles.hint}>扣除金額填負數；放假、請假免扣，餘額最低為 0。</p>{groups.filter(group=>group.id.includes('overdue')).map(section)}<Link href="/workspace/rewards/health">查看扣點結算紀錄</Link></>}
+ <details className={styles.details}><summary>等級設定</summary>{section(groups.find(group=>group.id==='level')!)}</details>
+ <details className={styles.details}><summary>發扣規則</summary><ul><li>新完成才計獎，重送不重複。取消已計獎項目會回沖；不追補原已完成紀錄。</li><li>只有生活任務給 XP；作業、護照、閱讀與代班只給金幣。</li><li>護照提早完成採週一額度，週一到週五金額不可遞增。</li><li>未交作業於繳交日結束後判定，每份只扣一次。護照僅前幾週未完成才每日扣。</li><li>扣點從開啟後起算，不補扣啟用前或停用期間。需雲端排程正常執行，開關不代表已結算。</li><li>結算後補登請假或修正舊紀錄，請由帳本調整，不自動退款。</li><li>金幣及 XP 回沖最低為 0，不保留負債。</li></ul></details>
+ <details className={styles.details}><summary>規則版本紀錄</summary>{history.data?.length?<ul>{history.data.map(row=><li key={row.version}><details><summary>版本 {row.version} · {new Date(row.confirmed_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}</summary>{validRewardRules(row.rules)?<ul>{rewardRuleFields.map(field=><li key={field.id}>{field.label}：{row.rules[field.id]}</li>)}</ul>:<p>此版本格式無法顯示。</p>}</details></li>)}</ul>:<p>尚未儲存。</p>}</details>
  </main>;
 }
