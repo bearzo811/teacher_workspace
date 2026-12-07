@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {testDatabase} from './helpers/database';
+import {defaultRewardRules} from '../lib/reward-rules';
+for(const skip of [[],['0059']])test(`migration compatibility ${skip.length?'cloud':'progressive'}: lunch checkboxes compensate rewards, preserve claims, reject stale/absent/cross-class writes; learning is teacher-only`,async()=>{
+ const {db,teacher,login}=await testDatabase('0063',skip),owner=randomUUID(),other=randomUUID(),token='f'.repeat(64);
+ try{
+ await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('測試',array['routines','duty','rewards','passport','reading']) id")).rows[0].id;
+ const a=(await db.query<{id:string}>("select add_pilot_student($1,1,'甲') id",[room])).rows[0].id,b=(await db.query<{id:string}>("select add_pilot_student($1,2,'乙') id",[room])).rows[0].id;
+ const term=(await db.query<{id:string}>("select create_pilot_term($1,'學期','2026-12-07','2026-12-07') id",[room])).rows[0].id;
+ const roster=[{id:a,seat:1,name:'甲'},{id:b,seat:2,name:'乙'}];
+ await db.query('select publish_pilot_duty_plan($1,$2,$3,$4,$5,$6,0,$7)',[room,term,'2026-12-07',JSON.stringify([{id:'sweep',name:'掃地',group:'值日',slots:1,weight:1,exclusive:false}]),JSON.stringify([{day:'2026-12-07',job_id:'sweep',slot:1,student_id:b}]),JSON.stringify(roster),randomUUID()]);
+ await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify({...defaultRewardRules,routine_coins:2,routine_xp:2})]);
+ await db.query('select configure_pilot_routine_rewards($1,true)',[room]);await db.query('select configure_pilot_duty_automation($1,true)',[room]);
+ await db.exec('reset role');await db.exec("create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-07'$$;create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-07'$$;");
+ const device=randomUUID();await db.query("insert into pilot_display_devices(id,class_id,name,code_expires_at,created_by,token_hash,paired_at,expires_at) values($1,$2,'測試',now(),$3,encode(sha256(convert_to($4,'UTF8')),'hex'),now(),now()+interval '1 day')",[device,room,owner,token]);
+ const cover=randomUUID();await db.query("insert into pilot_duty_covers(id,class_id,term_id,day,absent_student_id,helper_student_id,device_id,coins,request_id) values($1,$2,$3,'2026-12-07',$4,$5,$6,3,$7)",[cover,room,term,b,a,device,randomUUID()]);
+ await db.query("insert into pilot_duty_cover_jobs select $1,$2,id from pilot_duty_assignments where class_id=$1 and student_id=$3 and day='2026-12-07'",[room,cover,b]);
+ await db.query("insert into pilot_attendance(class_id,student_id,day,absent) values($1,$2,'2026-12-07',true)",[room,b]);
+ const item=randomUUID();await db.query("insert into pilot_shop_items(id,class_id,create_request_id,name,icon,kind,description,price,min_level,stock) values($1,$2,gen_random_uuid(),'獎品','禮','privilege','',1,1,1)",[item,room]);
+ await db.query("insert into pilot_student_rewards(class_id,student_id,item_id,item_name,item_icon,kind,description,source,price_paid,status,redeemed_at,created_at) select $1,$2,$3,'已用','禮','privilege','','gift',0,'redeemed',now(),now()+interval '1 minute' from generate_series(1,55)",[room,a,item]);
+ await db.query("insert into pilot_student_rewards(class_id,student_id,item_id,item_name,item_icon,kind,description,source,price_paid) values($1,$2,$3,'尚可用','禮','privilege','','gift',0)",[room,a,item]);
+ await db.exec('set role anon');const pack=(await db.query<{v:any}>('select get_pilot_display_backpack($1,$2,1) v',[token,a])).rows[0].v;assert.equal(pack.total,1);assert.equal(pack.rewards.length,1);assert.equal(pack.rewards[0].item_name,'尚可用');await db.exec('reset role');
+ const change=async(task:string,state:boolean,expected:boolean,key=randomUUID())=>db.query('select set_pilot_display_lunch_task($1,$2,$3,$4,$5,$6)',[token,a,task,state,expected,key]);
+ const balance=async()=>{await login(owner);const result=(await db.query<{coin_net:string;xp_total:string}>('select coin_net,xp_total from pilot_reward_balances where student_id=$1',[a])).rows[0];await db.exec('reset role;set role anon');return [Number(result?.coin_net??0),Number(result?.xp_total??0)];};
+ await db.exec('set role anon');const key=randomUUID();await change('noon_cleaning',true,false,key);await change('noon_cleaning',true,false,key);assert.deepEqual(await balance(),[5,2]);
+ await assert.rejects(change('noon_cleaning',false,false),/changed/i);
+ await change('noon_cleaning',false,true);assert.deepEqual(await balance(),[0,0]);
+ await db.exec('reset role');assert.equal((await db.query<{status:string}>('select status from pilot_duty_covers where id=$1',[cover])).rows[0].status,'claimed');await db.exec('set role anon');
+ await change('noon_cleaning',true,false);assert.deepEqual(await balance(),[5,2]);
+ await login(owner);await db.query('select adjust_pilot_rewards($1,$2,$3,-4,0,$4)',[room,a,randomUUID(),'已花用測試']);await db.exec('reset role;set role anon');
+ await change('noon_cleaning',false,true);assert.deepEqual(await balance(),[0,0]);await change('noon_cleaning',true,false);assert.deepEqual(await balance(),[1,2],'only restore actual reversals; no farming after spending');
+ await login(owner);await db.query("select set_pilot_attendance($1,$2,'2026-12-07',true)",[room,a]);await db.exec('reset role;set role anon');await assert.rejects(change('lunch_brushing',true,false),/absent/i);
+ await assert.rejects(change('morning_cleaning',true,false),/invalid/i);
+ await assert.rejects(db.query("select complete_pilot_display_learning($1,$2,'reading',null,null,'newspaper','2026-12-01',$3)",[token,a,randomUUID()]),/permission denied/i);
+ await teacher(other);const foreign=(await db.query<{id:string}>("select create_pilot_class_with_modules('別班',array['routines']) id")).rows[0].id,foreignStudent=(await db.query<{id:string}>("select add_pilot_student($1,1,'別班') id",[foreign])).rows[0].id;
+ await db.exec('reset role;set role anon');await assert.rejects(db.query("select set_pilot_display_lunch_task($1,$2,'noon_cleaning',true,false,$3)",[token,foreignStudent,randomUUID()]),/access denied/i);
+ await db.exec('reset role');await db.query('update pilot_display_devices set revoked_at=now() where id=$1',[device]);await db.exec('set role anon');await assert.rejects(change('lunch_brushing',true,false),/denied/i);
+ }finally{await db.close();}
+});

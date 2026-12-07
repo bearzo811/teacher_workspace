@@ -11,6 +11,5 @@ export default async function Learning({searchParams}:{searchParams:Promise<{stu
  const result=await displayClient().rpc('get_pilot_display_learning',{device_token:token,selected_student:student});
  if(result.error)return <main style={{padding:32}}><h1>護照與閱讀暫時無法開啟</h1><Link href="/display/learning">重新選擇</Link> · <Link href="/display/pair">白板配對</Link></main>;
  const data=result.data as Snapshot;
- const success=params.notice==='completed'&&!!student&&(data.passport_checks.some(c=>c.student_id===student&&c.completed&&`${c.passport_id}:${c.week}`===params.target)||data.reading_checks.some(c=>c.student_id===student&&c.status==='completed'&&`${c.kind}:${c.month}`===params.target));
- return <LearningView data={data} student={student} requestedMode={params.mode} canComplete={process.env.PILOT_DISPLAY_LEARNING_COMPLETE_ENABLED==='true'} message={params.error?'未能登記，請重新整理再試，或請老師協助。':success?'已完成登記。':undefined}/>;
+ return <LearningView data={data} student={student} requestedMode={params.mode} message={params.error?'請老師在後台檢核完成。':undefined}/>;
 }
