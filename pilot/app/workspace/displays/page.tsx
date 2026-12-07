@@ -1,4 +1,6 @@
 import LegacyDisplays from './legacy';
+import Link from 'next/link';
+import {hasPairedDisplay} from '../../../lib/display-pairing-ui';
 import {AppearanceReview} from './appearance-review';
 import styles from './review.module.css';
 import {redirect} from 'next/navigation';
@@ -20,7 +22,7 @@ export default async function Displays({searchParams}:{searchParams:Promise<{err
  return <main className={styles.page}><h1>大屏設定</h1>
  {params.error&&<p role="alert" className={styles.error}>操作失敗，請重新整理核對。</p>}{params.notice&&<p role="status" className={styles.notice}>{params.notice==='revoked'?'裝置授權已撤銷。':'設定已儲存。'}</p>}
  {appearanceReady&&room&&(saved?.error?<p role="alert">畫面設定無法載入，暫不提供修改。</p>:<AppearanceReview classId={room.id} initial={appearance}/>)}
- <details className={styles.pairing}><summary>白板配對與裝置</summary><p className={styles.secondary}>每班最多 5 台；配對碼 10 分鐘有效，裝置授權 90 天。撤銷後立即停止使用。</p>
+ <details open={!rooms.error&&!devices?.error&&!hasPairedDisplay(devices?.data??[])} className={styles.pairing}><summary>白板配對與裝置</summary>{!rooms.error&&!devices?.error&&!hasPairedDisplay(devices?.data??[])&&<p>目前沒有已配對的白板。建立配對碼後，請在電子白板開啟<Link href="/display/pair" target="_blank" rel="noopener noreferrer">配對頁（另開分頁）</Link>輸入。</p>}<p className={styles.secondary}>每班最多 5 台；配對碼 10 分鐘有效，裝置授權 90 天。撤銷後立即停止使用。</p>
  {rooms.error||devices?.error?<p role="alert">裝置資料無法載入，暫不提供操作。</p>:<><PairForm classId={room!.id}/><h2>裝置紀錄</h2>{!devices?.data?.length?<p>尚無配對紀錄。</p>:<div className={styles.scroll} role="region" aria-label="白板裝置紀錄，可橫向捲動" tabIndex={0}><table className={styles.table}><thead><tr><th scope="col">名稱</th><th scope="col">狀態</th><th scope="col">操作</th></tr></thead><tbody>{devices?.data?.map(d=>{const expired=new Date(d.expires_at??d.code_expires_at).getTime()<=Date.now();return <tr key={d.id}><td>{d.name}</td><td>{d.revoked_at?'已撤銷':expired?'已到期':d.paired_at?'已配對':'等待配對'}</td><td>{!d.revoked_at&&<details className={styles.revoke}><summary>撤銷</summary><form action={revokeDisplay}><input type="hidden" name="classId" value={room!.id}/><input type="hidden" name="deviceId" value={d.id}/><label><input type="checkbox" name="confirm" value="yes" required/>確認撤銷 {d.name}</label><Submit>撤銷授權</Submit></form></details>}</td></tr>;})}</tbody></table></div>}</>}
  </details></main>;
 }
