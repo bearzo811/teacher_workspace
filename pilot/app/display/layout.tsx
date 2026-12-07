@@ -1,3 +1,4 @@
+import styles from './display.module.css';
 import {moduleEnabled} from '../../lib/modules';
 import {type ReactNode,type CSSProperties} from 'react';
 import {cookies} from 'next/headers';
@@ -21,5 +22,5 @@ export default async function DisplayLayout({children}:{children:ReactNode}){
  }
  if(settings.enabled_modules){const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(settings.enabled_modules,id);const allowed:Record<string,boolean>={'/display/contact-book':has('contact'),'/display/learning':has('passport')||has('reading'),'/display/lunch':has('duty')||has('routines'),'/display/students':has('rewards')||has('backpack'),'/display/debts':has('homework')||has('passport')||has('reading'),'/display/calendar':true};for(let index=items.length-1;index>=0;index--)if(allowed[items[index].href]===false)items.splice(index,1);}
  const keys:Record<string,string>={'/display/contact-book':'contact','/display/learning':'learning','/display/lunch':'lunch','/display/students':'students','/display/debts':'debts','/display/calendar':'calendar','/display/shop':'students','/display/backpack':'students'};
- return <div style={{'--pilot-display-scale':settings.base_font/22,height:'100dvh',display:'flex',flexDirection:'column',overflow:'hidden',fontSize:`${settings.base_font}px`} as CSSProperties}><div style={{flex:1,minHeight:0,overflow:'hidden'}}>{children}</div><DisplayNavigation items={items.filter(item=>settings.visible_sections.includes(keys[item.href]))}/></div>;
+ return <div className={styles.surface} style={{'--pilot-display-scale':settings.base_font/22,height:'100dvh',display:'flex',flexDirection:'column',overflow:'hidden',fontSize:`${settings.base_font}px`} as CSSProperties}><div style={{flex:1,minHeight:0,overflow:'hidden'}}>{children}</div><DisplayNavigation items={items.filter(item=>settings.visible_sections.includes(keys[item.href]))}/></div>;
 }
