@@ -5,7 +5,7 @@ import {testDatabase} from './helpers/database';
 import {adminPage,setupLabel} from '../lib/developer';
 import {welcomeStorageKey} from '../lib/onboarding';
 test('developer access is deny-by-default; scoped preview, archival reset, replay and restoration are atomic and idempotent',async()=>{
- const {db,login,teacher}=await testDatabase('0060'),admin=randomUUID(),owner=randomUUID(),other=randomUUID();
+ const {db,login,teacher}=await testDatabase('0061'),admin=randomUUID(),owner=randomUUID(),other=randomUUID();
  const query=async<T=unknown>(sql:string,args:unknown[]=[])=> (await db.query<{v:T}>(sql,args)).rows[0]?.v;
  try{
  await db.exec('alter table auth.users add column email text;alter table auth.users add column created_at timestamptz default now();alter table auth.users add column last_sign_in_at timestamptz;');
@@ -48,11 +48,16 @@ test('developer access is deny-by-default; scoped preview, archival reset, repla
  await db.exec('reset role');
  assert.equal((await db.query<{enabled:boolean}>('select enabled from pilot_routine_reward_settings where class_id=$1',[room])).rows[0].enabled,false);
  assert.equal((await db.query<{is_open:boolean}>('select is_open from pilot_shop_settings where class_id=$1',[room])).rows[0].is_open,false);
+ assert.equal((await db.query<{actor_id:string}>('select actor_id from pilot_shop_setting_history where class_id=$1 and version=2',[room])).rows[0].actor_id,owner,'class-owned history must not retain an administrator account FK');
  const device=(await db.query<{revoked_at:string;code_hash:null}>('select revoked_at,code_hash from pilot_display_devices where class_id=$1',[room])).rows[0];assert.ok(device.revoked_at);assert.equal(device.code_hash,null);
  await db.exec('reset role');assert.equal((await db.query('select * from auth.users where id=$1',[owner])).rows.length,1);assert.equal((await db.query('select * from pilot_private.developer_reset_plans where id=$1',[ready.id])).rows.length,1);
  await db.query('update pilot_private.developers set enabled=false where teacher_id=$1',[admin]);await login(admin);await assert.rejects(db.query('select list_pilot_developer_events()'),/denied/);
  await db.exec('reset role;set role anon');await assert.rejects(db.query('select list_pilot_developer_accounts()'),/permission denied/);
  await login(owner);await assert.rejects(db.query('select * from pilot_private.developer_reset_plans'),/permission denied/);
+ await login(admin);await db.query("select request_pilot_erasure(null,$1,'刪除帳號','虛構管理者刪除驗收')",[randomUUID()]);
+ await db.exec("reset role;create or replace function pilot_private.erasure_now() returns timestamptz language sql stable set search_path='' as $$select now()+interval '31 days'$$");
+ const purged=await query<any>('select pilot_private.purge_expired_erasure() v');assert.equal(purged.accounts,1);
+ assert.equal((await db.query('select * from pilot_classes where id=$1',[room])).rows.length,1,'administrator erasure must retain the other teacher class');
  }finally{await db.close()}
 });
 test('developer UI helpers preserve accurate setup semantics and class-scoped welcome revisions',()=>{
