@@ -12,8 +12,9 @@ async function teacher(){
 export async function createPairing(_state:PairingState,form:FormData):Promise<PairingState>{
  const client=await teacher(),name=String(form.get('name')??'').trim(),classId=String(form.get('classId')??'');
  if(!name||name.length>60||!/^[a-f0-9-]{36}$/i.test(classId))return {error:'請填寫有效的白板名稱。'};
- const result=await client.rpc('create_pilot_display_pairing',{target_class:classId,device_name:name});
- if(result.error||!/^[a-f0-9]{32}$/.test(result.data?.code??''))return {error:'未能建立配對碼，請確認未超過 5 台有效裝置或 200 筆歷史紀錄。'};
+ const short=process.env.PILOT_SHORT_PAIRING_ENABLED==='true';
+ const result=await client.rpc(short?'create_pilot_display_pairing_short':'create_pilot_display_pairing',{target_class:classId,device_name:name});
+ if(result.error||!(short?/^[0-9]{6}$/:/^[a-f0-9]{32}$/).test(result.data?.code??''))return {error:'未能建立配對碼，請確認未超過 5 台有效裝置或 200 筆歷史紀錄。'};
  // Preserve the one-time code in local action state; an immediate route refresh
  // can remount the form before the teacher has copied it. The page is dynamic.
  return {code:result.data.code,expires:result.data.expires_at};
