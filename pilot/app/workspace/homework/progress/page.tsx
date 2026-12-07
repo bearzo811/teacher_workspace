@@ -10,6 +10,7 @@ import {reviewWorkbookHomework} from "../review-action";
 import {HomeworkNavigation} from "../navigation";
 import styles from "../page.module.css";
 
+import ui from '../visual.module.css';
 export const dynamic="force-dynamic";
 export default async function Progress({searchParams}:{searchParams:Promise<{term?:string;book?:string;day?:string}>}){
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=="true")return LegacyProgress({searchParams});
@@ -31,11 +32,11 @@ export default async function Progress({searchParams}:{searchParams:Promise<{ter
  const unavailable=classError||terms?.error||books?.error||students?.error||assignments?.error||checkError||(assignments?.count??0)>1000;
 
 
- return <main className={styles.page}><header className={styles.header}><h1>作業檢核</h1><HomeworkNavigation current="workbook" day={today}/></header>
+ return <main className={`${styles.page} ${ui.visual}`}><header className={ui.heading}><h1>作業檢核</h1><HomeworkNavigation current="workbook" day={today}/></header>
  {unavailable?<p role="alert">無法完整載入進度，暫不顯示百分比。單本超過 1000 項時無法完整載入，請聯繫管理者。</p>:!enabled?<p>請先開啟聯絡簿與作業模組。</p>:<>
  <div className={styles.bookBar}><WorkbookSelect books={books?.data??[]} selected={book?.id??""}/><span className={styles.scope}>{term?.name??"尚無啟用學期"} · 全部作業</span></div>
  {selectionInvalid?<p role="alert">所選簿本無效或已停用，請重新選擇。</p>:!term||!book?<p>請先建立學期與簿本。</p>:<>
- <HomeworkReview key={`${classroom.id}:${term.id}:${book.id}`} classId={classroom.id} completion={{}} readOnly={!term.active||book.archived} assignments={items.map(item=>({...item,title:item.content,workbook:`${book.subject}／${book.name}`}))} students={roster} checks={checks.map(check=>({...check,status:validHomeworkStatus(check.status)?check.status:'missing'}))} save={reviewWorkbookHomework}/>
+ <HomeworkReview visual key={`${classroom.id}:${term.id}:${book.id}`} classId={classroom.id} completion={{}} readOnly={!term.active||book.archived} assignments={items.map(item=>({...item,title:item.content,workbook:`${book.subject}／${book.name}`}))} students={roster} checks={checks.map(check=>({...check,status:validHomeworkStatus(check.status)?check.status:'missing'}))} save={reviewWorkbookHomework}/>
 
  </>}
  </>}

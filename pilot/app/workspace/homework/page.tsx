@@ -10,6 +10,7 @@ import {HomeworkReview} from './review';
 import {reviewHomework} from './review-action';
 import styles from './page.module.css';
 import {HomeworkNavigation} from './navigation';
+import ui from './visual.module.css';
 export const dynamic="force-dynamic";
 export default async function Homework({searchParams}:{searchParams:Promise<{day?:string;notice?:string;error?:string}>}) {
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return LegacyHomework({searchParams});
@@ -28,12 +29,12 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  const unavailable=classError||assignments?.error||students?.error||books?.error||checkBatches.some(batch=>batch.error)||ids.length>1000;
  const statusMap=new Map(checkBatches.flatMap(batch=>batch.data??[]).map(check=>[`${check.assignment_id}:${check.student_id}`,check.status]));
  const status=(assignment:string,student:string):HomeworkStatus=>{const value=statusMap.get(`${assignment}:${student}`)??"missing";return validHomeworkStatus(value)?value:"missing";};
- return <main className={styles.page}>
-  <header className={styles.header}><h1>作業檢核</h1><HomeworkDate key={day} day={day}/><HomeworkNavigation current="daily" day={day>taipeiToday()?taipeiToday():day}/></header>
+ return <main className={`${styles.page} ${ui.visual}`}>
+  <header className={ui.heading}><h1>作業檢核</h1><HomeworkNavigation current="daily" day={day>taipeiToday()?taipeiToday():day}/><HomeworkDate key={day} day={day}/></header>
   {params.notice==="saved"&&<p role="status">狀態已儲存。</p>}{params.error&&<p role="alert">狀態未能儲存，請重新整理後確認作業、學生及模組仍可使用，再重試。</p>}
   {unavailable?<p role="alert">作業資料暫時無法載入，目前不顯示檢核表，避免誤判為未交。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。</p>:<>
    {!ids.length&&<p>此繳交日沒有應繳作業。請到<Link href="/workspace/contact-book">聯絡簿</Link>確認指派與繳交日期。</p>}
-   {!!ids.length&&<HomeworkReview key={`${classroom.id}:${day}`} classId={classroom.id} assignments={(assignments?.data??[]).map(item=>{const book=books?.data?.find(b=>b.id===item.workbook_id);return {...item,workbook:`${book?.subject??''}／${book?.name??'簿本'}`,title:`${book?.subject??''}／${book?.name??'簿本'} ${item.content}`};})} students={students?.data??[]} checks={ids.flatMap(assignment=>(students?.data??[]).map(student=>({assignment_id:assignment,student_id:student.id,status:status(assignment,student.id)})))} save={reviewHomework}/>}
+   {!!ids.length&&<HomeworkReview visual key={`${classroom.id}:${day}`} classId={classroom.id} assignments={(assignments?.data??[]).map(item=>{const book=books?.data?.find(b=>b.id===item.workbook_id);return {...item,workbook:`${book?.subject??''}／${book?.name??'簿本'}`,title:`${book?.subject??''}／${book?.name??'簿本'} ${item.content}`};})} students={students?.data??[]} checks={ids.flatMap(assignment=>(students?.data??[]).map(student=>({assignment_id:assignment,student_id:student.id,status:status(assignment,student.id)})))} save={reviewHomework}/>}
 
   </>}
  </main>;
