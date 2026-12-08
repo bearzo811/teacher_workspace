@@ -23,3 +23,16 @@ export async function completeRoutine(form:FormData){
  const result=await displayClient().rpc('complete_pilot_display_routine',{device_token:token,target_student:student,routine_key:task,request_key:request});
  revalidatePath('/display/contact-book');revalidatePath('/display/lunch');redirect(`${surface}?student=${student}&${result.error?'error=routine':`notice=routine&task=${task}`}`);
 }
+
+export type ContactCheckInput={kind:'routine'|'homework';student:string;target:string;request:string;day:string};
+export async function updateContactCheck(input:ContactCheckInput):Promise<{ok:true}|{ok:false;message:string}>{
+ const uuid=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
+ if(!input||!['routine','homework'].includes(input.kind)||!uuid(input.student)||!uuid(input.request)||input.kind==='homework'&&!uuid(input.target)||input.kind==='routine'&&!['morning_cleaning','contact_book_copied','summer_homework_submitted'].includes(input.target))return {ok:false,message:'資料不完整，請重新整理。'};
+ if(process.env.PILOT_DISPLAY_CONTACT_ENABLED!=='true'||process.env[input.kind==='homework'?'PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED':'PILOT_DISPLAY_ROUTINES_ENABLED']!=='true')return {ok:false,message:'目前未開放登記。'};
+ const token=(await cookies()).get(displayCookie)?.value;if(!token)return {ok:false,message:'請老師重新配對白板。'};
+ const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ if(input.day!==today)return {ok:false,message:'日期已更新，請重新整理。'};
+ const result=await displayClient().rpc(input.kind==='homework'?'submit_pilot_display_homework':'complete_pilot_display_routine',input.kind==='homework'?{device_token:token,target_student:input.student,target_assignment:input.target,request_key:input.request}:{device_token:token,target_student:input.student,routine_key:input.target,request_key:input.request});
+ if(result.error)return {ok:false,message:['23514','42501','40001','PT409'].includes(result.error.code??'')?'未能登記，請確認今天出席及應繳項目，或重新整理。':'尚未確認是否成功，請再點同一項重試。'};
+ return {ok:true};
+}

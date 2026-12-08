@@ -15,7 +15,7 @@ test('layout preview uses real contact and shop views but never offers an enable
    const writes=[...markup.matchAll(/<button\b[^>]*>/g)].map(m=>m[0]);
    // The shop's GET-only student picker is deliberately usable; all write forms use disabled Submit buttons.
    const actionForms=[...markup.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].filter(form=>form[1].includes('name="request"'));
-   assert.ok(actionForms.length>0);for(const form of actionForms)assert.match(form[1],/<button[^>]*disabled=""/);
+   const inlineWrites=[...markup.matchAll(/<button\b[^>]*data-display-write="true"[^>]*>/g)].map(m=>m[0]);assert.ok(actionForms.length+inlineWrites.length>0);for(const button of inlineWrites)assert.match(button,/disabled=""/);for(const form of actionForms)assert.match(form[1],/<button[^>]*disabled=""/);
    assert.ok(writes.length>0);
   }
  }finally{if(old===undefined)delete process.env.PILOT_DISPLAY_ROUTINES_ENABLED;else process.env.PILOT_DISPLAY_ROUTINES_ENABLED=old;if(hw===undefined)delete process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED;else process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED=hw;}

@@ -18,7 +18,7 @@ test('today homework counts only present students, pending counts handed, absent
 });
 test('learning is read-only even with previous completion flag; lunch uses reversible checkbox semantics',()=>{
  const html=renderToStaticMarkup(<LearningView canComplete student="a" data={{day:'2026-12-07',term:{id:'t',name:'學期',start_date:'2026-09-01',end_date:'2027-01-20',active:true},passport_enabled:true,reading_enabled:false,students,plans:[{id:'p',name:'護照',first_week:1,last_week:3}],passport_checks:[],months:[],reading_checks:[]}}/>);assert.doesNotMatch(html,/<form|<button/);
- const lunch=renderToStaticMarkup(<LunchView canComplete canToggle data={{day:'2026-12-07',school_day:true,duty_enabled:true,routines_enabled:true,students,jobs:[],checks:[{student_id:'a',task_key:'lunch_brushing',completed:true}],attendance:data.attendance}}/>);assert.match(lunch,/role="checkbox" aria-checked="true"/);assert.match(lunch,/按一下取消/);assert.match(lunch,/name="completed" value="false"/);assert.match(lunch,/請假/);
+ const lunch=renderToStaticMarkup(<LunchView canComplete canToggle data={{day:'2026-12-07',school_day:true,duty_enabled:true,routines_enabled:true,students,jobs:[],checks:[{student_id:'a',task_key:'lunch_brushing',completed:true}],attendance:data.attendance}}/>);assert.match(lunch,/role="checkbox" aria-checked="true"/);assert.match(lunch,/按一下取消/);assert.doesNotMatch(lunch,/<form/);assert.match(lunch,/請假/);
 });
 test('landing follows visible navigation, handles hidden contact and no available pages',()=>{
  const env={PILOT_DISPLAY_CONTACT_ENABLED:'true',PILOT_DISPLAY_LEARNING_ENABLED:'true',PILOT_DISPLAY_LUNCH_ENABLED:'true'};
