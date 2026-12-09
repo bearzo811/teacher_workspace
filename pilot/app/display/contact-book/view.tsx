@@ -1,3 +1,4 @@
+import {DisplaySeatDock} from '../seat-dock';
 import {ContactBoard} from './board';
 import React from 'react';
 import {displayText} from '../../../lib/display-settings';
@@ -22,6 +23,6 @@ export function ContactView({data,student,params={},coverResponse=null,preview=f
  </div>
  <ContactPersonal key={`${data.day}:${student??'all'}`} data={data} student={student} preview={preview} simulate={simulate} coverAutomatic={coverResponse?.data?.automatic} params={params} canUndo={process.env.PILOT_DISPLAY_CONTACT_UNDO_ENABLED==='true'} canRoutine={process.env.PILOT_DISPLAY_ROUTINES_ENABLED==='true'} canHomework={process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED==='true'}/>
  </section>
- <footer aria-label="選自己的座號" style={{flexShrink:0,display:'flex',alignItems:'center',gap:8,overflowX:'auto',overscrollBehavior:'contain'}}>{data.students.map(s=><Link key={s.id} prefetch={false} href={previewBase?`${previewBase}&student=${s.id===student?'none':s.id}`:s.id===student?'/display/contact-book':`/display/contact-book?student=${s.id}`}  aria-label={`${s.seat} 號 ${s.name}${s.id===student?'，再按取消':''}`} style={{background:s.id===student?'#fbbf24':'#1e293b',color:s.id===student?'#111827':'#fff',padding:'12px 18px',minWidth:24,textAlign:'center',flexShrink:0,borderRadius:10,textDecoration:'none',fontSize:displayText('clamp(24px,1.3vw,48px)')}}>{s.seat}</Link>)}</footer>
+ {data.students.length>0&&<DisplaySeatDock><footer aria-label="選自己的座號" style={{flexShrink:0,display:'flex',alignItems:'center',gap:8,overflowX:'auto',overscrollBehavior:'contain'}}>{data.students.map(s=><Link key={s.id} prefetch={false} href={previewBase?`${previewBase}&student=${s.id===student?'none':s.id}`:s.id===student?'/display/contact-book':`/display/contact-book?student=${s.id}`}  aria-label={`${s.seat} 號 ${s.name}${s.id===student?'，再按取消':''}`} style={{background:s.id===student?'#fbbf24':'#1e293b',color:s.id===student?'#111827':'#fff',padding:'12px 18px',minWidth:24,textAlign:'center',flexShrink:0,borderRadius:10,textDecoration:'none',fontSize:displayText('clamp(24px,1.3vw,48px)')}}>{s.seat}</Link>)}</footer></DisplaySeatDock>}
  </main>;
 }
