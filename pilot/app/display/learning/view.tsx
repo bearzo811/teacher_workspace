@@ -8,7 +8,7 @@ import {readingKinds,readingStatuses} from '../../../lib/reading';
 const pagerStyle={font:'inherit',color:'#eef5ff',background:'#1e293b',border:'1px solid #64748b',borderRadius:8,minHeight:56,padding:'10px 16px'};
 export type Snapshot={day:string;term:Term|null;passport_enabled:boolean;reading_enabled:boolean;reading_kinds?:string[];students:{id:string;seat:number;name:string}[];plans:{id:string;name:string;first_week:number;last_week:number}[];passport_checks:{passport_id:string;student_id:string;week:number;completed:boolean;missing_parent?:boolean}[];months:string[];reading_checks:{student_id:string;kind:string;month:string;status:string}[]};
 export function LearningView({data,student=null,requestedMode,requestedItem,message}:{data:Snapshot;student?:string|null;requestedMode?:string;requestedItem?:string;canComplete?:boolean;message?:string}){
- const [choice,setChoice]=useState(requestedItem),[rowPage,setRowPage]=useState(0),[columnPage,setColumnPage]=useState(0),[capacity,setCapacity]=useState({rows:35,columns:25});
+ const [choice,setChoice]=useState(requestedItem),[rowPage,setRowPage]=useState(0),[columnPage,setColumnPage]=useState(0),[capacity,setCapacity]=useState({rows:9,columns:25});
  const region=useRef<HTMLElement>(null);
  useEffect(()=>setChoice(requestedItem),[requestedItem,requestedMode,student]);
  const selected=data.students.find(s=>s.id===student),rows=useMemo(()=>selected?[selected]:data.students,[selected,data.students]);
@@ -23,7 +23,7 @@ export function LearningView({data,student=null,requestedMode,requestedItem,mess
  useEffect(()=>{setRowPage(0);setColumnPage(0);},[active?.id,student]);
  useLayoutEffect(()=>{const node=region.current;if(!node)return;function measure(){if(!node)return;const table=node.querySelector('table'),first=table?.querySelector('tbody tr'),head=table?.querySelector('thead'),name=first?.querySelector('th');if(!first||!head||!name)return;
  const rowHeight=first.getBoundingClientRect().height,headerHeight=head.getBoundingClientRect().height,font=parseFloat(getComputedStyle(first).fontSize),nameWidth=Math.max(parseFloat(getComputedStyle(name).minWidth)||0,...rows.map(s=>[...`${s.seat} ${s.name}`].reduce((width,char)=>width+(/[\u0000-\u007f]/.test(char)?.65:1)*font,24)));
- const columnWidth=Math.max(52,font*(plan?2.3:3.5)+24),next={rows:Math.max(1,Math.floor((node.clientHeight-headerHeight-4)/rowHeight)),columns:Math.max(1,Math.floor((node.clientWidth-nameWidth-4)/columnWidth))};
+ const columnWidth=Math.max(52,font*(plan?2.3:3.5)+24),next={rows:Math.max(1,Math.min(9,Math.floor((node.clientHeight-headerHeight-4)/rowHeight))),columns:Math.max(1,Math.floor((node.clientWidth-nameWidth-4)/columnWidth))};
  setCapacity(old=>old.rows===next.rows&&old.columns===next.columns?old:next);}
  const observer=new ResizeObserver(measure);observer.observe(node);measure();return()=>observer.disconnect();},[active?.id,rows,plan]);
  const cell={padding:'10px 12px',borderBottom:'1px solid #334155',textAlign:'center' as const,minWidth:displayText(52),boxSizing:'border-box' as const};
