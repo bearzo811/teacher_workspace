@@ -1,11 +1,29 @@
-"use client";
-import {displayText} from '../../lib/display-settings';
-
+'use client';
+import React,{useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {usePathname} from 'next/navigation';
+import {usePathname,useSearchParams} from 'next/navigation';
 import type {DisplayNavItem} from '../../lib/display-navigation';
+import styles from './navigation.module.css';
 export type {DisplayNavItem} from '../../lib/display-navigation';
+const previewViews:Record<string,string>={'/display/contact-book':'contact','/display/learning':'learning','/display/lunch':'lunch','/display/students':'students','/display/debts':'debts','/display/calendar':'calendar','/display/shop':'shop','/display/backpack':'backpack'};
 export function DisplayNavigation({items}:{items:DisplayNavItem[]}){
- const path=usePathname();if(path==='/display/pair'||!items.length)return null;
- return <nav aria-label="教室大屏分頁" style={{flexShrink:0,display:'flex',gap:10,flexWrap:'nowrap',alignItems:'center',padding:'12px 20px',background:'#030817',borderTop:'1px solid #334155'}}>{items.map(item=>{const selected=path===item.href||(item.href==='/display/students'&&['/display/shop','/display/backpack'].includes(path));return <Link key={item.href} href={item.href} aria-current={selected?'page':undefined} style={{padding:'12px 18px',borderRadius:10,border:'1px solid #475569',background:selected?'#0369a1':'#1e293b',color:'#f8fafc',fontSize:displayText('clamp(20px,1vw,36px)'),fontWeight:600,textDecoration:'none',flexShrink:0}}>{item.label}</Link>;})}{path==='/display/contact-book'||path==='/display/preview'?<div id="display-seat-dock" style={{flex:1,minWidth:0,overflow:'hidden'}}/>:null}</nav>;
+ const path=usePathname(),query=useSearchParams(),[open,setOpen]=useState(false),container=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),popup=useRef<HTMLDivElement>(null);
+ const preview=path==='/display/preview',requested=preview?query.get('view'):null;
+ const personalChild=['/display/shop','/display/backpack'].includes(path),hasPersonal=items.some(item=>item.href==='/display/students');
+ const activePath=personalChild&&hasPersonal?'/display/students':path;
+ const index=items.findIndex(item=>preview?previewViews[item.href]===(hasPersonal&&['shop','backpack'].includes(requested??'')?'students':requested):item.href===activePath),current=index>=0?index:0;
+ function href(item:DisplayNavItem){if(!preview)return item.href;const next=new URLSearchParams();next.set('view',previewViews[item.href]??'contact');for(const key of ['count','font'])if(query.get(key))next.set(key,query.get(key)!);next.set('mode','interactive');return `/display/preview?${next}`;}
+ useEffect(()=>setOpen(false),[path,requested]);
+ useEffect(()=>{if(!open)return;const dismiss=(event:PointerEvent)=>{if(!container.current?.contains(event.target as Node))setOpen(false);};document.addEventListener('pointerdown',dismiss);popup.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();return()=>document.removeEventListener('pointerdown',dismiss);},[open]);
+ if(path==='/display/pair'||!items.length)return null;
+ const previous=current-1,next=current+1;
+ return <nav className={styles.bar} aria-label="教室大屏分頁">
+ <div ref={container} className={styles.switcher} onKeyDown={e=>{if(e.key==='Escape'&&open){e.preventDefault();setOpen(false);trigger.current?.focus();}}}>
+ {previous>=0?<Link className={styles.arrow} href={href(items[previous])} aria-label={`上一個功能：${items[previous].label}`}>‹</Link>:<button className={styles.arrow} disabled aria-label="已是第一個功能">‹</button>}
+ <button ref={trigger} type="button" className={styles.current} aria-expanded={open} aria-controls="display-page-choices" onClick={()=>setOpen(v=>!v)}>{items[current].label}<span aria-hidden="true">▾</span></button>
+ {next<items.length?<Link className={styles.arrow} href={href(items[next])} aria-label={`下一個功能：${items[next].label}`}>›</Link>:<button className={styles.arrow} disabled aria-label="已是最後一個功能">›</button>}
+ {open&&<div ref={popup} id="display-page-choices" className={styles.choices} role="group" aria-label="選擇大屏功能">{items.map((item,i)=><Link key={item.href} href={href(item)} aria-current={i===current?'page':undefined} onClick={()=>{setOpen(false);trigger.current?.focus();}}>{item.label}</Link>)}</div>}
+ </div>
+ {(path==='/display/contact-book'||preview)&&<div id="display-seat-dock" className={styles.seats}/>}
+ </nav>;
 }

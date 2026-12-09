@@ -52,4 +52,4 @@
 
 .surface :global(.contactRoutines button){display:flex;align-items:center;gap:calc(12 * var(--contact-unit))}.surface :global(.contactTick){display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:calc(32 * var(--contact-unit));height:calc(32 * var(--contact-unit));border:1px solid #64748b;border-radius:6px;font-size:.9em}.surface :global(.contactDone .contactTick){background:#34d399;border-color:#6ee7b7;color:#082f24}
 
-.surface :global(#display-seat-dock:empty){display:none}.surface :global(nav[aria-label="教室大屏分頁"]){overflow-x:auto;overscroll-behavior:contain}.surface :global(#display-seat-dock:not(:empty)){min-width:80px;flex-shrink:1;border-left:1px solid #475569;padding-left:12px}
+.surface :global(#display-seat-dock:empty){display:none}
