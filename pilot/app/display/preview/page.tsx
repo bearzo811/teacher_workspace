@@ -22,7 +22,7 @@ import DisplayLoading from '../loading';
 import WorkspaceLoading from '../../workspace/loading';
 export const dynamic='force-dynamic';
 // Pure visual fixtures only. This route never reads or writes any database.
-export default async function Preview({searchParams}:{searchParams:Promise<{count?:string;view?:string;mode?:string;font?:string}>}){
+export default async function Preview({searchParams}:{searchParams:Promise<{count?:string;view?:string;mode?:string;font?:string;student?:string}>}){
  if(process.env.NODE_ENV!=='development')notFound();
  const params=await searchParams,count=['1','9','20','35'].includes(params.count??'')?Number(params.count):9;
  const font=['16','22','32'].includes(params.font??'')?Number(params.font):22;
@@ -34,7 +34,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  if(params.view==='contact'){
   const works=Array.from({length:18},(_,i)=>({id:`work-${i}`,name:'數學習作',content:`虛構作業 ${i+1}，請完成指定頁數及訂正。`,contact_day:'2026-11-20',due_day:'2026-11-23'}));
   const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};
-  return wrap(<ContactView preview simulate={params.mode==='interactive'} data={data} student={['selected','interactive'].includes(params.mode??'')?students[0].id:null}/>);
+  return wrap(<ContactView preview simulate={params.mode==='interactive'} data={data} previewBase={`/display/preview?view=contact&font=${font}&count=${count}&mode=interactive`} student={params.student==='none'?null:students.find(s=>s.id===params.student)?.id??(['selected','interactive'].includes(params.mode??'')?students[0].id:null)}/>);
  }
  if(params.view==='backpack')return wrap(<BackpackView preview student={students[0].id} data={{enabled:true,students,total:12,rewards:Array.from({length:12},(_,i)=>({id:`reward-${i}`,item_name:`虛構獎品 ${i+1}`,item_icon:'🎁',description:'一份永久獎品，選擇後可提出使用申請。',status:i%3===0?'requested':'available',version:1}))}}/>);
  if(params.view==='shop'){

@@ -12,8 +12,8 @@ const data:ContactSnapshot={day:'2026-12-07',week:15,class_name:'測試',school_
 test('today homework counts only present students, pending counts handed, absent student has no write form',()=>{
  const old=process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED;process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED='true';
  try{
- const overview=renderToStaticMarkup(<ContactView data={data} student={null}/>);assert.match(overview,/全班已交/);assert.match(overview,/1／1/);assert.doesNotMatch(overview,/未交：請假同學/);
- const selected=renderToStaticMarkup(<ContactView data={data} student="b"/>);assert.match(selected,/今天請假/);assert.doesNotMatch(selected,/<form/);assert.doesNotMatch(selected,/白板首頁/);
+ const overview=renderToStaticMarkup(<ContactView data={data} student={null}/>);assert.match(overview,/全班已交/);assert.match(overview,/1／1/);assert.doesNotMatch(overview,/未交：請假同學/);assert.doesNotMatch(overview,/aria-label="個人完成與繳交"/);
+ const selected=renderToStaticMarkup(<ContactView data={data} student="b"/>);assert.match(selected,/今天請假/);assert.doesNotMatch(selected,/aria-label="今日全班進度"/);assert.doesNotMatch(selected,/<form/);assert.doesNotMatch(selected,/白板首頁/);
  }finally{if(old===undefined)delete process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED;else process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED=old;}
 });
 test('learning is read-only even with previous completion flag; lunch uses reversible checkbox semantics',()=>{
