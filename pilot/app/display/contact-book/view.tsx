@@ -1,3 +1,4 @@
+import {ContactBoard} from './board';
 import React from 'react';
 import {displayText} from '../../../lib/display-settings';
 import Link from 'next/link';
@@ -10,16 +11,16 @@ export function ContactView({data,student,params={},coverResponse=null,preview=f
  const absent=(id:string)=>data.attendance.some(a=>a.student_id===id&&a.absent);
  const panel={border:'1px solid #475569',borderRadius:12,padding:'clamp(12px,1vw,24px)',background:'#111e33',minHeight:0,minWidth:0,overflowWrap:'anywhere' as const};
  const scroll={minHeight:0,overflowY:'auto' as const,overscrollBehavior:'contain' as const};
- return <main style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:displayText('clamp(18px,1vw,36px)')}}>
+ return <main style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:displayText('clamp(22px,1.45vw,56px)')}}>
  <section className="contactColumns">
  <div style={{minHeight:0,display:'flex',flexDirection:'column',gap:12}}>
  <article style={{...panel,background:'#123f30',border:'5px solid #80501f',flex:1,display:'flex',flexDirection:'column'}}>
  <h1 style={{fontSize:displayText('clamp(22px,1.5vw,48px)'),margin:'0 0 12px',flexShrink:0,display:'flex',justifyContent:'space-between',gap:12}}><span>{data.day}</span><span>{data.week?`第 ${data.week} 週`:data.return_label??''}</span></h1>
- <div style={{...scroll,flex:1}}>{!(data.contact_enabled??data.homework_enabled)?<p>本班未使用聯絡簿。</p>:<>{!data.contact_exists&&!data.assigned.length&&<p>尚未填寫</p>}<ol style={{paddingLeft:'1.6em',margin:'8px 0',lineHeight:1.6}}>{data.assigned.map(a=><li key={a.id} style={{marginBottom:8}}>{a.name} {a.content}</li>)}</ol><p style={{whiteSpace:'pre-wrap',lineHeight:1.6}}>{data.notes}</p></>}</div></article>
+ <ContactBoard works={data.assigned} notes={data.notes} enabled={data.contact_enabled??data.homework_enabled} exists={data.contact_exists}/></article>
  {(coverResponse?.error||coverResponse?.data)&&<div style={{...scroll,maxHeight:'32%',flexShrink:0}}>{coverResponse.error?<p role="alert">代班資料暫時無法載入。</p>:<SubstitutePanel preview={preview} data={coverResponse.data!} student={student} absent={!!student&&absent(student)}/>}</div>}
  </div>
  <ContactPersonal key={`${data.day}:${student??'all'}`} data={data} student={student} preview={preview} simulate={simulate} coverAutomatic={coverResponse?.data?.automatic} params={params} canUndo={process.env.PILOT_DISPLAY_CONTACT_UNDO_ENABLED==='true'} canRoutine={process.env.PILOT_DISPLAY_ROUTINES_ENABLED==='true'} canHomework={process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED==='true'}/>
  </section>
- <footer aria-label="選自己的座號" style={{flexShrink:0,display:'flex',alignItems:'center',gap:8,overflowX:'auto',overscrollBehavior:'contain'}}>{data.students.map(s=><Link key={s.id} prefetch={false} href={s.id===student?'/display/contact-book':`/display/contact-book?student=${s.id}`} aria-label={`${s.seat} 號 ${s.name}${s.id===student?'，再按取消':''}`} style={{background:s.id===student?'#fbbf24':'#1e293b',color:s.id===student?'#111827':'#fff',padding:'12px 18px',minWidth:24,textAlign:'center',flexShrink:0,borderRadius:10,textDecoration:'none',fontSize:displayText(24)}}>{s.seat}</Link>)}</footer>
+ <footer aria-label="選自己的座號" style={{flexShrink:0,display:'flex',alignItems:'center',gap:8,overflowX:'auto',overscrollBehavior:'contain'}}>{data.students.map(s=><Link key={s.id} prefetch={false} href={s.id===student?'/display/contact-book':`/display/contact-book?student=${s.id}`} aria-label={`${s.seat} 號 ${s.name}${s.id===student?'，再按取消':''}`} style={{background:s.id===student?'#fbbf24':'#1e293b',color:s.id===student?'#111827':'#fff',padding:'12px 18px',minWidth:24,textAlign:'center',flexShrink:0,borderRadius:10,textDecoration:'none',fontSize:displayText('clamp(24px,1.3vw,48px)')}}>{s.seat}</Link>)}</footer>
  </main>;
 }

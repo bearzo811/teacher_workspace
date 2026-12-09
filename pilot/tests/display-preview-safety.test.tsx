@@ -18,10 +18,22 @@ test('layout preview uses real contact and shop views but never offers an enable
   const shop:ShopSnapshot={class_name:'虛構',enabled:true,students,products:[{id:'item',name:'虛構商品',icon:'禮',description:'',price:2,min_level:1,stock:1,offer_version:1}],eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:8,level:1,homework:0,passports:0,reading:0}};
   for(const markup of [renderToStaticMarkup(<ContactView preview data={contact} student="fixture"/>),renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><ShopView preview data={shop} student="fixture"/></AppRouterContext.Provider>)]){
    const writes=[...markup.matchAll(/<button\b[^>]*>/g)].map(m=>m[0]);
-   // The shop's GET-only student picker is deliberately usable; all write forms use disabled Submit buttons.
+   // Navigation/selection remain usable; shop writes are not mounted until an explicit item selection.
    const actionForms=[...markup.matchAll(/<form\b[^>]*>([\s\S]*?)<\/form>/g)].filter(form=>form[1].includes('name="request"'));
-   const inlineWrites=[...markup.matchAll(/<button\b[^>]*data-display-write="true"[^>]*>/g)].map(m=>m[0]);assert.ok(actionForms.length+inlineWrites.length>0);for(const button of inlineWrites)assert.match(button,/disabled=""/);for(const form of actionForms)assert.match(form[1],/<button[^>]*disabled=""/);
+   const inlineWrites=[...markup.matchAll(/<button\b[^>]*data-display-write="true"[^>]*>/g)].map(m=>m[0]);if(markup.includes('下方物品操作區')){assert.equal(actionForms.length+inlineWrites.length,0);assert.ok(markup.includes('虛構商品'));}else assert.ok(actionForms.length+inlineWrites.length>0);for(const button of inlineWrites)assert.match(button,/disabled=""/);for(const form of actionForms)assert.match(form[1],/<button[^>]*disabled=""/);
    assert.ok(writes.length>0);
   }
  }finally{if(old===undefined)delete process.env.PILOT_DISPLAY_ROUTINES_ENABLED;else process.env.PILOT_DISPLAY_ROUTINES_ENABLED=old;if(hw===undefined)delete process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED;else process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED=hw;}
+});
+
+test('personal shop hides higher-level offers without changing remaining offer order or adding another student picker',()=>{
+ const students=[{id:'fixture',seat:1,name:'虛構學生'}];
+ const products=[1,5,2].map((level,i)=>({id:`item-${i}`,name:`商品${i}`,icon:'',description:'',price:10,min_level:level,stock:1,offer_version:1}));
+ const data:ShopSnapshot={class_name:'虛構',enabled:true,students,products,eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:2,homework:0,passports:0,reading:0}};
+ const markup=renderToStaticMarkup(<ShopView preview data={data} student="fixture"/>);
+ assert.ok(markup.includes('商品0')&&markup.includes('商品2'));
+ assert.ok(!markup.includes('商品1'));
+ assert.ok(markup.indexOf('商品0')<markup.indexOf('商品2'));
+ assert.ok(!markup.includes('選自己的座號'));
+ assert.equal(data.products.length,3);
 });

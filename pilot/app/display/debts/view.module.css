@@ -1,10 +1,10 @@
 .heading{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
 .card{gap:4px}
-.name{font-size:calc(clamp(20px,1.2vw,44px) * var(--pilot-display-scale,1));margin:0;line-height:1.15}
+.name{font-size:calc(clamp(22px,1.45vw,56px) * var(--pilot-display-scale,1));margin:0;line-height:1.15}
 .meta{font-size:calc(clamp(13px,.7vw,26px) * var(--pilot-display-scale,1))}
 .content{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;scroll-padding:4px}
 .status{flex-shrink:0;margin:0;line-height:1.2;font-size:calc(clamp(15px,.85vw,30px) * var(--pilot-display-scale,1))}
-.priority{flex-shrink:0;font-size:calc(clamp(22px,1.5vw,56px) * var(--pilot-display-scale,1));font-weight:700;margin:0;line-height:1.25}
+.priority{flex-shrink:0;font-size:calc(clamp(26px,1.9vw,72px) * var(--pilot-display-scale,1));font-weight:700;margin:0;line-height:1.25}
 .next{flex-shrink:0;margin:0;padding:0 0 0 1.4em;border-top:1px solid #34465d;color:#c0cee0;font-size:calc(clamp(15px,.85vw,30px) * var(--pilot-display-scale,1));line-height:1.35}
 /* Keep nine board cards while reserving room for the complete priority item. */
 @media(min-width:651px) and (max-height:850px){
@@ -15,3 +15,7 @@
 .next{font-size:min(calc(14px * var(--pilot-display-scale,1)),16px)}
 .card .meta{font-size:min(calc(13px * var(--pilot-display-scale,1)),14px)}
 }
+
+.priority{line-height:1.15}.next{line-height:1.2}.content{gap:2px}.more{display:none}
+@media(min-width:651px) and (max-height:1200px){.next{display:none}.more{display:block;font-size:18px;flex-shrink:0}.more summary{min-height:44px;display:flex;align-items:center;color:#b8dfff;cursor:pointer}.more[open]{position:absolute;inset:8px;z-index:2;background:#111e33;border:1px solid #7dd3fc;border-radius:8px;padding:12px;overflow:auto}.more ol{padding-left:1.3em;line-height:1.5}.card{position:relative}}
+@media(min-width:651px) and (min-height:851px) and (max-height:1200px){.priority{font-size:calc(clamp(26px,1.45vw,40px) * var(--pilot-display-scale,1));line-height:1.1}}

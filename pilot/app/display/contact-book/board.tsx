@@ -1,0 +1,8 @@
+'use client';
+import React,{useEffect,useRef,useState} from 'react';
+export function ContactBoard({works,notes,enabled,exists}:{works:{id:string;name:string;content:string}[];notes:string;enabled:boolean;exists:boolean}){
+ const ref=useRef<HTMLDivElement>(null),[capacity,setCapacity]=useState(4),[page,setPage]=useState(0);
+ useEffect(()=>{const node=ref.current;if(!node)return;const observer=new ResizeObserver(()=>{const font=parseFloat(getComputedStyle(node).fontSize);setCapacity(Math.max(1,Math.min(10,Math.floor(node.clientHeight/(font*4.5)))));});observer.observe(node);return()=>observer.disconnect();},[]);
+ const entries=[...works.map((w,i)=>({id:w.id,text:`${i+1}. ${w.name} ${w.content}`})),...notes.split('\n').filter(Boolean).map((text,i)=>({id:`note-${i}`,text}))],pages=Math.max(1,Math.ceil(entries.length/capacity)),safe=Math.min(page,pages-1);
+ return <><div ref={ref} style={{flex:1,minHeight:0,overflow:'auto',overscrollBehavior:'contain'}} tabIndex={0} aria-label="本頁聯絡事項">{!enabled?<p>本班未使用聯絡簿。</p>:!exists&&!entries.length?<p>尚未填寫</p>:entries.slice(safe*capacity,safe*capacity+capacity).map(e=><p key={e.id} style={{margin:'0 0 .6em',whiteSpace:'pre-wrap',lineHeight:1.5,overflowWrap:'anywhere'}}>{e.text}</p>)}</div>{enabled&&pages>1&&<nav aria-label="聯絡事項分頁" style={{flexShrink:0,display:'flex',justifyContent:'center',alignItems:'center',gap:16,marginTop:8}}><button type="button" disabled={safe===0} onClick={()=>setPage(safe-1)} style={{font:'inherit',minHeight:56,padding:'8px 20px'}}>上一頁</button><span>{safe+1} / {pages}</span><button type="button" disabled={safe===pages-1} onClick={()=>setPage(safe+1)} style={{font:'inherit',minHeight:56,padding:'8px 20px'}}>下一頁</button></nav>}</>;
+}

@@ -1,3 +1,4 @@
+import {BackpackView} from '../backpack/view';
 import {CommercePreview} from './commerce';
 import {ContactView,type ContactSnapshot} from '../contact-book/view';
 import {ShopView,type ShopSnapshot} from '../shop/view';
@@ -26,7 +27,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  const params=await searchParams,count=['1','9','20','35'].includes(params.count??'')?Number(params.count):9;
  const font=['16','22','32'].includes(params.font??'')?Number(params.font):22;
  if(params.view==='commerce')return <CommercePreview/>;
- const wrap=(node:ReactNode)=><div style={{height:'100%','--pilot-display-scale':font/22} as CSSProperties}>{node}</div>;
+ const wrap=(node:ReactNode)=><div data-preview-font={font} style={{height:'100%','--pilot-display-scale':font/22} as CSSProperties}>{node}</div>;
  if(params.view==='loading')return params.mode==='workspace'?<div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><WorkspaceLoading/></div>:<DisplayLoading/>;
  if(params.view==='class-state')return <div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><ClassStateView preview room={params.mode==='paused'?undefined:{id:'00000000-0000-4000-8000-000000000001',name:'示範使用中班級'}} records={[{id:'00000000-0000-4000-8000-000000000002',name:'示範已暫停班級',paused_at:'2026-11-26T05:00:00Z'}]}/></div>;
  const students=Array.from({length:count},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,seat:i+1,name:`虛構學生${String(i+1).padStart(2,'0')}`}));
@@ -35,8 +36,9 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
   const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};
   return wrap(<ContactView preview simulate={params.mode==='interactive'} data={data} student={['selected','interactive'].includes(params.mode??'')?students[0].id:null}/>);
  }
+ if(params.view==='backpack')return wrap(<BackpackView preview student={students[0].id} data={{enabled:true,students,total:12,rewards:Array.from({length:12},(_,i)=>({id:`reward-${i}`,item_name:`虛構獎品 ${i+1}`,item_icon:'🎁',description:'一份永久獎品，選擇後可提出使用申請。',status:i%3===0?'requested':'available',version:1}))}}/>);
  if(params.view==='shop'){
-  const data:ShopSnapshot={class_name:'虛構預覽',enabled:true,students,products:Array.from({length:15},(_,i)=>({id:`item-${i}`,name:`虛構獎品 ${i+1}`,icon:'🎁',description:'可使用一次的班級獎勵，文字換行與商品卡片驗收。',price:10+i,min_level:1,stock:3,offer_version:1})),eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:3,homework:0,passports:0,reading:0}};
+  const data:ShopSnapshot={class_name:'虛構預覽',enabled:true,students,products:Array.from({length:15},(_,i)=>({id:`item-${i}`,name:`虛構獎品 ${i+1}`,icon:'🎁',description:'可使用一次的班級獎勵，文字換行與商品卡片驗收。',price:10+i,min_level:i%5+1,stock:3,offer_version:1})),eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:3,homework:0,passports:0,reading:0}};
   return wrap(<ShopView preview data={data} student={students[0].id}/>);
  }
  if(params.view==='export'){const fixture=exportFixture(count);return <main style={{height:'100%',overflow:'auto',padding:24,boxSizing:'border-box',background:'#fff',color:'#111827',lineHeight:1.8}}><h1>匯出檔檢查（虛構預覽）</h1><p>此頁不讀寫資料庫。</p><FileCheck classId={fixture.classId} receipts={[fixture.envelope]}/></main>;}

@@ -7,7 +7,7 @@ export function displayNavigationItems(env:Record<string,string|undefined>,setti
  if(on('PILOT_DISPLAY_CONTACT_ENABLED'))items.push({href:'/display/contact-book',label:'聯絡簿'});
  if(on('PILOT_DISPLAY_LEARNING_ENABLED'))items.push({href:'/display/learning',label:'護照與閱讀'});
  if(on('PILOT_DISPLAY_LUNCH_ENABLED'))items.push({href:'/display/lunch',label:'午餐'});
- if(on('PILOT_DISPLAY_OVERVIEWS_ENABLED'))items.push({href:'/display/students',label:'學生資訊'},{href:'/display/debts',label:'待完成作業'},{href:'/display/calendar',label:'行事曆'});
+ if(on('PILOT_DISPLAY_OVERVIEWS_ENABLED'))items.push({href:'/display/students',label:'個人資訊'},{href:'/display/debts',label:'待完成作業'},{href:'/display/calendar',label:'行事曆'});
  if(!items.some(item=>item.href==='/display/students')){
   if(on('PILOT_DISPLAY_SHOP_ENABLED'))items.push({href:'/display/shop',label:'商店'});
   if(on('PILOT_DISPLAY_BACKPACK_ENABLED'))items.push({href:'/display/backpack',label:'背包'});
