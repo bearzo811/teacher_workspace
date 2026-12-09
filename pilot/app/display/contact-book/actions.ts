@@ -25,6 +25,16 @@ export async function completeRoutine(form:FormData){
 }
 
 export type ContactCheckInput={kind:'routine'|'homework';student:string;target:string;request:string;day:string};
+// Each item retains its original idempotency key. A partial result is never reported as all saved.
+export async function updateContactChecks(inputs:ContactCheckInput[]):Promise<{target:string;ok:boolean;message?:string}[]>{
+ if(!Array.isArray(inputs)||!inputs.length||inputs.length>100||inputs.some(i=>!i||i.kind!=='homework'||i.student!==inputs[0].student||i.day!==inputs[0].day)||new Set(inputs.map(i=>i.target)).size!==inputs.length)return [{target:'',ok:false,message:'項目不完整，請重新整理。'}];
+ const results=[];
+ for(const input of inputs){
+  try{const result=await updateContactCheck(input);results.push({target:input.target,...result});}
+  catch{results.push({target:input.target,ok:false,message:'尚未確認是否成功，請重試。'});break;}
+ }
+ return results;
+}
 export async function updateContactCheck(input:ContactCheckInput):Promise<{ok:true}|{ok:false;message:string}>{
  const uuid=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
  if(!input||!['routine','homework'].includes(input.kind)||!uuid(input.student)||!uuid(input.request)||input.kind==='homework'&&!uuid(input.target)||input.kind==='routine'&&!['morning_cleaning','contact_book_copied','summer_homework_submitted'].includes(input.target))return {ok:false,message:'資料不完整，請重新整理。'};

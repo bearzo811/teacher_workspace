@@ -31,7 +31,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  if(params.view==='contact'){
   const works=Array.from({length:18},(_,i)=>({id:`work-${i}`,name:'數學習作',content:`虛構作業 ${i+1}，請完成指定頁數及訂正。`,contact_day:'2026-11-20',due_day:'2026-11-23'}));
   const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};
-  return wrap(<ContactView preview data={data} student={params.mode==='selected'?students[0].id:null}/>);
+  return wrap(<ContactView preview simulate={params.mode==='interactive'} data={data} student={['selected','interactive'].includes(params.mode??'')?students[0].id:null}/>);
  }
  if(params.view==='shop'){
   const data:ShopSnapshot={class_name:'虛構預覽',enabled:true,students,products:Array.from({length:15},(_,i)=>({id:`item-${i}`,name:`虛構獎品 ${i+1}`,icon:'🎁',description:'可使用一次的班級獎勵，文字換行與商品卡片驗收。',price:10+i,min_level:1,stock:3,offer_version:1})),eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:3,homework:0,passports:0,reading:0}};
