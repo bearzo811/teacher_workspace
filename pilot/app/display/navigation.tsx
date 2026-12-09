@@ -16,12 +16,12 @@ export function DisplayNavigation({items}:{items:DisplayNavItem[]}){
  useEffect(()=>setOpen(false),[path,requested]);
  useEffect(()=>{if(!open)return;const dismiss=(event:PointerEvent)=>{if(!container.current?.contains(event.target as Node))setOpen(false);};document.addEventListener('pointerdown',dismiss);popup.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();return()=>document.removeEventListener('pointerdown',dismiss);},[open]);
  if(path==='/display/pair'||!items.length)return null;
- const previous=current-1,next=current+1;
+ const previous=(current-1+items.length)%items.length,next=(current+1)%items.length;
  return <nav className={styles.bar} aria-label="教室大屏分頁">
  <div ref={container} className={styles.switcher} onKeyDown={e=>{if(e.key==='Escape'&&open){e.preventDefault();setOpen(false);trigger.current?.focus();}}}>
- {previous>=0?<Link className={styles.arrow} href={href(items[previous])} aria-label={`上一個功能：${items[previous].label}`}>‹</Link>:<button className={styles.arrow} disabled aria-label="已是第一個功能">‹</button>}
- <button ref={trigger} type="button" className={styles.current} aria-expanded={open} aria-controls="display-page-choices" onClick={()=>setOpen(v=>!v)}>{items[current].label}<span aria-hidden="true">▾</span></button>
- {next<items.length?<Link className={styles.arrow} href={href(items[next])} aria-label={`下一個功能：${items[next].label}`}>›</Link>:<button className={styles.arrow} disabled aria-label="已是最後一個功能">›</button>}
+ {items.length>1?<Link className={styles.arrow} href={href(items[previous])} aria-label={`上一個功能：${items[previous].label}`}>‹</Link>:<button className={styles.arrow} disabled aria-label="只有一個功能">‹</button>}
+ <button ref={trigger} type="button" className={styles.current} aria-expanded={open} aria-controls="display-page-choices" onClick={()=>setOpen(v=>!v)}><span className={styles.label}>{items[current].label}</span><span aria-hidden="true">▾</span></button>
+ {items.length>1?<Link className={styles.arrow} href={href(items[next])} aria-label={`下一個功能：${items[next].label}`}>›</Link>:<button className={styles.arrow} disabled aria-label="只有一個功能">›</button>}
  {open&&<div ref={popup} id="display-page-choices" className={styles.choices} role="group" aria-label="選擇大屏功能">{items.map((item,i)=><Link key={item.href} href={href(item)} aria-current={i===current?'page':undefined} onClick={()=>{setOpen(false);trigger.current?.focus();}}>{item.label}</Link>)}</div>}
  </div>
  {(path==='/display/contact-book'||preview)&&<div id="display-seat-dock" className={styles.seats}/>}
