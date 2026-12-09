@@ -10,11 +10,11 @@
 .surface :global(.contactColumns){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,1vw,28px);flex:1;min-height:0}
 .surface :global(.contactRight){min-height:0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .surface :global(.contactRight h2){font-size:calc(clamp(20px,1.3vw,46px) * var(--pilot-display-scale,1));line-height:1.2;margin:0}
-.surface :global(.contactProgress){flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:contain;font-size:calc(clamp(16px,.9vw,32px) * var(--pilot-display-scale,1))}
-.surface :global(.contactProgress article){display:flex;flex-direction:column;flex:1;min-height:0;padding:4px 0;border-bottom:1px solid #34465d}
+.surface :global(.contactProgress){flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;font-size:calc(clamp(16px,.9vw,32px) * var(--pilot-display-scale,1))}
+.surface :global(.contactProgress article){display:flex;flex-direction:column;flex:1 0 auto;min-height:min-content;padding:4px 0;border-bottom:1px solid #34465d}
 .surface :global(.contactProgress header){display:flex;justify-content:space-between;align-items:center;gap:12px;line-height:1.15}
 .surface :global(.contactProgress strong){color:#8ee0be;font-variant-numeric:tabular-nums;font-size:1.2em}
-.surface :global(.contactProgress p){margin:5px 0 0;color:#f0b1b9;min-height:1.25em;overflow-y:auto;overscroll-behavior:contain;font-size:.85em;line-height:1.25;overflow-wrap:anywhere}
+.surface :global(.contactProgress p){margin:5px 0 0;color:#f0b1b9;min-height:2.5em;flex-shrink:0;font-size:.85em;line-height:1.25;overflow-wrap:anywhere}
 .surface :global(.contactTrack){height:5px;background:#253950;margin-top:6px;overflow:hidden;border-radius:3px}
 .surface :global(.contactTrack span){display:block;height:100%;background:#46c19b}
 .surface :global(.contactPersonal){flex:0 1 auto;max-height:62%;min-height:0;display:flex;flex-direction:column;gap:10px;border-top:1px solid #56738e;padding-top:12px;overflow-y:auto;overscroll-behavior:contain}
@@ -40,10 +40,16 @@
 .surface :global(.contactPersonal){font-size:18px;gap:8px}
 .surface :global(.contactRight h2){font-size:22px}
 .surface :global(.contactProgress){font-size:18px}
+.surface :global(.contactProgress article){padding:0}
+.surface :global(.contactProgress p){margin-top:3px}
+.surface :global(.contactTrack){margin-top:4px}
 .surface :global(.contactPersonal .contactAll){font-size:24px}
-.surface :global(.contactRoutines button){font-size:20px}
+.surface :global(.contactRoutines button){font-size:20px;min-height:56px}
+.surface :global(.contactPersonal .contactAll){min-height:72px}
+.surface :global(.contactRight){gap:10px}
 }
-.surface :global(.contactProgress article){overflow:hidden}
+/* Preserve complete name lines; constrained summaries scroll instead of clipping text. */
+.surface :global(.contactProgress article){overflow:visible}
 .surface :global(.contactWorkRow){display:flex;flex-direction:column;gap:4px;min-width:0}
 .surface :global(.contactWorkRow label){flex:1}
 .surface :global(.contactWorkRow button){align-self:flex-end;min-height:44px;padding:6px 10px;font-size:.8em}
