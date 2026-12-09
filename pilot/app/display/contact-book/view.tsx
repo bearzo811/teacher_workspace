@@ -10,13 +10,13 @@ export type ContactParams={student?:string;notice?:string;error?:string;assignme
 export function ContactView({data,student,params={},coverResponse=null,preview=false,simulate=false,previewBase}:{data:ContactSnapshot;student:string|null;params?:ContactParams;coverResponse?:{error:unknown;data:SubstituteSnapshot|null}|null;preview?:boolean;simulate?:boolean;previewBase?:string}){
  const date=new Date(data.day+'T00:00:00Z'),dayLabel=`${date.getUTCFullYear()}/${date.getUTCMonth()+1}/${date.getUTCDate()}（${'日一二三四五六'[date.getUTCDay()]}）`;
  const absent=(id:string)=>data.attendance.some(a=>a.student_id===id&&a.absent);
- const panel={border:'1px solid #475569',borderRadius:12,padding:'clamp(12px,1vw,24px)',background:'#111e33',minHeight:0,minWidth:0,overflowWrap:'anywhere' as const};
+ const panel={border:'1px solid #475569',borderRadius:12,background:'#111e33',minHeight:0,minWidth:0,overflowWrap:'anywhere' as const};
  const scroll={minHeight:0,overflowY:'auto' as const,overscrollBehavior:'contain' as const};
- return <main style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:displayText('clamp(22px,1.45vw,56px)')}}>
+ return <main className="contactPage" style={{height:'100%',boxSizing:'border-box',padding:'clamp(12px,1vw,24px)',display:'flex',flexDirection:'column',gap:12,background:'#071020',color:'#eef5ff',fontSize:'var(--contact-body)'}}>
  <section className="contactColumns">
  <div style={{minHeight:0,display:'flex',flexDirection:'column',gap:12}}>
- <article style={{...panel,background:'#173d2b',border:'8px solid #80501f',flex:1,display:'flex',flexDirection:'column'}}>
- <h1 style={{fontSize:displayText('clamp(22px,1.5vw,48px)'),margin:'0 0 20px',paddingBottom:20,borderBottom:'1px dashed #a8b9ab',flexShrink:0,display:'flex',justifyContent:'space-between',gap:12}}><span>{dayLabel}</span><span>{data.week?`第 ${data.week} 週`:data.return_label??''}</span></h1>
+ <article className="contactBoard" style={{...panel,background:'#173d2b',border:'8px solid #80501f',flex:1,display:'flex',flexDirection:'column'}}>
+ <h1 style={{fontSize:'var(--contact-board-title)',margin:'0 0 calc(20 * var(--contact-unit))',paddingBottom:'calc(16 * var(--contact-unit))',borderBottom:'1px dashed #a8b9ab',flexShrink:0,display:'flex',justifyContent:'space-between',gap:12}}><span>{dayLabel}</span><span>{data.week?`第 ${data.week} 週`:data.return_label??''}</span></h1>
  <ContactBoard works={data.assigned} notes={data.notes} enabled={data.contact_enabled??data.homework_enabled} exists={data.contact_exists}/></article>
  {(coverResponse?.error||coverResponse?.data)&&<div style={{...scroll,maxHeight:'32%',flexShrink:0}}>{coverResponse.error?<p role="alert">代班資料暫時無法載入。</p>:<SubstitutePanel preview={preview} data={coverResponse.data!} student={student} absent={!!student&&absent(student)}/>}</div>}
  </div>
