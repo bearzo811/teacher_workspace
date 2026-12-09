@@ -5,7 +5,7 @@ import {isHandedIn,validHomeworkStatus} from '../../../lib/homework';
 import {updateContactCheck,updateContactChecks,toggleContactTask,undoContactHomework,type ContactCheckInput} from './actions';
 import type {ContactSnapshot,ContactParams} from './view';
 export function ContactPersonal({data,student,preview=false,simulate=false,canRoutine,canHomework,canUndo=false,coverAutomatic=true,params={}}:{data:ContactSnapshot;student:string|null;preview?:boolean;simulate?:boolean;canRoutine:boolean;canHomework:boolean;canUndo?:boolean;coverAutomatic?:boolean;params?:ContactParams}){
- const [saved,setSaved]=useState<Record<string,boolean>>({}),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[partial,setPartial]=useState(false),[chosen,setChosen]=useState<string[]>([]),[page,setPage]=useState(0);
+ const [saved,setSaved]=useState<Record<string,boolean>>({}),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[page,setPage]=useState(0);
  const [undoable,setUndoable]=useState<Record<string,string>>(()=>Object.fromEntries((data.undo_submissions??[]).filter(r=>data.due.some(a=>a.id===r.assignment_id)).map(r=>[r.assignment_id,r.request])));
  const revisions=useRef(new Map<string,string|null>());
  const requests=useRef(new Map<string,string>()),lock=useRef(false);
@@ -16,7 +16,6 @@ export function ContactPersonal({data,student,preview=false,simulate=false,canRo
  const key=(kind:string,id:string,target:string)=>`${data.day}:${kind}:${id}:${target}`;
  const routineDone=(id:string,target:string)=>saved[key('routine',id,target)]??(isReturn?data.return_checks:data.routine_checks).some(c=>c.student_id===id&&c.task_key===target&&c.completed);
  const handed=(id:string,target:string)=>{const status=data.homework_checks.find(c=>c.student_id===id&&c.assignment_id===target)?.status??'missing';return saved[key('homework',id,target)]??(validHomeworkStatus(status)&&isHandedIn(status));};
- const missing=selected?data.due.filter(a=>!handed(selected.id,a.id)):[];
  const present=data.students.filter(s=>!absent(s.id)),notHanded=present.filter(s=>data.due.some(a=>!handed(s.id,a.id)));
  async function save(kind:'routine'|'homework',targets:string[]){
   if(!selected||absent(selected.id)||lock.current||preview&&!simulate||!targets.length)return;
@@ -29,8 +28,8 @@ export function ContactPersonal({data,student,preview=false,simulate=false,canRo
    if(kind==='routine'&&results[0]?.ok){const changed=results[0] as {revision?:string};revisions.current.set(targets[0],changed.revision??new Date().toISOString());}
    const committed=results.filter(r=>r.ok).map(r=>r.target);setSaved(old=>({...old,...Object.fromEntries(committed.map(target=>[key(kind,id,target),desired]))}));
    if(kind==='homework'&&committed.length)setUndoable(old=>({...old,...Object.fromEntries(inputs.filter(i=>committed.includes(i.target)).map(i=>[i.target,i.request]))}));
-   if(committed.length===targets.length){setMessage(kind==='homework'?`✓ ${committed.length} 項已交，等老師檢查`:desired?'✓ 已登記完成':'已取消勾選，獎勵已同步調整');setPartial(false);setChosen([]);setPage(0);}
-   else{setChosen(old=>old.filter(target=>!committed.includes(target)));setError(`${committed.length?`已登記 ${committed.length} 項。`:''}${results.find(r=>!r.ok)?.message??'其餘項目未確認，請重試。'}`);}
+   if(committed.length===targets.length){setMessage(kind==='homework'?`✓ ${committed.length} 項已交，等老師檢查`:desired?'✓ 已登記完成':'已取消勾選，獎勵已同步調整');}
+   else{setError(`${committed.length?`已登記 ${committed.length} 項。`:''}${results.find(r=>!r.ok)?.message??'其餘項目未確認，請重試。'}`);}
   }catch{setError('尚未確認是否成功，請再按同一項重試。');}
   finally{lock.current=false;setBusy(false);}
  }
@@ -54,12 +53,12 @@ export function ContactPersonal({data,student,preview=false,simulate=false,canRo
  {selected&&<section className="contactPersonal" aria-label="個人完成與繳交"><h2>{selected.seat} 號 {selected.name}{absent(selected.id)&&<small>今天請假</small>}</h2>
  {params.notice==='cover'&&<p>{coverAutomatic?'已接下代班，完成後請勾選中午打掃。':'已接下代班，完成後請老師確認。'}</p>}
  <div className="contactPersonalMain">
- {partial?<><div className="contactPartial" aria-label="選擇已交的作業">{data.due.slice(currentPage*4,currentPage*4+4).map(a=>{const done=handed(selected.id,a.id);return <div key={a.id} className="contactWorkRow"><label><input type="checkbox" checked={done||chosen.includes(a.id)} disabled={done&&!canUndo||busy||absent(selected.id)||preview&&!simulate} onChange={e=>setChosen(old=>e.target.checked?[...old,a.id]:old.filter(id=>id!==a.id))}/><span>{a.name} {a.content}{done&&<small>已交</small>}</span></label>{canUndo&&done&&undoable[a.id]&&<button disabled={busy||absent(selected.id)||preview&&!simulate} onClick={()=>void undoHomework([a.id])}>取消登記</button>}</div>;})}</div><div className="contactPartialFooter"><button disabled={busy} onClick={()=>setPartial(false)}>返回</button>{count>1&&<div className="contactPager"><button aria-label="上一頁作業" disabled={busy||currentPage===0} onClick={()=>setPage(p=>p-1)}>上一頁</button><span>{currentPage+1}／{count}</span><button aria-label="下一頁作業" disabled={busy||currentPage>=count-1} onClick={()=>setPage(p=>p+1)}>下一頁</button></div>}<button className="contactPrimary" data-display-write="true" aria-busy={busy} disabled={busy||!chosen.length||preview&&!simulate} onClick={()=>void save('homework',chosen.filter(id=>missing.some(a=>a.id===id)))}>{busy?'登記中…':`登記已交（${chosen.length}）`}</button></div></>:<>
  {data.routines_enabled&&(data.school_day||isReturn)&&<div className="contactRoutines">{tasks.map(t=>{const done=routineDone(selected.id,t.id),unavailable=t.id==='contact_book_copied'&&!data.contact_exists;return <button key={t.id} className={done?'contactDone':''} data-display-write="true" aria-busy={busy} disabled={done&&!canUndo||busy||absent(selected.id)||unavailable||!canRoutine||preview&&!simulate} onClick={()=>void save('routine',[t.id])} aria-pressed={done} aria-label={`${t.name}，${done&&canUndo?'按一下取消勾選':'按一下完成'}`}><span className="contactTick" aria-hidden="true">{done?'✓':''}</span><span>{t.name}{(done&&canUndo||absent(selected.id)||unavailable||!canRoutine)&&<small>{absent(selected.id)?'今天請假':unavailable?'尚未建立聯絡簿':!canRoutine?'尚未開放':'再按一次取消'}</small>}</span></button>;})}</div>}
- {data.homework_enabled&&<div className="contactHomework"><button className={`contactAll ${!missing.length&&data.due.length?'contactDone':''}`} data-display-write="true" aria-busy={busy} disabled={busy||!missing.length||absent(selected.id)||!canHomework||!data.school_day||preview&&!simulate} onClick={()=>void save('homework',missing.map(a=>a.id))}>{busy?'登記中…':!data.due.length?'今天沒有應繳作業':!missing.length?'✓ 今天作業已交':'今天作業都交了'}<small>{absent(selected.id)?'今天請假，無須登記':!missing.length&&data.due.length?'已登記繳交':!canHomework?'尚未開放自行繳交':missing.length?`${missing.length} 項尚未登記`:''}</small></button>{!!missing.length&&!absent(selected.id)&&canHomework&&data.school_day&&<button className="contactSecondary" disabled={busy||preview&&!simulate} onClick={()=>{setPartial(true);setPage(0);}}>我只交了一部分</button>}</div>}
- </>}
+ {data.homework_enabled&&<div className="contactHomework" aria-label="逐項繳交作業">
+ {!data.due.length?<p>今天沒有應繳作業</p>:<><div className="contactHomeworkItems">{data.due.slice(currentPage*4,currentPage*4+4).map(a=>{const done=handed(selected.id,a.id),reversible=canUndo&&!!undoable[a.id];return <button key={a.id} className={done?'contactDone':''} data-display-write="true" aria-busy={busy} aria-pressed={done} aria-label={`${a.name} ${a.content}，${done?reversible?'再按取消登記':'已交':'按一下繳交'}`} disabled={busy||absent(selected.id)||!canHomework||!data.school_day||preview&&!simulate||done&&!reversible} onClick={()=>void(done?undoHomework([a.id]):save('homework',[a.id]))}><span className="contactTick" aria-hidden="true">{done?'✓':''}</span><span>{a.name} {a.content}<small>{absent(selected.id)?'今天請假':!canHomework?'尚未開放':done?reversible?'已交・再按取消':'已交':''}</small></span></button>;})}</div>
+ {count>1&&<div className="contactPager"><button aria-label="上一頁作業" disabled={busy||currentPage===0} onClick={()=>setPage(p=>p-1)}>上一頁</button><span>{currentPage+1}／{count}</span><button aria-label="下一頁作業" disabled={busy||currentPage>=count-1} onClick={()=>setPage(p=>p+1)}>下一頁</button></div>}</>}
+ </div>}
  </div>
- {data.homework_enabled&&canHomework&&data.school_day&&canUndo&&Object.keys(undoable).length>0&&!absent(selected.id)&&!partial&&<button className="contactSecondary" data-display-write="true" disabled={busy||preview&&!simulate} onClick={()=>void undoHomework(Object.keys(undoable))}>取消這次登記（{Object.keys(undoable).length}）</button>}
  <p className="contactFeedback" role={error?'alert':'status'} style={{color:error?'#fda4af':'#a6e8ca'}}>{error||message||params.error&&'未能登記，請重新整理或請老師協助。'||''}</p>
  </section>}
  </div>;

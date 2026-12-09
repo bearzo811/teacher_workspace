@@ -23,26 +23,15 @@
 .surface :global(.contactTrack span){display:block;height:100%;background:#46c19b}
 .surface :global(.contactPersonal){box-sizing:border-box;flex:1;min-height:0;display:flex;flex-direction:column;gap:calc(12 * var(--contact-unit));overflow-y:auto;overscroll-behavior:contain;font-size:calc(20 * var(--contact-unit) * var(--pilot-display-scale,1))}
 .surface :global(.contactPersonal)::before{content:'';flex:1 0 0}
-.surface :global(.contactPersonalMain){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(16 * var(--contact-unit));min-height:0;flex-shrink:0}
+.surface :global(.contactPersonalMain){display:grid;grid-template-columns:minmax(0,1fr);gap:calc(16 * var(--contact-unit));min-height:0;flex-shrink:0}
 .surface :global(.contactPersonal button){font:inherit;color:#eef5ff;background:#0b1426;border:1px solid #64748b;border-radius:12px;padding:calc(12 * var(--contact-unit)) calc(16 * var(--contact-unit));min-height:calc(58 * var(--contact-unit));line-height:1.4;text-align:left}
 .surface :global(.contactPersonal button:disabled){opacity:.8}
 .surface :global(.contactPersonal small){display:block;font-size:.8em;color:#c8daee;font-weight:400;margin-top:4px}
 .surface :global(.contactRoutines),.surface :global(.contactHomework){display:flex;flex-direction:column;gap:calc(12 * var(--contact-unit));min-width:0}
-.surface :global(.contactPersonal .contactAll){width:100%;font:inherit;text-align:left;font-weight:400;background:#155a80;border-color:#7cc6ee}
 .surface :global(.contactPersonal .contactDone){background:#175443;border-color:#7bd0b2;color:#d2ffec}
-.surface :global(.contactPersonal .contactSecondary){align-self:flex-end;background:transparent;border:0;color:#b8dfff;text-decoration:underline;min-height:44px;padding:6px;font-size:.8em}
 .surface :global(.contactFeedback){margin:0;min-height:1.4em;font-size:.8em;line-height:1.4;flex-shrink:0}
-.surface :global(.contactPersonalMain:has(.contactPartial)){grid-template-columns:minmax(0,1fr)}
-.surface :global(.contactPartial){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12 * var(--contact-unit));min-height:0;max-height:40vh;overflow-y:auto;overscroll-behavior:contain}
-.surface :global(.contactPartial label){display:flex;align-items:center;gap:calc(12 * var(--contact-unit));background:#0b1426;border:1px solid #475569;padding:calc(12 * var(--contact-unit)) calc(16 * var(--contact-unit));border-radius:12px;min-height:56px;overflow-wrap:anywhere;font-size:inherit}
-.surface :global(.contactPartial input){width:calc(32 * var(--contact-unit));height:calc(32 * var(--contact-unit));flex-shrink:0;accent-color:#73d2b2}
-.surface :global(.contactPartialFooter){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;flex-shrink:0;font-size:.85em}
 .surface :global(.contactPager){display:flex;align-items:center;gap:8px}
-.surface :global(.contactPersonal .contactPrimary){background:#155a80;border-color:#7cc6ee}
-.surface :global(.contactWorkRow){display:flex;flex-direction:column;gap:4px;min-width:0}
-.surface :global(.contactWorkRow label){flex:1}
-.surface :global(.contactWorkRow button){align-self:flex-end;min-height:44px;padding:6px 10px;font-size:.8em}
-@media(max-width:650px){.surface :global(.contactColumns){grid-template-columns:minmax(0,1fr);overflow-y:auto}.surface :global(.contactColumns>div:first-child){min-height:300px}.surface :global(.contactRight){min-height:500px}.surface :global(.contactPersonalMain),.surface :global(.contactPartial){grid-template-columns:minmax(0,1fr)}}
+@media(max-width:650px){.surface :global(.contactColumns){grid-template-columns:minmax(0,1fr);overflow-y:auto}.surface :global(.contactColumns>div:first-child){min-height:300px}.surface :global(.contactRight){min-height:500px}.surface :global(.contactPersonalMain){grid-template-columns:minmax(0,1fr)}}
 
 .surface :global(.learningComplete){display:inline-flex;align-items:center;justify-content:center;width:1.35em;height:1.25em;border-radius:6px;background:#6ee7b7;color:#082f24;font-weight:900;line-height:1}
 
@@ -53,3 +42,12 @@
 .surface :global(.contactRoutines button){display:flex;align-items:center;gap:calc(12 * var(--contact-unit))}.surface :global(.contactTick){display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:calc(32 * var(--contact-unit));height:calc(32 * var(--contact-unit));border:1px solid #64748b;border-radius:6px;font-size:.9em}.surface :global(.contactDone .contactTick){background:#34d399;border-color:#6ee7b7;color:#082f24}
 
 .surface :global(#display-seat-dock:empty){display:none}
+
+/* Individual hand-in controls keep the same lower-area type and touch size. */
+.surface :global(.contactHomeworkItems){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(12 * var(--contact-unit));min-width:0}
+.surface :global(.contactHomeworkItems button){display:flex;align-items:center;gap:calc(12 * var(--contact-unit));overflow-wrap:anywhere;min-width:0}
+.surface :global(.contactHomework .contactPager){justify-content:flex-end;font-size:.85em}
+@media(max-width:650px){.surface :global(.contactHomeworkItems){grid-template-columns:minmax(0,1fr)}}
+
+.surface :global(.contactRoutines){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:650px){.surface :global(.contactRoutines){grid-template-columns:minmax(0,1fr)}}

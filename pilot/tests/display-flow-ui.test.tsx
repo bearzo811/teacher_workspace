@@ -27,3 +27,12 @@ test('landing follows visible navigation, handles hidden contact and no availabl
  assert.deepEqual(displayNavigationItems(env,{...defaultDisplaySettings,visible_sections:[]}),[]);
  assert.deepEqual(displayNavigationItems(env,{...defaultDisplaySettings,enabled_modules:['base']}),[]);
 });
+
+test('personal homework exposes individual hand-in and only own reversible submissions can be cancelled',()=>{
+ const html=renderToStaticMarkup(<ContactView data={{...data,homework_checks:[],undo_submissions:[]}} student="a" simulate/>);
+ assert.match(html,/2026年12月7日（一）/);assert.match(html,/逐項繳交作業/);assert.match(html,/數習 一頁，按一下繳交/);assert.doesNotMatch(html,/今天作業都交了|我只交了一部分|登記已交（/);
+ const reversible=renderToStaticMarkup(<ContactView data={{...data,undo_submissions:[{assignment_id:'w',request:'test-request'}]}} student="a" simulate/>);
+ assert.match(reversible,/數習 一頁，再按取消登記/);
+ const protectedHtml=renderToStaticMarkup(<ContactView data={data} student="a" simulate/>);
+ assert.match(protectedHtml,/數習 一頁，已交/);assert.doesNotMatch(protectedHtml,/再按取消登記/);
+});
