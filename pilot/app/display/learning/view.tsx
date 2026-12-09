@@ -1,5 +1,6 @@
 "use client";
 import React,{useEffect,useState} from 'react';
+import {DisplayControlDock} from '../seat-dock';
 import {displayText} from '../../../lib/display-settings';
 import {passportWeeks} from '../../../lib/passports';
 import {termWeek,type Term} from '../../../lib/calendar';
@@ -25,6 +26,6 @@ export function LearningView({data,student=null,requestedMode,requestedItem,mess
  <tbody>{rows.map(s=><tr key={s.id}><th scope="row" style={nameCell}>{s.seat} {s.name}</th>{plan?weeks.map(w=>{const complete=data.passport_checks.some(c=>c.passport_id===plan.id&&c.student_id===s.id&&c.week===w&&c.completed);return <td key={w} style={{...cell,color:complete?'#6ee7b7':'#cbd5e1'}} aria-label={`第 ${w} 週${complete?'已完成':'未完成'}`}>{complete?<span className="learningComplete" aria-hidden="true">✓</span>:<span aria-hidden="true"> </span>}</td>;}):data.months.map(month=>{const status=data.reading_checks.find(c=>c.student_id===s.id&&c.kind===active.kind&&c.month===month)?.status??'not_started';return <td key={month} style={{...cell,color:status==='completed'?'#6ee7b7':status==='missing_parent'?'#fbbf24':'#cbd5e1'}} aria-label={readingStatuses.find(v=>v.id===status)?.name}>{status==='completed'?<span className="learningComplete" aria-hidden="true">✓</span>:status==='missing_parent'?'缺家長':<span aria-hidden="true"> </span>}</td>;})}</tr>)}</tbody>
  </table>}
  </section>
- {items.length>1&&<nav aria-label="切換學習表" style={{flexShrink:0,display:'flex',gap:10,overflowX:'auto',overscrollBehavior:'contain'}}>{items.map(item=><button type="button" key={item.id} onClick={()=>setChoice(item.id)} aria-pressed={active?.id===item.id} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,minHeight:48,padding:'0 20px',borderRadius:8,border:`1px solid ${active?.id===item.id?'#7dd3fc':'#475569'}`,background:active?.id===item.id?'#075985':'#1e293b',color:'#f8fafc',fontSize:'inherit',fontFamily:'inherit',fontWeight:600,cursor:'pointer'}}>{item.name}</button>)}</nav>}
+ {items.length>1&&<DisplayControlDock><div role="group" aria-label="切換學習表" style={{display:'flex',flexWrap:'wrap',gap:10,fontSize:displayText('clamp(22px,1.5vw,56px)')}}>{items.map(item=><button type="button" key={item.id} onClick={()=>setChoice(item.id)} aria-pressed={active?.id===item.id} style={{display:'inline-flex',alignItems:'center',justifyContent:'center',flexShrink:0,maxWidth:'100%',overflowWrap:'anywhere',minHeight:48,padding:'10px 20px',borderRadius:8,border:`1px solid ${active?.id===item.id?'#7dd3fc':'#475569'}`,background:active?.id===item.id?'#075985':'#1e293b',color:'#f8fafc',fontSize:'inherit',fontFamily:'inherit',fontWeight:600,cursor:'pointer'}}>{item.name}</button>)}</div></DisplayControlDock>}
  </main>;
 }

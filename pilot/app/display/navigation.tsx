@@ -24,6 +24,6 @@ export function DisplayNavigation({items}:{items:DisplayNavItem[]}){
  {items.length>1?<Link className={styles.arrow} href={href(items[next])} aria-label={`下一個功能：${items[next].label}`}>›</Link>:<button className={styles.arrow} disabled aria-label="只有一個功能">›</button>}
  {open&&<div ref={popup} id="display-page-choices" className={styles.choices} role="group" aria-label="選擇大屏功能">{items.map((item,i)=><Link key={item.href} href={href(item)} aria-current={i===current?'page':undefined} onClick={()=>{setOpen(false);trigger.current?.focus();}}>{item.label}</Link>)}</div>}
  </div>
- {(path==='/display/contact-book'||preview)&&<div id="display-seat-dock" className={styles.seats}/>}
+ {(path==='/display/contact-book'||path==='/display/learning'||preview)&&<div id="display-seat-dock" className={styles.seats}/>}
  </nav>;
 }
