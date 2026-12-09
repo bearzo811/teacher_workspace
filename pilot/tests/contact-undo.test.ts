@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {testDatabase} from './helpers/database';
+import {defaultRewardRules} from '../lib/reward-rules';
+for(const skip of [[],['0059']])test(`contact undo preserves teacher revisions and compensates rewards (${skip.length?'cloud':'progressive'})`,async()=>{
+ const {db,teacher}=await testDatabase('0064',skip),owner=randomUUID(),token='d'.repeat(64);
+ try{
+ await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('測試',array['homework','routines','rewards']) id")).rows[0].id;
+ const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'甲') id",[room])).rows[0].id;
+ const term=(await db.query<{id:string}>("select create_pilot_term($1,'學期','2026-12-07','2026-12-09') id",[room])).rows[0].id;
+ await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify({...defaultRewardRules,routine_coins:2,routine_xp:2})]);await db.query('select configure_pilot_routine_rewards($1,true)',[room]);
+ await db.exec('reset role');await db.exec("create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-07'$$;create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-07'$$;");
+ const device=randomUUID(),book=randomUUID(),assignment=randomUUID();
+ await db.query("insert into pilot_display_devices(id,class_id,name,code_expires_at,created_by,token_hash,paired_at,expires_at) values($1,$2,'白板',now(),$3,encode(sha256(convert_to($4,'UTF8')),'hex'),now(),now()+interval '1 day')",[device,room,owner,token]);
+ await db.query("insert into pilot_workbooks(id,class_id,subject,name) values($1,$2,'數學','數習')",[book,room]);
+ await db.query("insert into pilot_assignments(id,class_id,term_id,contact_day,due_day,workbook_id,content) values($1,$2,$3,'2026-12-06','2026-12-07',$4,'1頁')",[assignment,room,term,book]);
+ await db.exec('set role anon');
+ const toggle=async(done:boolean,expected:boolean,revision:string|null,key=randomUUID())=>(await db.query<{v:string}>('select set_pilot_display_contact_task($1,$2,$3,$4,$5,$6,$7)::text v',[token,student,'morning_cleaning',done,expected,revision,key])).rows[0].v;
+ const key=randomUUID(),revision=await toggle(true,false,null,key);assert.equal(await toggle(true,false,null,key),revision);
+ const snapshot=(await db.query<{v:any}>('select get_pilot_display_contact($1,$2) v',[token,student])).rows[0].v;assert.ok(snapshot.routine_checks[0].updated_at);
+ const off=await toggle(false,true,revision);await toggle(true,false,off);
+ await assert.rejects(toggle(false,true,revision),/changed/i);
+ await db.exec('reset role');let balance=(await db.query<{coin_net:number;xp_total:number}>('select coin_net,xp_total from pilot_reward_balances where student_id=$1',[student])).rows[0];assert.equal(Number(balance.coin_net),2);assert.equal(Number(balance.xp_total),2);
+ await db.exec('set role anon');
+ const submitWork=async(request:string)=>{await db.query('select submit_pilot_display_homework($1,$2,$3,$4)',[token,student,assignment,request]);await db.exec('reset role');await db.query("update pilot_display_submissions set created_at='2026-12-07 04:00:00Z' where request_id=$1",[request]);await db.exec('set role anon');};
+ const submit=randomUUID();await submitWork(submit);
+ const undo=async(key:string)=>(await db.query<{v:string}>('select undo_pilot_display_homework($1,$2,$3) v',[token,student,key])).rows[0].v;
+ assert.equal(await undo(submit),'missing');assert.equal(await undo(submit),'missing');
+ const submit2=randomUUID();await submitWork(submit2);
+ await db.exec('reset role');await db.query("update pilot_homework_checks set updated_at=clock_timestamp() where assignment_id=$1",[assignment]);await db.exec('set role anon');assert.equal(await undo(submit2),'protected','teacher recheck of same pending state is preserved');
+ const preexisting=randomUUID();await submitWork(preexisting);await assert.rejects(undo(preexisting),/Own changed/i);
+ await assert.rejects(db.query("select set_pilot_display_contact_task($1,$2,'noon_cleaning',true,false,null,$3)",[token,student,randomUUID()]),/Invalid/i);
+ await assert.rejects(db.query("select set_pilot_display_contact_task($1,$2,'morning_cleaning',true,false,null,$3)",[token,randomUUID(),randomUUID()]),/access denied/i);
+ await db.exec('reset role');await db.query("insert into pilot_attendance(class_id,student_id,day,absent) values($1,$2,'2026-12-07',true)",[room,student]);await db.exec('set role anon');await assert.rejects(toggle(false,true,null),/absent/i);await assert.rejects(undo(submit2),/unavailable/i);
+ await db.exec('reset role');await db.query('update pilot_terms set active=false where id=$1',[term]);await db.query("update pilot_attendance set absent=false where class_id=$1",[room]);await db.query("insert into pilot_return_days(class_id,day,label,enabled) values($1,'2026-12-07','返校日',true)",[room]);await db.exec('set role anon');
+ const ret=(await db.query<{v:string}>("select set_pilot_display_contact_task($1,$2,'summer_homework_submitted',true,false,null,$3)::text v",[token,student,randomUUID()])).rows[0].v;
+ await db.query("select set_pilot_display_contact_task($1,$2,'summer_homework_submitted',false,true,$3,$4)",[token,student,ret,randomUUID()]);
+ await db.exec('reset role');await db.query('update pilot_display_devices set revoked_at=now() where id=$1',[device]);await db.exec('set role anon');await assert.rejects(undo(submit2),/denied/i);
+ }finally{await db.close();}
+});

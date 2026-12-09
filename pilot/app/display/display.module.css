@@ -44,3 +44,6 @@
 .surface :global(.contactRoutines button){font-size:20px}
 }
 .surface :global(.contactProgress article){overflow:hidden}
+.surface :global(.contactWorkRow){display:flex;flex-direction:column;gap:4px;min-width:0}
+.surface :global(.contactWorkRow label){flex:1}
+.surface :global(.contactWorkRow button){align-self:flex-end;min-height:44px;padding:6px 10px;font-size:.8em}
