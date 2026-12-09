@@ -75,6 +75,7 @@
 | `workspace/passports/review.tsx` `PassportReview` | 二態週次矩陣、個人完成率 | 一般版面沿用此契約，不新增閱讀的缺家長狀態 |
 | `workspace/debts/order-editor.tsx` `OrderEditor` | 個人優先順序 | 拖曳＋方向鍵／Home／End／Escape，失敗保留 |
 | `display/contact-book/personal.tsx` `ContactPersonal` | 個人操作與班級進度同步 | 有 scoped server action、部分成功與復原；不是通用後台 Submit |
+| `display/commerce-action.tsx` `CommerceAction` | 購買／申請使用的原地回饋與可重試請求 | 沿用既有RPC；暫存同分頁原價格／版本，不能省略或拿新ID重試未知結果；只由明確成功更新狀態 |
 | `display/lunch/task-button.tsx` `LunchTaskButton` | 午餐直接勾選、取消語意 | 姓名與任務accessible name、等待不閃整頁 |
 | `display/layout.tsx`、`display/navigation.tsx` | 大屏縮放、固定底部分頁 | 不在單頁多做上方成人返回入口 |
 

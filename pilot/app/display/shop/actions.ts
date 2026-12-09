@@ -13,3 +13,15 @@ export async function buyDisplayReward(form:FormData){
  const result=await displayClient().rpc('buy_pilot_display_reward',{device_token:token,target_student:student,target_item:item,request_key:request,expected_offer:offer,expected_price:price});
  revalidatePath('/display/shop');redirect(`/display/shop?student=${student}&${result.error?'error=purchase':'notice=purchased'}`);
 }
+
+/** Inline result, preserving the caller's durable idempotency key after transport failures. */
+export async function purchaseDisplayReward(input:import('../../../lib/commerce-request').CommerceIntent):Promise<import('../../../lib/commerce-request').CommerceResult>{
+ const {validCommerceIntent,commerceError,commerceUuid}=await import('../../../lib/commerce-request');
+ if(process.env.PILOT_DISPLAY_SHOP_ENABLED!=='true')return {ok:false,message:'商店尚未開放。'};
+ if(!validCommerceIntent(input)||input.kind!=='purchase')return {ok:false,message:'交易資料不完整，請重新整理。'};
+ try{
+ const token=(await cookies()).get(displayCookie)?.value;if(!token)return {ok:false,message:'白板授權已失效，請老師重新配對。'};
+ const result=await displayClient().rpc('buy_pilot_display_reward',{device_token:token,target_student:input.student,target_item:input.resource,request_key:input.request,expected_offer:input.offer,expected_price:input.price});
+ if(result.error)return commerceError(result.error);if(!commerceUuid(result.data))return {ok:false,message:'結果尚未確認，請按同一按鈕重試。'};return {ok:true};
+ }catch{return {ok:false,message:'結果尚未確認，請按同一按鈕重試；不會另建一筆交易。'};}
+}

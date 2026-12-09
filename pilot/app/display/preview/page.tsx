@@ -1,3 +1,4 @@
+import {CommercePreview} from './commerce';
 import {ContactView,type ContactSnapshot} from '../contact-book/view';
 import {ShopView,type ShopSnapshot} from '../shop/view';
 import {notFound} from 'next/navigation';
@@ -24,6 +25,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  if(process.env.NODE_ENV!=='development')notFound();
  const params=await searchParams,count=['1','9','20','35'].includes(params.count??'')?Number(params.count):9;
  const font=['16','22','32'].includes(params.font??'')?Number(params.font):22;
+ if(params.view==='commerce')return <CommercePreview/>;
  const wrap=(node:ReactNode)=><div style={{height:'100%','--pilot-display-scale':font/22} as CSSProperties}>{node}</div>;
  if(params.view==='loading')return params.mode==='workspace'?<div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><WorkspaceLoading/></div>:<DisplayLoading/>;
  if(params.view==='class-state')return <div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><ClassStateView preview room={params.mode==='paused'?undefined:{id:'00000000-0000-4000-8000-000000000001',name:'示範使用中班級'}} records={[{id:'00000000-0000-4000-8000-000000000002',name:'示範已暫停班級',paused_at:'2026-11-26T05:00:00Z'}]}/></div>;
