@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {renderToStaticMarkup} from 'react-dom/server';
 import React from 'react';
 import {ContactView,type ContactSnapshot} from '../app/display/contact-book/view';
-import {ShopView,type ShopSnapshot} from '../app/display/shop/view';
+import type {ShopSnapshot} from '../app/display/shop/view';
+import {createRequire} from 'node:module';
+const require=createRequire(import.meta.url);
+require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
+const {ShopView}=require('../app/display/shop/view');
 test('layout preview uses real contact and shop views but never offers an enabled write button',()=>{
  const old=process.env.PILOT_DISPLAY_ROUTINES_ENABLED,hw=process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED;
  process.env.PILOT_DISPLAY_ROUTINES_ENABLED='true';process.env.PILOT_DISPLAY_HOMEWORK_SUBMIT_ENABLED='true';
