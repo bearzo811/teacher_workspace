@@ -37,3 +37,11 @@ test('personal shop hides higher-level offers without changing remaining offer o
  assert.ok(!markup.includes('選自己的座號'));
  assert.equal(data.products.length,3);
 });
+
+test('personal cards keep seat order, cap the page, and preserve scoped backpack links',()=>{
+ const {PointsView}=require('../app/display/students/view');
+ const data={enabled:true,rules_confirmed:true,level_base_xp:100,shop_open:false,students:Array.from({length:35},(_,i)=>({id:`s${35-i}`,seat:35-i,name:`同學${35-i}`,coin_net:-1,xp_total:0}))};
+ const html=renderToStaticMarkup(<PointsView data={data} canBackpack/>);
+ assert.equal((html.match(/查看背包/g)??[]).length,10);assert.ok(html.indexOf('1 號')<html.indexOf('2 號'));assert.doesNotMatch(html,/-1 金幣/);assert.match(html,/backpack\?student=s1/);assert.doesNotMatch(html,/backpack\?student=s11/);
+ const off=renderToStaticMarkup(<PointsView data={data}/>);assert.doesNotMatch(off,/<a\s/);
+});

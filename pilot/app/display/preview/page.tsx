@@ -36,7 +36,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
   const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};
   return wrap(<ContactView preview simulate={params.mode==='interactive'} data={data} previewBase={`/display/preview?view=contact&font=${font}&count=${count}&mode=interactive`} student={params.student==='none'?null:students.find(s=>s.id===params.student)?.id??(['selected','interactive'].includes(params.mode??'')?students[0].id:null)}/>);
  }
- if(params.view==='backpack')return wrap(<BackpackView preview student={students[0].id} data={{enabled:true,students,total:12,rewards:Array.from({length:12},(_,i)=>({id:`reward-${i}`,item_name:`虛構獎品 ${i+1}`,item_icon:'🎁',description:'一份永久獎品，選擇後可提出使用申請。',status:i%3===0?'requested':'available',version:1}))}}/>);
+ if(params.view==='backpack')return wrap(<BackpackView preview student={students.find(s=>s.id===params.student)?.id??students[0].id} data={{enabled:true,students,total:12,rewards:Array.from({length:12},(_,i)=>({id:`reward-${i}`,item_name:`虛構獎品 ${i+1}`,item_icon:'🎁',description:'一份永久獎品，選擇後可提出使用申請。',status:i%3===0?'requested':'available',version:1}))}}/>);
  if(params.view==='shop'){
   const data:ShopSnapshot={class_name:'虛構預覽',enabled:true,students,products:Array.from({length:15},(_,i)=>({id:`item-${i}`,name:`虛構獎品 ${i+1}`,icon:'🎁',description:'可使用一次的班級獎勵，文字換行與商品卡片驗收。',price:10+i,min_level:i%5+1,stock:3,offer_version:1})),eligibility:{shop_open:true,learning_clear:true,rules_confirmed:true,coins:100,level:3,homework:0,passports:0,reading:0}};
   return wrap(<ShopView preview data={data} student={students[0].id}/>);
@@ -65,7 +65,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  }
  if(params.view!=='debts'){
   const data:Points={enabled:true,rules_confirmed:true,level_base_xp:100,shop_open:false,students:students.map((s,i)=>({...s,coin_net:i*15-2,xp_total:i*123}))};
-  return wrap(<PointsView data={data}/>);
+  return wrap(<PointsView data={data} canBackpack backpackBase={`/display/preview?view=backpack&font=${font}&count=${count}`}/>);
  }
  const assignments=Array.from({length:3},(_,i)=>({id:`work-${i}`,content:['第七單元 p.35–38','國語第十課生字訂正','英文練習本 p.12–15'][i],contact_day:`2026-11-${String(20-i).padStart(2,'0')}`,due_day:`2026-11-${String(23-i).padStart(2,'0')}`,workbook_id:`book-${i}`,book_name:['數學習作','國語作業','英語練習'][i],blocks_break:i!==2,blocks_shop:true}));
  const checks=students.flatMap((s,i)=>assignments.map((a,j)=>({student_id:s.id,assignment_id:a.id,status:i%3===0?'completed':j===0?'pending':j===1?'correction':'missing'})));

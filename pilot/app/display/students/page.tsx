@@ -10,5 +10,5 @@ export default async function Students(){
  const result=await displayClient().rpc('get_pilot_display_points',{device_token:token});
  if(result.error)return <main><p>學生資訊讀取失敗，請確認白板授權。</p><Link href="/display/pair">白板配對</Link></main>;
  const data=result.data as Points;
- return <PointsView data={data}/>;
+ return <PointsView data={data} canBackpack={process.env.PILOT_DISPLAY_BACKPACK_ENABLED==='true'}/>;
 }
