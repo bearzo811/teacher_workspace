@@ -14,3 +14,14 @@ test('debt action language preserves personal order, disclosure and separate eli
  const hidden=render(['b'],false);assert.doesNotMatch(hidden,/<ol/);assert.match(hidden,/可以下課/);assert.match(hidden,/商店暫停/);assert.match(hidden,/作業 3 項/);
  assert.match(render(['b']),/<ol/);
 });
+
+test('debt cards keep a ten-person page and legacy primary hierarchy',()=>{
+ const students=Array.from({length:35},(_,i)=>({id:`s${i+1}`,seat:i+1,name:`同學${i+1}`}));
+ const html=renderToStaticMarkup(<DebtsView data={{...data,students}}/>);
+ assert.equal((html.match(/<article/g)??[]).length,10);assert.match(html,/下一個先完成/);assert.match(html,/10 同學10/);assert.doesNotMatch(html,/11 同學11/);
+});
+test('calendar removes activity details while keeping months and countdowns',()=>{
+ const {CalendarView}=require('../app/display/calendar/view');
+ const html=renderToStaticMarkup(<CalendarView data={{today:'2026-12-10',month:'2026-12-01',term:data.learning.term,days:[],events:[{id:'e',title:'活動',day:'2026-12-11',note:'備註'}],countdowns:[{id:'e',title:'活動',day:'2026-12-11',note:'備註'}]}}/>);
+ assert.doesNotMatch(html,/活動詳情|<select|關閉詳情/);assert.match(html,/月份切換/);assert.match(html,/活動倒數/);assert.match(html,/活動/);
+});
