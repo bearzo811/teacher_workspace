@@ -22,6 +22,6 @@ test('debt cards keep a ten-person page and legacy primary hierarchy',()=>{
 });
 test('calendar removes activity details while keeping months and countdowns',()=>{
  const {CalendarView}=require('../app/display/calendar/view');
- const html=renderToStaticMarkup(<CalendarView data={{today:'2026-12-10',month:'2026-12-01',term:data.learning.term,days:[],events:[{id:'e',title:'活動',day:'2026-12-11',note:'備註'}],countdowns:[{id:'e',title:'活動',day:'2026-12-11',note:'備註'}]}}/>);
- assert.doesNotMatch(html,/活動詳情|<select|關閉詳情/);assert.match(html,/月份切換/);assert.match(html,/活動倒數/);assert.match(html,/活動/);
+ const html=renderToStaticMarkup(<CalendarView data={{today:'2026-12-10',month:'2026-12-01',term:data.learning.term,days:[],events:[{id:'e',title:'活動',day:'2026-12-11',note:'備註'}],countdowns:Array.from({length:10},(_,i)=>({id:`e${i}`,title:`倒數活動${i+1}`,day:'2026-12-11',note:'備註'}))}}/>);
+ assert.doesNotMatch(html,/活動詳情|<select|關閉詳情/);assert.match(html,/月份切換/);assert.match(html,/活動倒數清單/);assert.match(html,/倒數活動10/);assert.doesNotMatch(html,/倒數分頁|下一頁/);assert.match(html,/活動/);
 });
