@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {displayClient,displayCookie} from '../../../lib/display';
+import {canEnterDisplayShop} from '../../../lib/display-shop-access';
 import {backpackPage} from '../../../lib/backpack';
 export const dynamic='force-dynamic';
 
@@ -15,5 +16,10 @@ export default async function BackpackPage({searchParams}:{searchParams:Promise<
  const result=await displayClient().rpc('get_pilot_display_backpack',{device_token:token,selected_student:student,target_page:page});
  if(result.error)return <main style={{padding:32}}><h1>背包暫時無法開啟</h1><p>請重新選擇學生，或請老師確認白板授權。</p><Link href="/display/backpack">重新選擇</Link> · <Link href="/display/pair">白板配對</Link></main>;
  const data=result.data as Backpack;
- return <BackpackView data={data} student={student} page={page} params={params}/>;
+ let canShop=false;
+ if(student&&process.env.PILOT_DISPLAY_SHOP_ENABLED==='true'){
+  const shop=await displayClient().rpc('get_pilot_display_shop',{device_token:token,selected_student:student});
+  canShop=!shop.error&&canEnterDisplayShop(shop.data,student);
+ }
+ return <BackpackView canShop={canShop} data={data} student={student} page={page} params={params}/>;
 }

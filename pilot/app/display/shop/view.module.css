@@ -39,3 +39,10 @@
 
 .description{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .selected details{font-size:.8em;max-width:100%;line-height:1.4}.selected details>div{max-height:18vh;overflow:auto;white-space:pre-wrap;padding:8px 0}.selected summary{min-height:44px;cursor:pointer;display:flex;align-items:center;color:#b8dfff}
+
+/* Shop purchases align under their cards and remain in the low touch dock. */
+.directAction{min-width:0;display:flex;flex-direction:column;gap:8px}
+.directAction button{width:100%;background:#155a80;overflow-wrap:anywhere}
+.directAction details{font-size:.8em;line-height:1.4}
+.directAction summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#b8dfff}
+.directAction details>div{max-height:18vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
