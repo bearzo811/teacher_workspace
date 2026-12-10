@@ -1,0 +1,57 @@
+export type Phase = 'one' | 'two';
+export type Components = {
+    exam: number;
+    quiz: number;
+    homework: number;
+    attitude: number;
+};
+export type Exam = {
+    id: string;
+    name: string;
+    range: string;
+    phase: Phase;
+    weight: number;
+    archived: boolean;
+};
+export type PhaseMarks = Partial<Omit<Components, 'quiz'>>;
+export type GradeDocument = {
+    exams: Exam[];
+    scores: Record<string, Record<string, number>>;
+    marks: Record<string, Partial<Record<Phase, PhaseMarks>>>;
+    weights: Record<Phase, Components> & {
+        semester: {
+            one: number;
+            two: number;
+        };
+    };
+};
+export type GradeBook = {
+    id: string;
+    name: string;
+    version: number;
+    archived: boolean;
+    document: GradeDocument;
+};
+export type GradeStudent = {
+    id: string;
+    seat: number;
+    name: string;
+};
+export const phaseNames: Record<Phase, string> = { one: '定期一', two: '定期二' };
+export const componentNames: Record<keyof Components, string> = { exam: '大考', quiz: '小考', homework: '作業', attitude: '上課態度' };
+export const componentKeys = ['exam', 'quiz', 'homework', 'attitude'] as const;
+export function emptyGrades(): GradeDocument { return { exams: [], scores: {}, marks: {}, weights: { one: { exam: 50, quiz: 20, homework: 20, attitude: 10 }, two: { exam: 50, quiz: 20, homework: 20, attitude: 10 }, semester: { one: 50, two: 50 } } }; }
+export function scoreValue(value: string): number | null | undefined { if (value.trim() === '')
+    return null; if (!/^\d{1,3}(\.\d{1,2})?$/.test(value.trim()))
+    return undefined; const n = Number(value); return n >= 0 && n <= 100 ? n : undefined; }
+export function mean(values: (number | null | undefined)[]) { const present = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)); return present.length ? present.reduce((a, b) => a + b, 0) / present.length : null; }
+export function median(values: (number | null | undefined)[]) { const present = values.filter((v): v is number => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b); const n = present.length; return n ? (present[Math.floor((n - 1) / 2)] + present[Math.floor(n / 2)]) / 2 : null; }
+/** Missing components contribute neither points nor weight. Zero is a real grade. */
+export function weighted(values: {
+    score: number | null | undefined;
+    weight: number;
+}[]) { const present = values.filter(v => v.score != null && Number.isFinite(v.score) && v.weight > 0); const total = present.reduce((n, v) => n + v.weight, 0); return total ? present.reduce((n, v) => n + v.score! * v.weight, 0) / total : null; }
+export function quizAverage(doc: GradeDocument, student: string, phase: Phase) { return weighted(doc.exams.filter(e => !e.archived && e.phase === phase).map(e => ({ score: doc.scores[e.id]?.[student], weight: e.weight }))); }
+export function phaseGrades(doc: GradeDocument, student: string, phase: Phase) { const marks = doc.marks[student]?.[phase] ?? {}, values = { ...marks, quiz: quizAverage(doc, student, phase) }, weights = doc.weights[phase]; return { quiz: values.quiz, regular: weighted(componentKeys.filter(k => k !== 'exam').map(k => ({ score: values[k], weight: weights[k] }))), total: weighted(componentKeys.map(k => ({ score: values[k], weight: weights[k] }))) }; }
+export function semesterGrade(doc: GradeDocument, student: string) { return weighted((['one', 'two'] as const).map(p => ({ score: phaseGrades(doc, student, p).total, weight: doc.weights.semester[p] }))); }
+export function gradeText(value: number | null | undefined) { return value == null ? '—' : value.toFixed(2); }

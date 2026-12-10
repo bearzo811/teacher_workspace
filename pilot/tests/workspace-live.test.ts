@@ -10,6 +10,7 @@ import {homeworkProgress,dayProgress} from '../lib/workspace-summary';
 test('workspace navigation respects class modules and service gates and highlights the most specific route',()=>{
  const flags={PILOT_HOMEWORK_CHECKS_ENABLED:'true',PILOT_CONTACT_BOOK_ENABLED:'true',PILOT_BACKPACK_ENABLED:'true',PILOT_ATTENDANCE_ENABLED:'true'};
  assert.deepEqual(workspaceNavigation(null,flags).map(i=>i.href),['/workspace/settings']);
+ assert.ok(workspaceNavigation(['base'],{PILOT_GRADES_ENABLED:'true'}).some(i=>i.href==='/workspace/grades'));
  const none=workspaceNavigation([],flags);assert.ok(!none.some(i=>i.href.includes('homework')));assert.ok(none.some(i=>i.href==='/workspace/settings'));
  const reading=workspaceNavigation(['reading'],{PILOT_READING_ENABLED:'true',PILOT_PASSPORTS_ENABLED:'true'});assert.ok(reading.some(i=>i.href==='/workspace/reading'&&i.label==='閱讀／讀報'));assert.ok(!reading.some(i=>i.href==='/workspace/newspaper'));assert.ok(!reading.some(i=>i.href==='/workspace/passports'));
  const selected=workspaceNavigation(['homework','rewards'],flags);assert.ok(selected.some(i=>i.href==='/workspace/homework'));assert.ok(selected.some(i=>i.href==='/workspace/backpacks'));

@@ -4,6 +4,7 @@ export type WorkspaceNav={href:string;label:string;group:'daily'|'learning'|'lif
 export function workspaceNavigation(selected:readonly string[]|null,flags:Record<string,string|undefined>):WorkspaceNav[]{
  if(selected===null)return [{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const items:WorkspaceNav[]=[{href:'/workspace/today',label:'今日工作台',group:'daily'}];
+ if(flags.PILOT_GRADES_ENABLED==='true')items.push({href:'/workspace/grades',label:'成績登記',group:'learning'});
  if(selected.length===1&&selected[0]==='base')return [...items,{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const add=(flag:string,enabled:boolean,href:string,label:string,group:WorkspaceNav['group'])=>{if(flags[flag]==='true'&&enabled)items.push({href,label,group});};
  const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(selected,id);
