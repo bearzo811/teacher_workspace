@@ -25,7 +25,7 @@ export default async function Debts({searchParams}:{searchParams:Promise<{term?:
  const from=params.from&&validDate(params.from)?params.from:term?.start_date??today;
  const invalid=from>cutoff;
  const [assignments,students,books]=enabled&&term&&!invalid?await Promise.all([
-  homeworkEnabled?client.from("pilot_assignments").select("id,content,contact_day,due_day,workbook_id,blocks_break,blocks_shop",{count:"exact"}).eq("class_id",classroom!.id).eq("term_id",term.id).eq("archived",false).gte("due_day",from).lte("due_day",cutoff).order("contact_day",{ascending:false}).order("id").range(0,999):Promise.resolve(null),
+  homeworkEnabled?client.from("pilot_assignments").select("id,content,contact_day,due_day,workbook_id,blocks_break,blocks_shop,exceptions:pilot_homework_exceptions(assignment_id,student_id,kind,due_day,version,note)",{count:"exact"}).eq("class_id",classroom!.id).eq("term_id",term.id).eq("archived",false).gte("due_day",from).lte("due_day",cutoff).order("contact_day",{ascending:false}).order("id").range(0,999):Promise.resolve(null),
   client.from("pilot_students").select("id,seat,name").eq("class_id",classroom.id).is("deleted_at",null).order("seat"),
   homeworkEnabled?client.from("pilot_workbooks").select("id,subject,name").eq("class_id",classroom!.id):Promise.resolve(null),
  ]):[null,null,null];

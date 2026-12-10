@@ -1,3 +1,4 @@
+import {homeworkDay} from '../../../lib/homework-day.server';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {workspaceContext} from "../../../lib/workspace-context";
@@ -19,7 +20,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  const {client,classroom,classError}=await workspaceContext();
  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
  const [assignments,students,books]=enabled?await Promise.all([
-  client.from("pilot_assignments").select("id,workbook_id,content,contact_day,due_day").eq("class_id",classroom.id).eq("due_day",day).eq("archived",false).order("contact_day").order("id").range(0,1000),
+  homeworkDay(client,classroom.id,day),
   client.from("pilot_students").select("id,seat,name").eq("class_id",classroom.id).is("deleted_at",null).order("seat"),
   client.from("pilot_workbooks").select("id,subject,name").eq("class_id",classroom.id),
  ]):[null,null,null];
@@ -34,7 +35,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
   {params.notice==="saved"&&<p role="status">狀態已儲存。</p>}{params.error&&<p role="alert">狀態未能儲存，請重新整理後確認作業、學生及模組仍可使用，再重試。</p>}
   {unavailable?<p role="alert">作業資料暫時無法載入，目前不顯示檢核表，避免誤判為未交。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。</p>:<>
    {!ids.length&&<p>此繳交日沒有應繳作業。請到<Link href="/workspace/contact-book">聯絡簿</Link>確認指派與繳交日期。</p>}
-   {!!ids.length&&<HomeworkReview visual key={`${classroom.id}:${day}`} classId={classroom.id} assignments={(assignments?.data??[]).map(item=>{const book=books?.data?.find(b=>b.id===item.workbook_id);return {...item,workbook:`${book?.subject??''}／${book?.name??'簿本'}`,title:`${book?.subject??''}／${book?.name??'簿本'} ${item.content}`};})} students={students?.data??[]} checks={ids.flatMap(assignment=>(students?.data??[]).map(student=>({assignment_id:assignment,student_id:student.id,status:status(assignment,student.id)})))} save={reviewHomework}/>}
+   {!!ids.length&&<HomeworkReview visual key={`${classroom.id}:${day}`} classId={classroom.id} assignments={(assignments?.data??[]).map(item=>{const book=books?.data?.find(b=>b.id===item.workbook_id);return {...item,workbook:`${book?.subject??''}／${book?.name??'簿本'}`,title:`${book?.subject??''}／${book?.name??'簿本'} ${item.content}`};})} students={students?.data??[]} checks={ids.flatMap(assignment=>(students?.data??[]).map(student=>({assignment_id:assignment,student_id:student.id,status:status(assignment,student.id)})))} save={reviewHomework} day={day}/>}
 
   </>}
  </main>;

@@ -1,3 +1,4 @@
+import {homeworkDay} from '../../../lib/homework-day.server';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {serverClient} from "../../../lib/supabase";
@@ -16,7 +17,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  if(!classes.error&&!classroom) redirect("/workspace");
  const enabled=classroom&&moduleEnabled(classroom.enabled_modules,"homework");
  const [assignments,students,books]=enabled?await Promise.all([
-  client.from("pilot_assignments").select("id,workbook_id,content,contact_day,due_day").eq("class_id",classroom.id).eq("due_day",day).eq("archived",false).order("contact_day").order("id").range(0,1000),
+  homeworkDay(client,classroom.id,day),
   client.from("pilot_students").select("id,seat,name").eq("class_id",classroom.id).is("deleted_at",null).order("seat"),
   client.from("pilot_workbooks").select("id,subject,name").eq("class_id",classroom.id),
  ]):[null,null,null];
