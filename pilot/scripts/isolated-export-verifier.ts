@@ -19,7 +19,7 @@ export async function verifyIsolatedExport(envelope:ClassExport,classId:string,m
    create function auth.jwt() returns jsonb language sql as 'select coalesce(nullif(current_setting(''request.jwt.claims'',true),''''),''{}'')::jsonb';
    grant usage on schema auth to authenticated;`);
   const migrations=migrationDirectory??sourceMigrationDirectory(import.meta.url);
-  const migrationLimit=snapshot.schema_revision===66?'0066':snapshot.schema_revision===59?'0059':snapshot.schema_revision===57?'0057':snapshot.schema_revision===56?'0056':snapshot.schema_revision===55?'0055':snapshot.schema_revision===54?'0054':snapshot.schema_revision===50?'0050':snapshot.schema_revision===49?'0049':snapshot.schema_revision===44?'0044':'0042';
+  const migrationLimit=snapshot.schema_revision===67?'0067':snapshot.schema_revision===66?'0066':snapshot.schema_revision===59?'0059':snapshot.schema_revision===57?'0057':snapshot.schema_revision===56?'0056':snapshot.schema_revision===55?'0055':snapshot.schema_revision===54?'0054':snapshot.schema_revision===50?'0050':snapshot.schema_revision===49?'0049':snapshot.schema_revision===44?'0044':'0042';
   for(const file of (await readdir(migrations)).filter(name=>/^\d{4}_.*\.sql$/.test(name)&&name.slice(0,4)<=migrationLimit&&!name.startsWith('0021_')&&!name.startsWith('0045_')&&!name.startsWith('0052_')).sort())await db.exec(await readFile(new URL(file,migrations),'utf8'));
   const actualTables=(await db.query<{name:string}>("select tablename name from pg_tables where schemaname='public' and tablename like 'pilot_%' order by tablename")).rows.map(r=>r.name);
   const businessTables=actualTables.filter(name=>!['pilot_teachers','pilot_classes','pilot_display_devices','pilot_class_exports'].includes(name));

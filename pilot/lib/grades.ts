@@ -13,12 +13,20 @@ export type Exam = {
     weight: number;
     archived: boolean;
 };
-export type PhaseMarks = Partial<Omit<Components, 'quiz'>>;
+export type GradeComponent = {id:string;name:string;kind:'exam'|'quiz'|'manual';archived:boolean};
+export type PhaseMarks = Record<string,number>;
+export const defaultGradeComponents:GradeComponent[]=[{id:'exam',name:'大考',kind:'exam',archived:false},{id:'quiz',name:'小考',kind:'quiz',archived:false},{id:'homework',name:'作業',kind:'manual',archived:false},{id:'attitude',name:'上課態度',kind:'manual',archived:false}];
+export function gradeComponents(doc:GradeDocument){return doc.components??defaultGradeComponents;}
+export function activeGradeComponents(doc:GradeDocument){return gradeComponents(doc).filter(c=>!c.archived);}
+export function lowGrade(n:number|null|undefined){return n!=null&&Number.isFinite(n)&&Math.round(n*100)<6000;}
+export function componentProblem(doc:GradeDocument){const all=gradeComponents(doc),active=all.filter(c=>!c.archived);return all.length>20||!active.length||active.some(c=>!c.name.trim()||c.name.trim().length>40)||new Set(active.map(c=>c.name.trim().toLocaleLowerCase())).size!==active.length;}
+
 export type GradeDocument = {
+    components?: GradeComponent[];
     exams: Exam[];
     scores: Record<string, Record<string, number>>;
     marks: Record<string, Partial<Record<Phase, PhaseMarks>>>;
-    weights: Record<Phase, Components> & {
+    weights: Record<Phase, Components & Record<string,number>> & {
         semester: {
             one: number;
             two: number;
@@ -52,7 +60,11 @@ export function weighted(values: {
     weight: number;
 }[]) { const present = values.filter(v => v.score != null && Number.isFinite(v.score) && v.weight > 0); const total = present.reduce((n, v) => n + v.weight, 0); return total ? present.reduce((n, v) => n + v.score! * v.weight, 0) / total : null; }
 export function quizAverage(doc: GradeDocument, student: string, phase: Phase) { return weighted(doc.exams.filter(e => !e.archived && e.phase === phase).map(e => ({ score: doc.scores[e.id]?.[student], weight: e.weight }))); }
-export function phaseGrades(doc: GradeDocument, student: string, phase: Phase) { const marks = doc.marks[student]?.[phase] ?? {}, values = { ...marks, quiz: quizAverage(doc, student, phase) }, weights = doc.weights[phase]; return { quiz: values.quiz, regular: weighted(componentKeys.filter(k => k !== 'exam').map(k => ({ score: values[k], weight: weights[k] }))), total: weighted(componentKeys.map(k => ({ score: values[k], weight: weights[k] }))) }; }
+export function phaseGrades(doc: GradeDocument, student: string, phase: Phase) {
+ const marks=doc.marks[student]?.[phase]??{},quiz=quizAverage(doc,student,phase);
+ const parts=activeGradeComponents(doc).map(c=>({kind:c.kind,score:c.kind==='quiz'?quiz:marks[c.id],weight:doc.weights[phase][c.id]??0}));
+ return {quiz,regular:weighted(parts.filter(c=>c.kind!=='exam')),total:weighted(parts)};
+}
 export function semesterGrade(doc: GradeDocument, student: string) { return weighted((['one', 'two'] as const).map(p => ({ score: phaseGrades(doc, student, p).total, weight: doc.weights.semester[p] }))); }
 export function gradeText(value: number | null | undefined) { return value == null ? '—' : value.toFixed(2); }
 

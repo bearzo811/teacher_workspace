@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { emptyGrades, phaseGrades, semesterGrade, quizAverage, mean, median, scoreValue } from '../lib/grades';
+import { emptyGrades, phaseGrades, semesterGrade, quizAverage, mean, median, scoreValue, gradeComponents, componentProblem, lowGrade } from '../lib/grades';
 import { verifyIsolatedExport } from '../scripts/isolated-export-verifier';
 import type { ClassExport } from '../lib/class-export';
 import { testDatabase } from './helpers/database';
@@ -31,7 +31,7 @@ test('grades exclude blanks, preserve zero, weight available results, and never 
         assert.equal(scoreValue(value), undefined);
 });
 test('gradebooks isolate teachers, reject cross-class students/stale term, replay safely, and export with history', async () => {
-    const { db, teacher, login } = await testDatabase('0066'), owner = randomUUID(), other = randomUUID(), book = randomUUID();
+    const { db, teacher, login } = await testDatabase('0067'), owner = randomUUID(), other = randomUUID(), book = randomUUID();
     try {
         await teacher(owner);
         const room = (await db.query<{
@@ -77,11 +77,37 @@ test('gradebooks isolate teachers, reject cross-class students/stale term, repla
         weights.weights.one.quiz = 21;
         await assert.rejects(save(4, weights), /100/i);
         await assert.rejects(db.query("update pilot_gradebooks set name='違規'"), /permission/i);
+        // Existing documents remain valid; custom items preserve retired marks and stable IDs.
+        const custom=structuredClone(d),item=randomUUID();
+        custom.components=structuredClone(gradeComponents(custom));
+        custom.components.find(c=>c.id==='homework')!.name='課堂練習';
+        custom.components.find(c=>c.id==='attitude')!.archived=true;
+        custom.components.push({id:item,name:'口頭報告',kind:'manual',archived:false});
+        custom.weights.one={exam:50,quiz:20,homework:20,attitude:0,[item]:10};
+        custom.weights.two={...custom.weights.one};
+        custom.marks[student]={one:{attitude:95,[item]:90}};
+        assert.equal(phaseGrades(custom,student,'one').total,70);
+        assert.equal((await save(4,custom)).rows[0].v,5);
+        const invalidCustom=structuredClone(custom);
+        invalidCustom.components![4].name='小考';
+        await assert.rejects(save(5,invalidCustom),/Duplicate component/i);
+        invalidCustom.components![4].name='口頭報告';
+        invalidCustom.marks[student].one![randomUUID()]=99;
+        await assert.rejects(save(5,invalidCustom),/summary marks/i);
+        const badRetired=structuredClone(custom);badRetired.weights.one.attitude=1;badRetired.weights.one.exam=49;
+        await assert.rejects(save(5,badRetired),/Removed component/i);
+        const foreignMark=structuredClone(custom);foreignMark.marks[peer]={one:{[item]:80}};
+        await assert.rejects(save(5,foreignMark),/student/i);
+        const invalidKind=structuredClone(custom);invalidKind.components![4].kind='quiz';
+        await assert.rejects(save(5,invalidKind),/manual/i);
+        const stored=(await db.query<{document:typeof custom}>('select document from pilot_gradebooks where id=$1',[book])).rows[0].document;
+        assert.equal(stored.marks[student].one!.attitude,95);
+        assert.equal(stored.marks[student].one![item],90);
         const exported = (await db.query<{
             v: ClassExport;
         }>('select export_pilot_class($1) v', [room])).rows[0].v;
         const snapshot = JSON.parse(exported.payload);
-        assert.equal(snapshot.schema_revision, 66);
+        assert.equal(snapshot.schema_revision, 67);
         assert.equal(snapshot.tables.pilot_gradebooks.length, 1);
         const restored = await verifyIsolatedExport(exported, room);
         assert.equal(restored.businessDataMatches, true);
@@ -97,4 +123,17 @@ test('gradebooks isolate teachers, reject cross-class students/stale term, repla
     finally {
         await db.close();
     }
+});
+
+test('custom components use stable identities, omit archived items and validate names',()=>{
+ const d=emptyGrades();d.components=structuredClone(gradeComponents(d));
+ d.components.push({id:'report',name:'口頭報告',kind:'manual',archived:false});
+ d.weights.one={exam:0,quiz:0,homework:0,attitude:0,report:100};
+ d.marks.s={one:{report:59.99}};
+ assert.equal(phaseGrades(d,'s','one').total,59.99);
+ d.components[4].name='報告';assert.equal(phaseGrades(d,'s','one').total,59.99);
+ d.components[4].archived=true;d.weights.one.report=0;d.weights.one.exam=100;
+ assert.equal(phaseGrades(d,'s','one').total,null);assert.equal(d.marks.s.one!.report,59.99);
+ d.components[4].archived=false;d.components[4].name='作業';assert.equal(componentProblem(d),true);
+ assert.equal(lowGrade(0),true);assert.equal(lowGrade(59.99),true);assert.equal(lowGrade(60),false);assert.equal(lowGrade(null),false);
 });

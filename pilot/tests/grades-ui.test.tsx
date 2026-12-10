@@ -35,3 +35,10 @@ test('in-flight save acknowledgement advances version without overwriting newer 
  assert.equal(acknowledgeGradeSave(current,sent,2,false).document.marks.student,undefined);
  assert.equal(current.version,1);
 });
+
+test('below-60 input has emphasis and an accessible warning without marking blank or 60',()=>{
+ const doc=emptyGrades();doc.exams.push({id:'exam',name:'小考甲',range:'U1',phase:'one',weight:1,archived:false});doc.scores.exam={a:59.99,b:60};
+ const html=renderToStaticMarkup(<GradesEditor preview classId="fixture" termId="fixture" termName="虛構學期" initial={[{id:'book',name:'國語',version:1,archived:false,document:doc}]} students={[{id:'a',seat:1,name:'虛構甲'},{id:'b',seat:2,name:'虛構乙'},{id:'c',seat:3,name:'虛構丙'}]}/>);
+ assert.match(html,/<input class="lowScore" aria-describedby="[^"]+"[^>]+value="59.99"/);
+ assert.doesNotMatch(html,/<input class="lowScore"[^>]+value="60"/);assert.doesNotMatch(html,/<input class="lowScore"[^>]+value=""/);
+});
