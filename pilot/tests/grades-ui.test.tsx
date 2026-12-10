@@ -1,0 +1,19 @@
+import React from 'react';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {emptyGrades} from '../lib/grades';
+const require=createRequire(import.meta.url);
+require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
+const {GradesEditor}=require('../app/workspace/grades/editor');
+test('grade entry starts with an actionable empty state rather than an empty student matrix',()=>{
+ const html=renderToStaticMarkup(<GradesEditor preview classId="fixture" termId="fixture" termName="虛構學期" initial={[{id:'book',name:'國語',version:1,archived:false,document:emptyGrades()}]} students={[{id:'student',seat:1,name:'虛構學生'}]}/>);
+ assert.match(html,/新增第一張考卷/);assert.doesNotMatch(html,/<table|新增／編輯考卷/);
+ assert.match(html,/aria-label="科目"/);assert.match(html,/aria-label="階段"/);
+});
+test('quiz matrix retains accessible score names and aligned seat/name tracks after the layout change',()=>{
+ const doc=emptyGrades();doc.exams.push({id:'exam',name:'小考甲',range:'U1',phase:'one',weight:1,archived:false});
+ const html=renderToStaticMarkup(<GradesEditor preview classId="fixture" termId="fixture" termName="虛構學期" initial={[{id:'book',name:'國語',version:1,archived:false,document:doc}]} students={[{id:'student',seat:1,name:'虛構學生'}]}/>);
+ assert.match(html,/1號虛構學生 小考甲成績/);assert.match(html,/class="studentLabel"/);assert.match(html,/小考平均/);assert.match(html,/編輯考卷/);assert.doesNotMatch(html,/新增第一張考卷/);
+});
