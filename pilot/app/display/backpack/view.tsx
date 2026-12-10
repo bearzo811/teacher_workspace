@@ -2,7 +2,7 @@ import React from 'react';
 import styles from '../shop/view.module.css';
 import Link from 'next/link';
 import {randomUUID} from 'node:crypto';
-import {rewardStates,type RewardState} from '../../../lib/backpack';
+import {type RewardState} from '../../../lib/backpack';
 import {CommerceAction} from '../commerce-action';
 import {DisplayCatalog} from '../catalog';
 import {requestDisplayRewardUse} from './actions';
@@ -13,7 +13,7 @@ export function BackpackView({data,student,page=1,params={},preview=false,canSho
  {!data.enabled?<p className={styles.message}>本班尚未開啟背包模組。</p>:!selected?<div>{data.students.map(s=><Link key={s.id} href={`/display/backpack?student=${s.id}`} style={{display:'inline-block',padding:16,color:'#a5d8ff'}}>{s.seat} {s.name}</Link>)}</div>:null}
 
  {selected&&<p className={styles.identity}>{selected.name} · {data.total} 份可用或待核銷獎品</p>}</header>
- <DisplayCatalog directActions key={`${student}:${page}`} entries={data.rewards.filter(r=>r.status==='available'||r.status==='requested').map(r=>({id:r.id,label:r.item_name,content:<><h2>{r.item_icon} {r.item_name}</h2><strong style={{color:r.status==='requested'?'#fde68a':'#a7f3d0'}}>{rewardStates[r.status]}</strong><div className={styles.rewardDescription}><strong>物品說明</strong><p>{r.description||'沒有補充說明。'}</p></div></>,action:r.status==='available'?<CommerceAction key={`${student}:${r.id}:${r.version}`} details={{kind:'use',student:student!,resource:r.id,version:r.version}} snapshot={randomUUID()} preview={preview} perform={requestDisplayRewardUse} label="申請使用" successLabel="已提出使用申請，請等老師確認。"/>:<span>請等老師確認</span>}))}/>
+ <DisplayCatalog directActions key={`${student}:${page}`} entries={data.rewards.filter(r=>r.status==='available'||r.status==='requested').map(r=>({id:r.id,label:r.item_name,content:<><h2>{r.item_icon} {r.item_name}</h2>{r.status==='requested'&&<strong style={{color:'#fde68a'}}>待老師核銷</strong>}{r.description&&<div className={styles.rewardDescription}><p>{r.description}</p></div>}</>,action:r.status==='available'?<CommerceAction key={`${student}:${r.id}:${r.version}`} details={{kind:'use',student:student!,resource:r.id,version:r.version}} snapshot={randomUUID()} preview={preview} perform={requestDisplayRewardUse} label="申請使用" successLabel="已提出使用申請，請等老師確認。"/>:<span>請等老師確認</span>}))}/>
 
  <footer style={{flexShrink:0,display:'flex',alignItems:'center',gap:20,justifyContent:'space-between',flexWrap:'wrap'}}>
  {process.env.PILOT_DISPLAY_OVERVIEWS_ENABLED==='true'&&<Link href="/display/students" style={{display:'inline-flex',alignItems:'center',justifyContent:'center',minHeight:52,padding:'0 20px',border:'1px solid #7dd3fc',borderRadius:8,background:'#1e3a5f',color:'#eef5ff',fontWeight:600,textDecoration:'none'}}>← 返回個人資訊</Link>}

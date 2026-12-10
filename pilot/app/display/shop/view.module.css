@@ -49,5 +49,4 @@
 
 /* Backpack explanations stay with the reward, while applying remains low on the board. */
 .rewardDescription{font-size:1em;line-height:1.4}
-.rewardDescription>strong{display:block;color:#cbd5e1;font-size:.85em;margin-bottom:8px}
 .rewardDescription>p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}

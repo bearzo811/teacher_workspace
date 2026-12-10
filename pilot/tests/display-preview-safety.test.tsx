@@ -84,7 +84,7 @@ test('backpack applies directly beneath each reward and keeps explanation with t
  const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><BackpackView preview data={data} student="fixture"/></AppRouterContext.Provider>);
  const cards=html.slice(html.indexOf('aria-label="物品清單"'),html.indexOf('aria-label="下方物品操作區"'));
  const dock=html.slice(html.indexOf('aria-label="下方物品操作區"'));
- assert.match(cards,/<strong>物品說明<\/strong><p>完整獎品說明/);
+ assert.match(cards,/<p>完整獎品說明/);assert.doesNotMatch(cards,/>可使用<|>物品說明</);assert.match(cards,/待老師核銷/);
  assert.match(dock,/申請使用/);assert.match(dock,/請等老師確認/);
  assert.equal((html.match(/data-display-write="true"/g)??[]).length,1);
  assert.doesNotMatch(html,/aria-pressed|在下方選擇物品|已使用獎品/);
