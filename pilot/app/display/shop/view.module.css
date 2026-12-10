@@ -46,3 +46,8 @@
 .directAction details{font-size:.8em;line-height:1.4}
 .directAction summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#b8dfff}
 .directAction details>div{max-height:18vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Backpack explanations stay with the reward, while applying remains low on the board. */
+.rewardDescription{font-size:1em;line-height:1.4}
+.rewardDescription>strong{display:block;color:#cbd5e1;font-size:.85em;margin-bottom:8px}
+.rewardDescription>p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}

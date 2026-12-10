@@ -73,3 +73,20 @@ test('shop lists only affordable, in-stock offers and keeps their original order
  const html=render(data);assert.match(html,/可買甲/);assert.match(html,/可買乙/);assert.doesNotMatch(html,/太貴商品|缺貨商品/);assert.ok(html.indexOf('可買甲')<html.indexOf('可買乙'));
  const empty=render({...data,products:data.products.slice(1,3)});assert.match(empty,/目前沒有可以購買的商品/);assert.doesNotMatch(empty,/data-display-write/);
 });
+
+
+test('backpack applies directly beneath each reward and keeps explanation with the card',()=>{
+ const {BackpackView}=require('../app/display/backpack/view');
+ const data={enabled:true,students:[{id:'fixture',seat:1,name:'虛構學生'}],total:3,rewards:[
+  {id:'a',item_name:'虛構獎品甲',item_icon:'',description:'完整獎品說明',status:'available',version:1},
+  {id:'b',item_name:'虛構獎品乙',item_icon:'',description:'等老師核銷',status:'requested',version:2},
+  {id:'c',item_name:'已使用獎品',item_icon:'',description:'不顯示',status:'redeemed',version:3}]};
+ const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><BackpackView preview data={data} student="fixture"/></AppRouterContext.Provider>);
+ const cards=html.slice(html.indexOf('aria-label="物品清單"'),html.indexOf('aria-label="下方物品操作區"'));
+ const dock=html.slice(html.indexOf('aria-label="下方物品操作區"'));
+ assert.match(cards,/<strong>物品說明<\/strong><p>完整獎品說明/);
+ assert.match(dock,/申請使用/);assert.match(dock,/請等老師確認/);
+ assert.equal((html.match(/data-display-write="true"/g)??[]).length,1);
+ assert.doesNotMatch(html,/aria-pressed|在下方選擇物品|已使用獎品/);
+ assert.doesNotMatch(dock,/<summary>|完整獎品說明/);
+});
