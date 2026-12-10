@@ -55,3 +55,16 @@ export function quizAverage(doc: GradeDocument, student: string, phase: Phase) {
 export function phaseGrades(doc: GradeDocument, student: string, phase: Phase) { const marks = doc.marks[student]?.[phase] ?? {}, values = { ...marks, quiz: quizAverage(doc, student, phase) }, weights = doc.weights[phase]; return { quiz: values.quiz, regular: weighted(componentKeys.filter(k => k !== 'exam').map(k => ({ score: values[k], weight: weights[k] }))), total: weighted(componentKeys.map(k => ({ score: values[k], weight: weights[k] }))) }; }
 export function semesterGrade(doc: GradeDocument, student: string) { return weighted((['one', 'two'] as const).map(p => ({ score: phaseGrades(doc, student, p).total, weight: doc.weights.semester[p] }))); }
 export function gradeText(value: number | null | undefined) { return value == null ? '—' : value.toFixed(2); }
+
+/** Competition ranking; grades identical at the displayed precision share a place. */
+export function gradeRank(rows:{id:string;score:number|null}[],student:string){
+ const score=rows.find(r=>r.id===student)?.score;
+ if(score==null)return null;
+ const shown=Math.round(score*100);
+ return 1+rows.filter(r=>r.score!==null&&Math.round(r.score*100)>shown).length;
+}
+
+/** Apply an acknowledgement without replacing edits made while the request was in flight. */
+export function acknowledgeGradeSave(current:GradeBook,sent:GradeBook,version:number,newer:boolean):GradeBook {
+ return newer?{...current,version}:{...sent,version};
+}

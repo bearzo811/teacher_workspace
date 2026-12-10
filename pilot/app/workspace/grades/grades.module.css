@@ -13,3 +13,6 @@
 @media(any-pointer:coarse){.page .table td input{min-height:44px!important}}
 .tabActions{display:flex;align-items:center;gap:8px;margin-left:auto}.tabActions:empty{display:none}.tabs{align-items:center}.tabs .tabActions button{min-width:0}
 @media(max-width:760px){.tabActions{margin-left:0;flex-wrap:wrap}}
+
+/* Explicit disclosure affordance stays visible when native markers are hidden. */
+.page summary::before{content:"›";display:inline-block;font-size:22px;line-height:1;width:18px;flex:none;transform-origin:50% 50%;text-align:center;margin-right:6px}.page details[open]>summary::before{transform:rotate(90deg)}.disclosureHint{margin-left:auto;font-size:12px;color:#526175}.examSetup>summary{border:1px solid #d8dee8;border-radius:6px;padding:4px 12px;background:white}.examSetup[open]>.weights{padding-top:12px}
