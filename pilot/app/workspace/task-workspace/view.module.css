@@ -3,3 +3,4 @@
 .management{min-width:0}.management>section{padding:12px 0;border-bottom:1px solid #d8dee8}.managementRow{display:flex;align-items:center;justify-content:space-between;gap:16px}.managementRow strong{overflow-wrap:anywhere}.managementRow a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;flex:none}.screenReader{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
 
 @media(min-width:761px){.lifeHeader{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}.lifeHeader>a{justify-self:end}}
+.editToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:4px 12px;border:1px solid #718096;border-radius:6px;background:white;color:#174ea6;font:inherit;cursor:pointer;flex:none}.editToggle:hover{background:#eaf0fc}.editToggle:focus-visible{outline:3px solid #174ea6;outline-offset:2px}
