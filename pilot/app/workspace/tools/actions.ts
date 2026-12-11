@@ -1,0 +1,6 @@
+'use server';
+import {serverClient} from '../../../lib/supabase';import {revalidatePath} from 'next/cache';import type {ToolRecord} from '../../../lib/teacher-tools';
+export async function saveTeacherTool(classId:string,record:ToolRecord):Promise<{ok:boolean;version?:number;message:string}>{
+ if(process.env.PILOT_TEACHER_TOOLS_ENABLED!=='true')return {ok:false,message:'這項功能尚未開放。'};
+ try{const client=await serverClient(true),auth=await client.auth.getUser();if(auth.error||auth.data.user?.app_metadata.provider!=='google')return {ok:false,message:'登入失效，請另開分頁登入後再試。'};const r=await client.rpc('save_pilot_teacher_tool',{target_class:classId,target_record:record.id,target_term:record.term_id,tool_kind:record.kind,tool_title:record.title,tool_payload:record.payload,stop_using:record.archived,expected_version:record.version}).abortSignal(AbortSignal.timeout(15000));if(r.error)return {ok:false,message:r.error.code==='PT409'?'內容已被其他畫面修改，請保留輸入並另開分頁核對。':'尚未確認儲存，請核對欄位與學生名單；輸入仍保留。'};for(const path of ['/workspace/tools','/workspace/collections','/workspace/seating','/workspace/notes','/workspace/today'])revalidatePath(path);return {ok:true,version:Number(r.data),message:'已儲存'};}catch{return {ok:false,message:'儲存結果未確認，請核對後重試。'};}
+}

@@ -1,0 +1,22 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
+import {testDatabase} from './helpers/database';import {seatSwap,resizeSeats,type SeatingData} from '../lib/teacher-tools';import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';import type {ClassExport} from '../lib/class-export';
+test('seating preserves students and rejects shrinking below occupied capacity',()=>{const d:SeatingData={rows:1,columns:2,seats:['a','b'],groups:[]};assert.deepEqual(seatSwap(d,0,1).seats,['b','a']);assert.deepEqual(d.seats,['a','b']);assert.equal(resizeSeats(d,1,1),null);assert.deepEqual(resizeSeats(d,2,2)?.seats,['a','b',null,null]);});
+test('private teacher tools isolate classes, validate memberships, replay safely and restore backups',async()=>{const {db,teacher,login}=await testDatabase('0069'),owner=randomUUID(),other=randomUUID();try{
+ await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('測試工具班',array['base','collections','seating','notes']) id")).rows[0].id;
+ const student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id;
+ const id=randomUUID();const note={student_id:student,day:'2026-12-10',next_day:'2026-12-11',text:'私密測試內容',state:'open'};
+ const save=(record:string,kind:string,payload:unknown,v=0,archived=false)=>db.query<{v:number}>('select save_pilot_teacher_tool($1,$2,null,$3,$4,$5,$6,$7) v',[room,record,kind,'測試項目',JSON.stringify(payload),archived,v]);
+ assert.equal((await save(id,'notes',note)).rows[0].v,1);assert.equal((await save(id,'notes',note)).rows[0].v,1);
+ assert.equal((await save(id,'notes',{...note,state:'done'},1)).rows[0].v,2);await assert.rejects(save(id,'notes',note,1),/changed/i);
+ await assert.rejects(save(randomUUID(),'notes',{...note,state:null}),/Invalid private note/);
+ const collection=randomUUID(),payload={category:'receipt',due_day:null,amount:null,students:[student],received:[]};await save(collection,'collections',payload);await save(collection,'collections',{...payload,received:[student]},1);
+ await assert.rejects(save(randomUUID(),'collections',{...payload,received:[student,student]}),/Duplicate/i);
+ await assert.rejects(save(randomUUID(),'collections',{...payload,students:[randomUUID()]}),/another class/i);
+ await save(randomUUID(),'seating',{rows:1,columns:2,seats:[student,null],groups:[]});
+ await assert.rejects(save(randomUUID(),'seating',{rows:1,columns:2,seats:[student,student],groups:[]}),/multiple seats/i);
+ await assert.rejects(save(randomUUID(),'seating',{rows:1.5,columns:2,seats:[null,null,null,null],groups:[]}),/Invalid seating/i);
+ const exported=(await db.query<{v:ClassExport}>('select export_pilot_class($1) v',[room])).rows[0].v;assert.equal(JSON.parse(exported.payload).schema_revision,69);assert.equal((await verifyIsolatedExport(exported,room)).businessDataMatches,true);
+ await teacher(other);assert.equal((await db.query('select * from pilot_teacher_tools')).rows.length,0);await assert.rejects(save(id,'notes',note,2),/denied/i);
+ await db.exec('reset role;set role anon');await assert.rejects(db.query('select * from pilot_teacher_tools'),/permission/i);await assert.rejects(save(id,'notes',note,2),/permission/i);
+ await login(owner);assert.equal((await save(id,'notes',{...note,state:'done'},2,true)).rows[0].v,3);assert.equal((await save(id,'notes',{...note,state:'done'},3,false)).rows[0].v,4);
+ }finally{await db.close();}});

@@ -1,0 +1,3 @@
+import {ToolsEditor} from '../../workspace/tools/view';
+import type {ToolKind} from '../../../lib/teacher-tools';
+export default async function Preview({searchParams}:{searchParams:Promise<{kind?:string;count?:string}>}){const p=await searchParams,kind=(['collections','seating','notes'].includes(p.kind??'')?p.kind:'collections') as ToolKind,count=[9,20,35].includes(Number(p.count))?Number(p.count):9;const students=Array.from({length:count},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,seat:i+1,name:`虛構學生${i+1}`}));return <><p>虛構功能預覽，不讀寫班級資料。</p><ToolsEditor preview classId="fixture" kind={kind} records={[]} students={students} term={null} today="2026-12-10"/></>;}

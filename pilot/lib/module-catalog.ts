@@ -1,5 +1,8 @@
 import {moduleEnabled,type ModuleId} from './modules';
 export const featureCatalog=[
+ {id:"collections",name:"收件清單",description:"追蹤回條、物品與收費，不列入作業限制。",href:"/workspace/collections",requires:[],setup:["roster"]},
+ {id:"seating",name:"座位與分組",description:"安排座位、分組並列印。",href:"/workspace/seating",requires:[],setup:["roster"]},
+ {id:"notes",name:"追蹤備忘",description:"老師私密紀錄與追蹤日期。",href:"/workspace/notes",requires:[],setup:[]},
  {id:'contact',name:'聯絡簿',description:'寫作業、叮嚀與每日聯絡事項。',href:'/workspace/contact-book',requires:[],setup:[]},
  {id:'homework',name:'作業檢核',description:'知道誰沒交、誰還沒訂正。',href:'/workspace/homework',requires:[],setup:['roster','term','workbook']},
  {id:'passport',name:'每週檢核',description:'追蹤背誦、護照等每週任務。',href:'/workspace/passports',requires:[],setup:['roster','term','passport']},
@@ -23,6 +26,6 @@ export function nextFeatureStep(id:FeatureId,facts:SetupFacts){const step=featur
 // Public IDs are persisted; never accept UI labels as module identifiers.
 export const featureIds=featureCatalog.map(row=>row.id) as ModuleId[];
 export function availableFeatures(flags:Record<string,string|undefined>):FeatureId[]{
- const required:Record<FeatureId,string[]>={contact:['PILOT_CONTACT_BOOK_ENABLED'],homework:['PILOT_HOMEWORK_CHECKS_ENABLED','PILOT_WORKBOOKS_ENABLED','PILOT_CALENDAR_ENABLED'],passport:['PILOT_PASSPORTS_ENABLED','PILOT_CALENDAR_ENABLED'],reading:['PILOT_READING_ENABLED','PILOT_CALENDAR_ENABLED'],routines:['PILOT_ROUTINES_ENABLED','PILOT_CALENDAR_ENABLED'],duty:['PILOT_DUTY_PLANNER_ENABLED','PILOT_CALENDAR_ENABLED'],rewards:['PILOT_REWARD_LEDGER_ENABLED'],levels:['PILOT_REWARD_LEDGER_ENABLED','PILOT_REWARD_RULES_ENABLED'],backpack:['PILOT_BACKPACK_ENABLED','PILOT_SHOP_CATALOG_ENABLED'],shop:['PILOT_SHOP_CATALOG_ENABLED','PILOT_PURCHASE_ENGINE_ENABLED','PILOT_BACKPACK_ENABLED','PILOT_REWARD_RULES_ENABLED','PILOT_REWARD_LEDGER_ENABLED']};
+ const required:Record<FeatureId,string[]>={collections:['PILOT_TEACHER_TOOLS_ENABLED'],seating:['PILOT_TEACHER_TOOLS_ENABLED'],notes:['PILOT_TEACHER_TOOLS_ENABLED'],contact:['PILOT_CONTACT_BOOK_ENABLED'],homework:['PILOT_HOMEWORK_CHECKS_ENABLED','PILOT_WORKBOOKS_ENABLED','PILOT_CALENDAR_ENABLED'],passport:['PILOT_PASSPORTS_ENABLED','PILOT_CALENDAR_ENABLED'],reading:['PILOT_READING_ENABLED','PILOT_CALENDAR_ENABLED'],routines:['PILOT_ROUTINES_ENABLED','PILOT_CALENDAR_ENABLED'],duty:['PILOT_DUTY_PLANNER_ENABLED','PILOT_CALENDAR_ENABLED'],rewards:['PILOT_REWARD_LEDGER_ENABLED'],levels:['PILOT_REWARD_LEDGER_ENABLED','PILOT_REWARD_RULES_ENABLED'],backpack:['PILOT_BACKPACK_ENABLED','PILOT_SHOP_CATALOG_ENABLED'],shop:['PILOT_SHOP_CATALOG_ENABLED','PILOT_PURCHASE_ENGINE_ENABLED','PILOT_BACKPACK_ENABLED','PILOT_REWARD_RULES_ENABLED','PILOT_REWARD_LEDGER_ENABLED']};
  return featureCatalog.filter(row=>required[row.id].every(flag=>flags[flag]==='true')).map(row=>row.id);
 }

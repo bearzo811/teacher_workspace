@@ -9,13 +9,14 @@ export function validClassExport(value:unknown,classId:string):value is ClassExp
  if(typeof e.id!=='string'||!uuid.test(e.id)||typeof e.payload!=='string'||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>maxExportBytes||new TextEncoder().encode(e.payload).length!==e.bytes||!e.counts||typeof e.counts!=='object'||Array.isArray(e.counts))return false;
  try{
   const snapshot=JSON.parse(e.payload);
-  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68,69].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.schema_revision>=69&&!Array.isArray(snapshot.tables.pilot_teacher_tools))return false;
   if(snapshot.schema_revision>=68&&!['pilot_homework_exceptions','pilot_homework_exception_history'].every(name=>Array.isArray(snapshot.tables[name])))return false;
   if(snapshot.schema_revision>=66&&!Array.isArray(snapshot.tables.pilot_gradebooks))return false;
   if(snapshot.schema_revision>=50&&!['pilot_duty_makeups','pilot_duty_makeup_events'].every(name=>Array.isArray(snapshot.tables[name])))return false;
  if(snapshot.schema_revision>=44&&!['pilot_homework_check_history','pilot_homework_overdue_settings','pilot_homework_overdue_runs','pilot_homework_overdue_entries'].every(name=>Array.isArray(snapshot.tables[name])))return false;
   const keys=Object.keys(snapshot.tables);
-  if(keys.length<1||keys.length>64||keys.length!==Object.keys(e.counts).length||keys.some(k=>!/^pilot_[a-z_]+$/.test(k)||['pilot_teachers','pilot_classes','pilot_display_devices','pilot_class_exports'].includes(k)))return false;
+  if(keys.length<1||keys.length>96||keys.length!==Object.keys(e.counts).length||keys.some(k=>!/^pilot_[a-z_]+$/.test(k)||['pilot_teachers','pilot_classes','pilot_display_devices','pilot_class_exports'].includes(k)))return false;
   let total=0;
   for(const key of keys){if(!Array.isArray(snapshot.tables[key])||!Number.isSafeInteger(e.counts[key])||e.counts[key]!==snapshot.tables[key].length)return false;total+=e.counts[key];}
   return total<=50000;

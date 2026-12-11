@@ -1,4 +1,7 @@
 export const modules = [
+  {id:"collections",name:"收件清單",description:"追蹤回條、物品與收費是否收到。"},
+  {id:"seating",name:"座位與分組",description:"安排座位、分組與列印。"},
+  {id:"notes",name:"追蹤備忘",description:"只有老師能查看的追蹤紀錄。"},
   { id: "homework", name: "聯絡簿與作業", description: "安排每日聯絡事項，追蹤作業繳交與訂正。" },
   { id: "routines", name: "每日任務", description: "追蹤打掃、刷牙等生活任務。" },
   { id: "duty", name: "值日工作", description: "分配及輪替班級工作。" },
