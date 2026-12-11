@@ -1,3 +1,4 @@
+import {ContactCollections} from './collections';
 import {contactAssignmentSetupUrl} from '../../../lib/feature-setup';
 import {BasicContact} from './basic';
 import {AutoQueryForm} from '../auto-query-form';
@@ -70,6 +71,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
     </details>
    </article>)}
    {writable&&due&&(books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href={progressive?contactAssignmentSetupUrl(day):'/workspace/workbooks'}>＋ 新增作業：先設定簿本</Link></p>)}
+   <ContactCollections room={classroom.id} day={day} due={due} enabled={classroom.enabled_modules.includes('collections')}/>
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
    </section><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>
    {writable?<ContactForm className={ui.notesForm} operation="notes">{scope()}<label htmlFor="contact-notes-input">叮嚀內容</label><textarea id="contact-notes-input" name="notes" defaultValue={notes?.data?.notes??""} maxLength={3000} rows={4} aria-describedby="notes-help"/><Submit className={ui.primary}>儲存叮嚀</Submit></ContactForm>:<p style={{whiteSpace:"pre-wrap"}}>{notes?.data?.notes||"尚無叮嚀。"}</p>}

@@ -1,5 +1,5 @@
 import {validDate} from './calendar';
-export type HomeworkException={assignment_id:string;student_id:string;kind:'exempt'|'extended'|'normal';due_day:string|null;version:number;note?:string};
+export type HomeworkException={assignment_id:string;student_id:string;kind:'exempt'|'extended'|'normal';due_day:string|null;version:number;note?:string;origin?:'manual'|'absence'};
 export function effectiveHomework(assignment:{id:string;due_day:string},student:string,exceptions:readonly HomeworkException[]){
  const rule=exceptions.find(e=>e.assignment_id===assignment.id&&e.student_id===student);
  return {exempt:rule?.kind==='exempt',due_day:rule?.kind==='extended'&&rule.due_day?rule.due_day:assignment.due_day,version:rule?.version??0};

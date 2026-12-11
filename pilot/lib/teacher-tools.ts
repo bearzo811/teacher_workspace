@@ -1,5 +1,5 @@
 export type ToolKind='collections'|'seating'|'notes';
-export type ToolRecord={id:string;term_id:string|null;kind:ToolKind;title:string;payload:Record<string,unknown>;archived:boolean;version:number};
+export type ToolRecord={id:string;term_id:string|null;kind:ToolKind;title:string;payload:Record<string,unknown>;archived:boolean;version:number;contact_day?:string};
 export type ToolStudent={id:string;seat:number;name:string;deleted_at?:string|null};
 export type CollectionData={category:'receipt'|'signature'|'item'|'payment';due_day:string|null;amount:number|null;students:string[];received:string[]};
 export type NoteData={student_id:string|null;day:string;next_day:string|null;text:string;state:'open'|'done'};

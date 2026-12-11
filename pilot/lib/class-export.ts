@@ -9,7 +9,7 @@ export function validClassExport(value:unknown,classId:string):value is ClassExp
  if(typeof e.id!=='string'||!uuid.test(e.id)||typeof e.payload!=='string'||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>maxExportBytes||new TextEncoder().encode(e.payload).length!==e.bytes||!e.counts||typeof e.counts!=='object'||Array.isArray(e.counts))return false;
  try{
   const snapshot=JSON.parse(e.payload);
-  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
   if(snapshot.schema_revision>=77&&!['pilot_task_state_archive','pilot_task_group_capabilities'].every(n=>Array.isArray(snapshot.tables[n])))return false;
   if(snapshot.schema_revision>=76&&!Array.isArray(snapshot.tables.pilot_contact_entries))return false;
   if(snapshot.schema_revision>=73&&!Array.isArray(snapshot.tables.pilot_learning_policy))return false;
