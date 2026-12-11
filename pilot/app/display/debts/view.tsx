@@ -6,14 +6,14 @@ import {orderDebt,type DebtPreference} from '../../../lib/debt-order';
 import {studentWork,type DebtAssignment,type DebtCheck} from '../../../lib/debts';
 import {studentLearning,type PassportPlan,type PassportCheck,type ReadingCheck} from '../../../lib/learning-debts';
 import {type Term} from '../../../lib/calendar';
-export type Data={learning_policy?:{enforce_break:boolean;enforce_shop:boolean};preferences?:DebtPreference[];day:string;students:{id:string;seat:number;name:string}[];assignments:(DebtAssignment&{book_name:string})[];checks:DebtCheck[];learning:{term:Term|null;plans:PassportPlan[];passport_checks:PassportCheck[];reading_checks:ReadingCheck[];reading_enabled:boolean;reading_kinds?:string[]}};
+export type Data={reading_names?:Record<string,string>;learning_policy?:{enforce_break:boolean;enforce_shop:boolean};preferences?:DebtPreference[];day:string;students:{id:string;seat:number;name:string}[];assignments:(DebtAssignment&{book_name:string})[];checks:DebtCheck[];learning:{term:Term|null;plans:PassportPlan[];passport_checks:PassportCheck[];reading_checks:ReadingCheck[];reading_enabled:boolean;reading_kinds?:string[]}};
 export function DebtsView({data}:{data:Data}){
  const [page,setPage]=useState(0),students=[...data.students].sort((a,b)=>a.seat-b.seat),pages=Math.max(1,Math.ceil(students.length/10)),current=Math.min(page,pages-1),visible=students.slice(current*10,(current+1)*10);
  return <main className={styles.page}>
  <h1>待完成作業</h1>
  {!data.learning.term?<p>尚無啟用學期。</p>:!students.length?<p>尚無學生。</p>:<section aria-label="學生待完成卡片" className={styles.grid}>
  {visible.map(s=>{
-  const work=studentWork(data.assignments,data.checks,s.id,data.day),learning=studentLearning(data.learning.term!,data.day,s.id,data.learning.plans,data.learning.passport_checks,data.learning.reading_checks,data.learning.reading_enabled,data.learning.reading_kinds);
+  const work=studentWork(data.assignments,data.checks,s.id,data.day),learning=studentLearning(data.learning.term!,data.day,s.id,data.learning.plans,data.learning.passport_checks,data.learning.reading_checks,data.learning.reading_enabled,data.learning.reading_kinds,data.reading_names);
   const learningBlocked=learning.passports.length+learning.reading.length>0;
   const preference=data.preferences?.find(p=>p.student_id===s.id&&p.term_id===data.learning.term?.id);
   const pending=orderDebt([...work.unfinished.map(a=>({id:a.id,label:`${data.assignments.find(x=>x.id===a.id)?.book_name??''} ${a.content}`,title:data.assignments.find(x=>x.id===a.id)?.book_name??'作業',detail:a.content,status:a.status==='pending'?'等老師檢查':a.status==='correction'?'請訂正':'請繳交'})),...learning.passports.map(p=>({...p,title:p.label.replace(/ W[0-9]+$/,''),detail:`第 ${p.week} 週`,status:'請完成'})),...learning.reading.map(p=>({...p,title:p.label.replace(/ [0-9]{4}-[0-9]{2}$/, ''),detail:p.label.match(/[0-9]{4}-[0-9]{2}$/)?.[0]??'',status:'請完成'}))],preference?.ordered_keys);

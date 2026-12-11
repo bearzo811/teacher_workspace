@@ -1,4 +1,5 @@
 "use client";
+import {registeredOptions,type RegisteredTask} from '../../../lib/registered-tasks';
 import Link from 'next/link';
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {DisplayControlDock} from '../seat-dock';
@@ -7,13 +8,13 @@ import {passportWeeks} from '../../../lib/passports';
 import {termWeek,type Term} from '../../../lib/calendar';
 import {readingKinds,readingStatuses} from '../../../lib/reading';
 const pagerStyle={font:'inherit',color:'#eef5ff',background:'#1e293b',border:'1px solid #64748b',borderRadius:8,minHeight:56,padding:'10px 16px'};
-export type Snapshot={custom_plans?:{id:string;name:string}[];custom_selected?:{id:string;cadence:string;periods:string[];students:string[];checks:{student_id:string;period:string;completed:boolean}[]};day:string;term:Term|null;passport_enabled:boolean;reading_enabled:boolean;reading_kinds?:string[];students:{id:string;seat:number;name:string}[];plans:{id:string;name:string;first_week:number;last_week:number}[];passport_checks:{passport_id:string;student_id:string;week:number;completed:boolean;missing_parent?:boolean}[];months:string[];reading_checks:{student_id:string;kind:string;month:string;status:string}[]};
+export type Snapshot={task_catalog?:RegisteredTask[];custom_plans?:{id:string;name:string}[];custom_selected?:{id:string;cadence:string;periods:string[];students:string[];checks:{student_id:string;period:string;completed:boolean}[]};day:string;term:Term|null;passport_enabled:boolean;reading_enabled:boolean;reading_kinds?:string[];students:{id:string;seat:number;name:string}[];plans:{id:string;name:string;first_week:number;last_week:number}[];passport_checks:{passport_id:string;student_id:string;week:number;completed:boolean;missing_parent?:boolean}[];months:string[];reading_checks:{student_id:string;kind:string;month:string;status:string}[]};
 export function LearningView({data,student=null,requestedMode,requestedItem,message}:{data:Snapshot;student?:string|null;requestedMode?:string;requestedItem?:string;canComplete?:boolean;message?:string}){
  const [choice,setChoice]=useState(requestedItem),[rowPage,setRowPage]=useState(0),[columnPage,setColumnPage]=useState(0),[capacity,setCapacity]=useState({rows:9,columns:25,paddingY:10});
  const region=useRef<HTMLElement>(null);
  useEffect(()=>setChoice(requestedItem),[requestedItem,requestedMode,student]);
  const selected=data.students.find(s=>s.id===student);
- const items=[...(data.passport_enabled?data.plans.map(p=>({id:`passport:${p.id}`,name:p.name,plan:p,kind:null,custom:false})):[]),...(data.reading_enabled?readingKinds.filter(k=>data.reading_kinds==null||data.reading_kinds.includes(k.id)).map(k=>({id:`reading:${k.id}`,name:k.name,plan:null,kind:k.id,custom:false})):[]),...(data.custom_plans??[]).map(t=>({id:`custom:${t.id}`,name:t.name,plan:null,kind:null,custom:true}))];
+ const items=[...(data.passport_enabled?data.plans.map(p=>({id:`passport:${p.id}`,name:p.name,plan:p,kind:null,custom:false})):[]),...(data.reading_enabled?registeredOptions(readingKinds.filter(k=>data.reading_kinds==null||data.reading_kinds.includes(k.id)),data.task_catalog,'reading').map(k=>({id:`reading:${k.id}`,name:k.name,plan:null,kind:k.id,custom:false})):[]),...(data.custom_plans??[]).map(t=>({id:`custom:${t.id}`,name:t.name,plan:null,kind:null,custom:true}))];
  const active=items.find(item=>item.id===choice)??(requestedMode==='reading'?items.find(item=>item.kind):undefined)??items[0];
  const rows=useMemo(()=>{const all=selected?[selected]:data.students;return active?.custom?all.filter(s=>data.custom_selected?.students.includes(s.id)):all;},[selected,data.students,active?.custom,data.custom_selected]);
  const week=data.term?termWeek(data.day,data.term):null,plan=active?.plan;

@@ -1,11 +1,13 @@
 "use client";
+import {registeredOptions,type RegisteredTask} from '../../../lib/registered-tasks';
 import React,{useEffect,useRef,useState} from 'react';
 import {displayText} from '../../../lib/display-settings';
 import {LunchTaskButton} from './task-button';
 import {updateLunchTask,type LunchTaskInput} from './actions';
-export type Lunch={day:string;school_day:boolean;duty_enabled:boolean;routines_enabled:boolean;students:{id:string;seat:number;name:string}[];jobs:{id:string;student_id:string|null;job_name:string;group:string;cover_id?:string|null}[];checks:{student_id:string;task_key:string;completed:boolean}[];attendance:{student_id:string;absent:boolean}[]};
-const tasks=[{id:'lunch_brushing',name:'刷牙'},{id:'noon_cleaning',name:'打掃'}];
+export type Lunch={task_catalog?:RegisteredTask[];day:string;school_day:boolean;duty_enabled:boolean;routines_enabled:boolean;students:{id:string;seat:number;name:string}[];jobs:{id:string;student_id:string|null;job_name:string;group:string;cover_id?:string|null}[];checks:{student_id:string;task_key:string;completed:boolean}[];attendance:{student_id:string;absent:boolean}[]};
+const defaultTasks=[{id:'lunch_brushing',name:'刷牙'},{id:'noon_cleaning',name:'打掃'}];
 export function LunchView({data,canComplete=false,canToggle=false,preview=false,simulate=false,message}:{data:Lunch;canComplete?:boolean;canToggle?:boolean;preview?:boolean;simulate?:boolean;message?:string}){
+ const tasks=registeredOptions(defaultTasks,data.task_catalog,'routine');
  const simulating=preview&&simulate&&process.env.NODE_ENV==='development';
  const [checks,setChecks]=useState(data.checks),[busy,setBusy]=useState<Record<string,boolean>>({}),[feedback,setFeedback]=useState<{error:boolean;text:string}|null>(null);
  const inFlight=useRef(new Set<string>()),attempts=useRef(new Map<string,LunchTaskInput>());

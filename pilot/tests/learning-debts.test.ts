@@ -9,7 +9,7 @@ test("learning detail includes current passport week but only ended reading mont
  assert.deepEqual(studentLearning(term,'2026-09-22','a',plans,checks,reading,true).passports.map(item=>item.week),[4]);
  assert.equal(studentLearning(term,'2026-09-30','a',plans,checks,reading,true).reading.length,0);
  const result=studentLearning(term,'2026-10-01','a',plans,checks,reading,true);
- assert.deepEqual(result.passports.map(item=>item.week),[4,5]);assert.equal(result.reading.length,1);assert.equal(result.reading[0].status,'缺家長');
+ assert.deepEqual(result.passports.map(item=>item.week),[4,5]);assert.equal(result.reading.length,1);assert.equal(result.reading[0].status,'未完成');
  assert.deepEqual(studentLearning(term,'2026-08-28','a',plans,checks,reading,true),{passports:[],reading:[]});
  assert.equal(studentLearning(term,'2027-02-01','a',plans,checks,reading,true).passports.length,2);
  assert.equal(studentLearning(term,'2026-10-01','a',plans,checks,reading,false).reading.length,0);

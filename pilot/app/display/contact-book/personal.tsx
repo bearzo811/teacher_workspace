@@ -1,5 +1,6 @@
 'use client';
 import React,{useRef,useState} from 'react';
+import {registeredOptions} from '../../../lib/registered-tasks';
 import {routineProgress} from '../../../lib/routines';
 import {isHandedIn,validHomeworkStatus} from '../../../lib/homework';
 import {updateContactCheck,updateContactChecks,toggleContactTask,undoContactHomework,type ContactCheckInput} from './actions';
@@ -11,7 +12,7 @@ export function ContactPersonal({data,student,preview=false,simulate=false,canRo
  const requests=useRef(new Map<string,string>()),lock=useRef(false);
  canUndo=canUndo||simulate;
  const selected=data.students.find(s=>s.id===student),isReturn=!!data.return_label;
- const tasks=isReturn?[{id:'morning_cleaning',name:'上午打掃'},{id:'summer_homework_submitted',name:'交暑假作業'}]:[{id:'morning_cleaning',name:'上午打掃'},{id:'contact_book_copied',name:'抄聯絡簿'}];
+ const tasks=registeredOptions(isReturn?[{id:'morning_cleaning',name:'上午打掃'},{id:'summer_homework_submitted',name:'交暑假作業'}]:[{id:'morning_cleaning',name:'上午打掃'},{id:'contact_book_copied',name:'抄聯絡簿'}],data.task_catalog,isReturn?'return':'routine',data.day);
  const absent=(id:string)=>data.attendance.some(a=>a.student_id===id&&a.absent);
  const key=(kind:string,id:string,target:string)=>`${data.day}:${kind}:${id}:${target}`;
  const routineDone=(id:string,target:string)=>saved[key('routine',id,target)]??(isReturn?data.return_checks:data.routine_checks).some(c=>c.student_id===id&&c.task_key===target&&c.completed);
