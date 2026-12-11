@@ -1,3 +1,4 @@
+import {PeriodicScreen} from './periodic-screen';
 import {LifeTaskManagement} from './management';
 import {DailyLife} from './daily';
 import {loadCustomChecks} from '../checklists/actions';import Link from 'next/link';import {redirect} from 'next/navigation';import {workspaceContext} from '../../../lib/workspace-context';import {taipeiToday,validDate} from '../../../lib/calendar';import {customPeriod,type CustomTask,type CustomCheck} from '../../../lib/custom-tasks';import {TaskEditor} from './editor';import Passports from '../passports/screen';import {ReadingScreen} from '../reading/screen';import {TaskPicker} from './picker';import styles from './view.module.css';
@@ -10,6 +11,10 @@ export async function TaskWorkspace({kind,params}:{kind:'routine'|'check';params
  // Old bookmarks resolve to their registered identity; no synthetic duplicate items.
  const legacy=all.find(t=>params.item===`${t.source_type}:${t.source_key}`||t.source_type==='routine'&&params.item==='routine:'+t.source_key),selected=items.some(t=>t.id===params.item)?params.item:legacy?'task:'+legacy.id:items.find(i=>!all.find(t=>'task:'+t.id===i.id)?.archived)?.id??items[0]?.id??'',adding=params.new==='1',task=all.find(t=>'task:'+t.id===selected);
  if(kind==='routine'&&!params.manage&&params.new!=='1'&&(!params.item||params.item==='daily'))return DailyLife({room:classroom.id,term:term.data,tasks:all,students:students.data??[],day});
+ if(kind==='check'&&(adding||!task||task.cadence==='weekly'||task.cadence==='monthly')){
+  const rows:CustomCheck[]=[];if(!adding&&task){for(let offset=0;offset<2000;offset+=1000){const r=await client.from('pilot_custom_checks').select('task_id,student_id,period,status,version').eq('class_id',classroom.id).eq('task_id',task.id).order('student_id').order('period').range(offset,offset+999);if(r.error||offset===1000&&(r.data?.length??0)===1000)return <p role="alert">檢核紀錄未完整載入，請重新整理。</p>;rows.push(...(r.data??[]) as CustomCheck[]);if((r.data?.length??0)<1000)break;}}
+  return <PeriodicScreen room={classroom.id} term={term.data} tasks={all} selected={selected} adding={adding} checks={rows} saved={params.notice==='saved'} students={students.data??[]}/>;
+ }
  const customDay=task?.source_type==='return'?day:day<term.data.start_date?term.data.start_date:day>term.data.end_date?term.data.end_date:day,period=task?customPeriod(task,customDay):null,checks=task&&period?await loadCustomChecks(classroom.id,task.id,period,customDay):{ok:true,checks:[],absences:[],schoolAvailable:true};if(!checks.ok)return <p role="alert">檢核載入失敗。</p>;
  if(kind==='routine')return <LifeTaskManagement room={classroom.id} term={term.data} visible={visible} students={students.data??[]} day={day} selected={params.item} adding={adding} checks={checks.checks as CustomCheck[]}/>;
  const matrix=!adding&&!task?.archived&&(task?.source_type==='passport'||task?.source_type==='reading');let overview;

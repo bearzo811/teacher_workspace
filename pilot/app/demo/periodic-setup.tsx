@@ -1,0 +1,5 @@
+'use client';
+import {useState} from 'react';import type {CustomTask} from '../../lib/custom-tasks';import {PeriodicEditor} from '../workspace/task-workspace/periodic-editor';import {PeriodicMatrix} from '../workspace/task-workspace/periodic-matrix';
+export function PeriodicDemo(){const term={id:'demo-term',name:'虛構學期',start_date:'2026-08-31',end_date:'2027-01-31',active:true},students=Array.from({length:35},(_,i)=>({id:'s'+i,seat:i+1,name:'虛構學生'+(i+1)}));const [task,setTask]=useState<CustomTask>({id:'demo-task',term_id:term.id,name:'',kind:'check',cadence:'weekly',weekdays:[1,2,3,4,5],once_day:null,time_label:'',parent_required:false,student_complete:false,coins:0,students:students.map(s=>s.id),archived:false,version:0,periodic_schedule:{first_week:1,last_week:22,due_weekday:7}});
+ return <><p>虛構教師與35位學生，不寫入正式班級。</p><h1>定期檢核</h1><PeriodicEditor key={task.id} room="demo" term={term} task={task} students={students} hasHistory={false} preview onPreviewSaved={setTask}/>{task.version>0&&<PeriodicMatrix key={JSON.stringify(task.periodic_schedule)} room="demo" term={term} task={task} students={students} checks={[]} preview/>}</>;
+}

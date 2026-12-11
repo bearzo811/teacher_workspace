@@ -49,13 +49,13 @@ export default async function DebtPrint({searchParams}:{searchParams:Promise<{st
    if(checkError||learningError)break;
   }
  }
- const names=classroom&&term?.data?await client.from('pilot_custom_tasks').select('source_key,name').eq('class_id',classroom.id).eq('term_id',term.data.id).eq('source_type','reading'):null;
+ const names=classroom&&term?.data?await client.from('pilot_custom_tasks').select('*').eq('class_id',classroom.id).eq('term_id',term.data.id).eq('kind','check'):null;
  const unavailable=names?.error||classes.error||student?.error||term?.error||assignments?.error||books?.error||checkError||plans?.error||learningError;
  const ready=valid&&enabled&&roster.length>0&&term?.data&&!unavailable&&!tooMany;
  const bookMap=new Map((books?.data??[]).map(book=>[book.id,`${book.subject}／${book.name}`]));
  const sheets=ready?roster.map(person=>{
   const work=studentWork(items,checks,person.id,params.day!);
-  const learning=studentLearning(term!.data as Term,params.day!,person.id,(plans?.data??[]) as PassportPlan[],passportRows,readingRows,Boolean(reading),classroom?.reading_kinds,Object.fromEntries((names?.data??[]).map(t=>[t.source_key,t.name])));
+  const learning=studentLearning(term!.data as Term,params.day!,person.id,(plans?.data??[]) as PassportPlan[],passportRows,readingRows,Boolean(reading),classroom?.reading_kinds,Object.fromEntries((names?.data??[]).filter(t=>t.source_type==='reading').map(t=>[t.source_key,t.name])),names?.data??[]);
   return {...person,rows:checklistRows(work.unfinished.map(item=>({id:item.id,label:`${bookMap.get(item.workbook_id)??"簿本"} ${item.content}`,status:homeworkStatuses.find(status=>status.id===item.status)?.name??"未交"})),learning)};
  }):[];
  const back=valid?`/workspace/debts?${new URLSearchParams({term:params.term!,from:params.from!,day:params.day!})}`:"/workspace/debts";
