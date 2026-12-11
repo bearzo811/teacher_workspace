@@ -1,0 +1,2 @@
+import {customPeriod,type CustomTask} from './custom-tasks';
+export function dailyLifeTasks(tasks:CustomTask[],day:string,school:boolean,returnDay:boolean){const weekday=new Date(day+'T00:00:00Z').getUTCDay();return tasks.filter(t=>t.kind==='routine'&&!t.archived&&(t.source_type==='return'?returnDay&&t.once_day===day:school&&t.weekdays.includes(weekday)&&(t.cadence!=='once'||t.once_day===day))&&!!customPeriod(t,day));}

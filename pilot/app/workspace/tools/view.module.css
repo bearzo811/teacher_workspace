@@ -5,3 +5,5 @@
 .editor>label:has(input){max-width:360px}.editor>label:has(textarea){max-width:720px}.actions{position:sticky;bottom:0;background:white;padding-bottom:8px;z-index:1}
 
 .editor>button{justify-self:start}.editor fieldset{min-width:0}.editor fieldset>label{display:grid;gap:4px;max-width:360px}
+
+.page .taskSummary{display:flex;align-items:center;gap:12px;cursor:pointer;min-height:40px;padding:6px 12px;border:1px solid #718096;border-radius:6px;background:#f4f6f9!important;color:#174ea6!important;font-weight:600;list-style:none}.taskSummary::-webkit-details-marker{display:none}.taskSummary .expandedHint{display:none}details[open]>.taskSummary .expandedHint{display:inline}details[open]>.taskSummary .collapsedHint{display:none}.taskSummary:focus-visible{outline:3px solid #174ea6;outline-offset:2px}.taskSummary+fieldset{margin-top:16px}
