@@ -7,18 +7,18 @@ export function workspaceNavigation(selected:readonly string[]|null,flags:Record
  if(flags.PILOT_GRADES_ENABLED==='true')items.push({href:'/workspace/grades',label:'成績登記',group:'learning'});
  if(selected.length===1&&selected[0]==='base')return [...items,{href:'/workspace/settings',label:'班級與功能設定',group:'settings'}];
  const add=(flag:string,enabled:boolean,href:string,label:string,group:WorkspaceNav['group'])=>{if(flags[flag]==='true'&&enabled)items.push({href,label,group});};
- const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(selected,id);
+ const has=(id:Parameters<typeof moduleEnabled>[1])=>moduleEnabled(selected,id);const legacyCustom=has('checklists')&&!has('life_tasks')&&!has('periodic_checks');
  add('PILOT_CONTACT_BOOK_ENABLED',has('contact'),'/workspace/contact-book','聯絡簿','learning');
  add('PILOT_HOMEWORK_CHECKS_ENABLED',has('homework'),'/workspace/homework','作業檢核','learning');
- add('PILOT_PASSPORTS_ENABLED',has('passport'),'/workspace/passports','護照','learning');
- add('PILOT_READING_ENABLED',has('reading'),'/workspace/reading','閱讀／讀報','learning');
+ add('PILOT_CUSTOM_TASKS_ENABLED',has('periodic_checks')||has('passport')||has('reading')||legacyCustom,'/workspace/periodic-checks','定期檢核','learning');
+
  if((has('homework')&&flags.PILOT_HOMEWORK_CHECKS_ENABLED==='true')||(has('passport')&&flags.PILOT_PASSPORTS_ENABLED==='true')||(has('reading')&&flags.PILOT_READING_ENABLED==='true'))items.push({href:'/workspace/debts',label:'待完成總覽',group:'learning'});
- add('PILOT_CUSTOM_TASKS_ENABLED',has('checklists'),'/workspace/checklists','自訂任務與檢核','learning');
+
  add('PILOT_TEACHER_TOOLS_ENABLED',has('collections'),'/workspace/collections','收件清單','life');
  add('PILOT_TEACHER_TOOLS_ENABLED',has('seating'),'/workspace/seating','座位與分組','life');
  add('PILOT_TEACHER_TOOLS_ENABLED',has('notes'),'/workspace/notes','追蹤備忘','life');
  add('PILOT_ATTENDANCE_ENABLED',true,'/workspace/attendance','出缺席','life');
- add('PILOT_ROUTINES_ENABLED',has('routines'),'/workspace/routines','每日任務','life');
+ add('PILOT_CUSTOM_TASKS_ENABLED',has('life_tasks')||has('routines')||legacyCustom,'/workspace/life-tasks','生活任務','life');
  add('PILOT_DUTY_PLANNER_ENABLED',has('duty'),'/workspace/duty','值日與代班','life');
  add('PILOT_LUNCH_MEDIA_ENABLED',has('duty')||has('routines'),'/workspace/lunch-media','午餐影音','life');
  add('PILOT_CALENDAR_ENABLED',true,'/workspace/calendar','行事曆','life');

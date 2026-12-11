@@ -1,6 +1,6 @@
 import {validDate} from "./calendar";
 export const readingKinds=[{id:"newspaper",name:"讀報"},{id:"reflection",name:"閱讀心得"}] as const;
-export const readingStatuses=[{id:"not_started",name:"未完成"},{id:"missing_parent",name:"缺家長"},{id:"completed",name:"已完成"}] as const;
+export const readingStatuses=[{id:"not_started",name:"未完成"},{id:"completed",name:"已完成"}] as const;
 export function validReadingStatus(value:string){return readingStatuses.some(status=>status.id===value);}
 export function readingMonths(start:string,end:string){
  if(!validDate(start)||!validDate(end)||start>end||Date.parse(end)-Date.parse(start)>366*86400000)return [];

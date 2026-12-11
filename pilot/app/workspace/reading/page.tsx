@@ -1,7 +1,2 @@
-import LegacyReading from './legacy';
-import {ReadingScreen} from './screen';
-export const dynamic='force-dynamic';
-export default async function Reading({searchParams}:{searchParams:Promise<{notice?:string;error?:string}>}){
- if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return LegacyReading({searchParams});
- return ReadingScreen();
-}
+import {redirect} from 'next/navigation';
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){const p=await searchParams;const query=new URLSearchParams(Object.entries(p).filter((e):e is [string,string]=>typeof e[1]==='string'));query.set('item','reading:reflection');redirect('/workspace/periodic-checks'+(query.size?'?'+query.toString():''));}

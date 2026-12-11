@@ -1,0 +1,1 @@
+import {TaskWorkspace} from '../task-workspace/screen';export const dynamic='force-dynamic';export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){return TaskWorkspace({kind:'routine',params:await searchParams});}

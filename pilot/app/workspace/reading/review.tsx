@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import {MatrixScroll} from '../homework/matrix-scroll';
-import {LearningStatusCell} from '../learning-status-cell';
+import {BinaryLearningCell} from '../task-workspace/binary-cell';
 import {readingKinds,readingMonthOverdue} from '../../../lib/reading';
 import {saveReadingInline,type ReadingResult} from './review-action';
 import styles from './review.module.css';
@@ -11,7 +11,7 @@ export function ReadingReview({kind='reflection',...props}:ReadingProps&{kind?:'
 
 function ReadingCell({classId,termId,student,month,kind,initial,preview,simulateFailure}:{classId:string;termId:string;student:{id:string;seat:number;name:string};month:string;kind:string;initial:string;preview:boolean;simulateFailure:boolean}){
  async function save(status:string){const form=new FormData();Object.entries({classId,termId,studentId:student.id,month,kind,status}).forEach(([key,value])=>form.set(key,value));return preview?new Promise<ReadingResult>(resolve=>setTimeout(()=>resolve(simulateFailure?{ok:false,message:'示範儲存失敗，原狀態保留。'}:{ok:true,message:'已儲存（示範）。'}),350)):saveReadingInline(form);}
- return <LearningStatusCell initial={initial} label={`${student.seat} 號 ${student.name}，${month.slice(0,7)} ${readingKinds.find(item=>item.id===kind)?.name}`} onSave={save}/>;
+ return <BinaryLearningCell initial={initial==='completed'} label={`${student.seat} 號 ${student.name}，${month.slice(0,7)} ${readingKinds.find(item=>item.id===kind)?.name}`} onSave={completed=>save(completed?'completed':'not_started')}/>;
 }
 
 export function ReadingSections({kinds,classId,termId,students,months,checks,today,preview=false,simulateFailure=false}:ReadingProps&{kinds:('newspaper'|'reflection')[]}){

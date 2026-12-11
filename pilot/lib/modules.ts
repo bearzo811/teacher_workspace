@@ -1,4 +1,6 @@
 export const modules = [
+ {id:"life_tasks",name:"生活任務",description:"打掃、刷牙與自行新增的生活習慣。"},
+ {id:"periodic_checks",name:"定期檢核",description:"護照、閱讀、讀報與自行安排的週期項目。"},
   {id:"checklists",name:"自訂任務與檢核",description:"自行設定生活任務與每日、每週、每月檢核。"},
   {id:"collections",name:"收件清單",description:"追蹤回條、物品與收費是否收到。"},
   {id:"seating",name:"座位與分組",description:"安排座位、分組與列印。"},

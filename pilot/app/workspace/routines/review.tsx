@@ -5,9 +5,9 @@ import {routineTasks,routineProgress,type RoutineStudent,type RoutineCheck} from
 import {saveRoutineInline,type RoutineResult} from './review-action';
 import styles from './review.module.css';
 import {returnTasks} from '../../../lib/return-days';
-export function RoutineReview({classId,termId,day,students,records,absences,contactReady,returnDay=false,preview=false,simulateFailure=false,onPreviewSave}:{classId:string;termId:string;day:string;students:RoutineStudent[];records:RoutineCheck[];absences:{student_id:string;absent:boolean}[];contactReady:boolean;returnDay?:boolean;preview?:boolean;simulateFailure?:boolean;onPreviewSave?:(record:RoutineCheck)=>void}){
+export function RoutineReview({classId,termId,day,students,records,absences,contactReady,taskFilter,returnDay=false,preview=false,simulateFailure=false,onPreviewSave}:{classId:string;termId:string;day:string;students:RoutineStudent[];records:RoutineCheck[];absences:{student_id:string;absent:boolean}[];contactReady:boolean;taskFilter?:string;returnDay?:boolean;preview?:boolean;simulateFailure?:boolean;onPreviewSave?:(record:RoutineCheck)=>void}){
  const [overrides,setOverrides]=useState<Record<string,RoutineCheck>>({}),[pending,setPending]=useState<Set<string>>(new Set()),[results,setResults]=useState<Record<string,RoutineResult>>({});const locked=useRef(new Set<string>());
- const tasks=returnDay?returnTasks:routineTasks;
+ const tasks=(returnDay?returnTasks:routineTasks).filter(t=>!taskFilter||taskFilter==='daily'||t.id===taskFilter);
  const states=new Map(records.map(record=>[`${record.student_id}:${record.task_key}`,record]));Object.entries(overrides).forEach(([key,record])=>states.set(key,record));
  const current=[...states.values()],absent=new Set(absences.filter(record=>record.absent).map(record=>record.student_id));
  async function save(student:RoutineStudent,task:{id:string;name:string},completed:boolean){
