@@ -1,6 +1,6 @@
 'use client';
 import {validDate} from '../../lib/calendar';
-import {useState,useTransition,type ReactNode} from 'react';
+import React,{useState,useTransition,type ReactNode} from 'react';
 import {usePathname,useRouter} from 'next/navigation';
 export function AutoQueryForm({children,className}:{children:ReactNode;className?:string}){
  const router=useRouter(),pathname=usePathname(),[pending,start]=useTransition(),[error,setError]=useState('');

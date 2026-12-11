@@ -1,2 +1,4 @@
-import {customPeriod,type CustomTask} from './custom-tasks';
+import {customPeriod,type CustomCheck,type CustomTask} from './custom-tasks';
 export function dailyLifeTasks(tasks:CustomTask[],day:string,school:boolean,returnDay:boolean){const weekday=new Date(day+'T00:00:00Z').getUTCDay();return tasks.filter(t=>t.kind==='routine'&&!t.archived&&(t.source_type==='return'?returnDay&&t.once_day===day:school&&t.weekdays.includes(weekday)&&(t.cadence!=='once'||t.once_day===day))&&!!customPeriod(t,day));}
+
+export function lifeTaskProgress(tasks:CustomTask[],checks:CustomCheck[],students:{id:string}[],absences:{student_id:string;absent:boolean}[],day:string,contactReady:boolean){const absent=new Set(absences.filter(a=>a.absent).map(a=>a.student_id));return tasks.map(t=>{const eligible=students.filter(s=>t.students.includes(s.id)&&!absent.has(s.id)),completed=eligible.filter(s=>checks.some(c=>c.task_id===t.id&&c.student_id===s.id&&c.period===customPeriod(t,day)&&c.status==='done')).length,available=t.source_key!=='contact_book_copied'||contactReady;return {label:t.name,completed,total:eligible.length,available,note:available?undefined:'這一天未建立聯絡簿，暫不列未完成。'};});}

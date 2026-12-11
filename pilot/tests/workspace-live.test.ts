@@ -12,7 +12,7 @@ test('workspace navigation respects class modules and service gates and highligh
  assert.deepEqual(workspaceNavigation(null,flags).map(i=>i.href),['/workspace/settings']);
  assert.ok(workspaceNavigation(['base'],{PILOT_GRADES_ENABLED:'true'}).some(i=>i.href==='/workspace/grades'));
  const none=workspaceNavigation([],flags);assert.ok(!none.some(i=>i.href.includes('homework')));assert.ok(none.some(i=>i.href==='/workspace/settings'));
- const reading=workspaceNavigation(['reading'],{PILOT_READING_ENABLED:'true',PILOT_PASSPORTS_ENABLED:'true'});assert.ok(reading.some(i=>i.href==='/workspace/reading'&&i.label==='閱讀／讀報'));assert.ok(!reading.some(i=>i.href==='/workspace/newspaper'));assert.ok(!reading.some(i=>i.href==='/workspace/passports'));
+ const reading=workspaceNavigation(['reading'],{PILOT_CUSTOM_TASKS_ENABLED:'true',PILOT_READING_ENABLED:'true',PILOT_PASSPORTS_ENABLED:'true'});assert.ok(reading.some(i=>i.href==='/workspace/periodic-checks'&&i.label==='定期檢核'));assert.ok(!reading.some(i=>i.href==='/workspace/newspaper'));assert.ok(!reading.some(i=>i.href==='/workspace/passports'));
  const selected=workspaceNavigation(['homework','rewards'],flags);assert.ok(selected.some(i=>i.href==='/workspace/homework'));assert.ok(selected.some(i=>i.href==='/workspace/backpacks'));
  assert.equal(activeWorkspaceNav('/workspace/backpacks/requests',selected),'/workspace/backpacks');assert.equal(activeWorkspaceNav('/workspace/not-homework',selected),null);
 });
