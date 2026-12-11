@@ -3,3 +3,5 @@
 .printGroups{display:none}@media print{.printGroups{display:block}.page details{display:none}}
 
 .editor>label:has(input){max-width:360px}.editor>label:has(textarea){max-width:720px}.actions{position:sticky;bottom:0;background:white;padding-bottom:8px;z-index:1}
+
+.editor>button{justify-self:start}.editor fieldset{min-width:0}.editor fieldset>label{display:grid;gap:4px;max-width:360px}

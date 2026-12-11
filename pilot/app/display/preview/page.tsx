@@ -1,3 +1,4 @@
+import {DisplayCustomTasks} from '../custom-tasks/view';
 import {BackpackView} from '../backpack/view';
 import {CommercePreview} from './commerce';
 import {ContactView,type ContactSnapshot} from '../contact-book/view';
@@ -31,6 +32,7 @@ export default async function Preview({searchParams}:{searchParams:Promise<{coun
  if(params.view==='loading')return params.mode==='workspace'?<div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><WorkspaceLoading/></div>:<DisplayLoading/>;
  if(params.view==='class-state')return <div style={{height:'100%',overflow:'auto',background:'#fff',color:'#111827'}}><ClassStateView preview room={params.mode==='paused'?undefined:{id:'00000000-0000-4000-8000-000000000001',name:'示範使用中班級'}} records={[{id:'00000000-0000-4000-8000-000000000002',name:'示範已暫停班級',paused_at:'2026-11-26T05:00:00Z'}]}/></div>;
  const students=Array.from({length:count},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,seat:i+1,name:`虛構學生${String(i+1).padStart(2,'0')}`}));
+ if(params.view==='custom')return wrap(<DisplayCustomTasks preview previewBase={`/display/preview?view=custom&count=${count}&font=${font}`} student={params.student==='none'?null:students.find(s=>s.id===params.student)?.id??students[0].id} data={{day:'2026-12-11',absent:false,students,tasks:Array.from({length:8},(_,i)=>({id:`task-${i}`,name:`虛構生活任務${i+1}：整理自己的物品與環境`,time_label:'早自習',version:1,completed:false,check_version:0}))}}/>);
  if(params.view==='contact'){
   const works=Array.from({length:18},(_,i)=>({id:`work-${i}`,name:'數學習作',content:`虛構作業 ${i+1}，請完成指定頁數及訂正。`,contact_day:'2026-11-20',due_day:'2026-11-23'}));
   const data:ContactSnapshot={day:'2026-11-23',week:13,class_name:'虛構預覽',school_day:true,return_label:null,contact_exists:true,notes:'帶剪刀、膠水與閱讀單。\n請按時完成聯絡簿。',homework_enabled:true,routines_enabled:true,students,attendance:[],routine_checks:[],return_checks:[],assigned:works,due:works,homework_checks:[]};

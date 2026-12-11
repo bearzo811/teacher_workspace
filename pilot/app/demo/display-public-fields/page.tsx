@@ -1,0 +1,1 @@
+import {PublicFields} from '../../workspace/displays/public-fields/view';export default function Page(){return <><p>虛構公開資訊設定，不讀寫真實資料。</p><PublicFields preview room="fixture" initial={{debt_names:true,coins:true,levels:true}} version={0}/></>;}

@@ -13,6 +13,7 @@ export function workspaceNavigation(selected:readonly string[]|null,flags:Record
  add('PILOT_PASSPORTS_ENABLED',has('passport'),'/workspace/passports','護照','learning');
  add('PILOT_READING_ENABLED',has('reading'),'/workspace/reading','閱讀／讀報','learning');
  if((has('homework')&&flags.PILOT_HOMEWORK_CHECKS_ENABLED==='true')||(has('passport')&&flags.PILOT_PASSPORTS_ENABLED==='true')||(has('reading')&&flags.PILOT_READING_ENABLED==='true'))items.push({href:'/workspace/debts',label:'待完成總覽',group:'learning'});
+ add('PILOT_CUSTOM_TASKS_ENABLED',has('checklists'),'/workspace/checklists','自訂任務與檢核','learning');
  add('PILOT_TEACHER_TOOLS_ENABLED',has('collections'),'/workspace/collections','收件清單','life');
  add('PILOT_TEACHER_TOOLS_ENABLED',has('seating'),'/workspace/seating','座位與分組','life');
  add('PILOT_TEACHER_TOOLS_ENABLED',has('notes'),'/workspace/notes','追蹤備忘','life');

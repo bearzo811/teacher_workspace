@@ -1,0 +1,1 @@
+import {TermReuse} from '../../workspace/calendar/reuse/view';export default function Page(){return <><p>虛構學期預覽，不讀寫真實資料。</p><TermReuse preview classId="fixture" target={{id:'target',name:'新學期'}} sources={[{id:'source',name:'舊學期'}]} sections={[{id:'grades',name:'科目與成績比重'},{id:'passports',name:'每週檢核項目'},{id:'tasks',name:'自訂任務'}]} receipt={null}/></>;}

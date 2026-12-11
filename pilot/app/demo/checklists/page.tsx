@@ -1,0 +1,2 @@
+import {CustomTasksEditor} from '../../workspace/checklists/view';
+export default function Preview(){const students=Array.from({length:35},(_,i)=>({id:`00000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`,seat:i+1,name:`虛構學生${i+1}`}));return <><p>虛構任務預覽，不讀寫真實資料。</p><CustomTasksEditor preview classId="fixture" term={{id:'fixture',name:'虛構學期',start_date:'2026-12-01',end_date:'2027-01-31'}} today="2026-12-11" students={students} tasks={[]} checks={[]}/></>;}

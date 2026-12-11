@@ -1,4 +1,5 @@
 export const modules = [
+  {id:"checklists",name:"自訂任務與檢核",description:"自行設定生活任務與每日、每週、每月檢核。"},
   {id:"collections",name:"收件清單",description:"追蹤回條、物品與收費是否收到。"},
   {id:"seating",name:"座位與分組",description:"安排座位、分組與列印。"},
   {id:"notes",name:"追蹤備忘",description:"只有老師能查看的追蹤紀錄。"},

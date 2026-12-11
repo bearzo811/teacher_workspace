@@ -19,7 +19,7 @@ export default async function Displays({searchParams}:{searchParams:Promise<{err
  const appearanceReady=process.env.PILOT_DISPLAY_APPEARANCE_ENABLED==='true';
  const saved=room&&appearanceReady?await client.from('pilot_display_settings').select('base_font,visible_sections,version').eq('class_id',room.id).maybeSingle():null;
  const appearance=(saved?.data??defaultDisplaySettings) as DisplaySettings;
- return <main className={styles.page}><h1>大屏設定</h1>
+ return <main className={styles.page}><h1>大屏設定</h1>{process.env.PILOT_DISPLAY_PUBLIC_FIELDS_ENABLED==='true'&&<p><Link href="/workspace/displays/public-fields">公開資訊設定</Link></p>}
  {params.error&&<p role="alert" className={styles.error}>操作失敗，請重新整理核對。</p>}{params.notice&&<p role="status" className={styles.notice}>{params.notice==='revoked'?'裝置授權已撤銷。':'設定已儲存。'}</p>}
  {appearanceReady&&room&&(saved?.error?<p role="alert">畫面設定無法載入，暫不提供修改。</p>:<AppearanceReview classId={room.id} initial={appearance}/>)}
  <details open={!rooms.error&&!devices?.error&&!hasPairedDisplay(devices?.data??[])} className={styles.pairing}><summary>白板配對與裝置</summary>{!rooms.error&&!devices?.error&&!hasPairedDisplay(devices?.data??[])&&<p>目前沒有已配對的白板。建立配對碼後，請在電子白板開啟<Link href="/display/pair" target="_blank" rel="noopener noreferrer">配對頁（另開分頁）</Link>輸入。</p>}<p className={styles.secondary}>每班最多 5 台；配對碼 10 分鐘有效，裝置授權 90 天。撤銷後立即停止使用。</p>

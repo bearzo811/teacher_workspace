@@ -9,7 +9,10 @@ export function validClassExport(value:unknown,classId:string):value is ClassExp
  if(typeof e.id!=='string'||!uuid.test(e.id)||typeof e.payload!=='string'||typeof e.sha256!=='string'||!/^[a-f0-9]{64}$/.test(e.sha256)||!Number.isInteger(e.bytes)||e.bytes<1||e.bytes>maxExportBytes||new TextEncoder().encode(e.payload).length!==e.bytes||!e.counts||typeof e.counts!=='object'||Array.isArray(e.counts))return false;
  try{
   const snapshot=JSON.parse(e.payload);
-  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68,69].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.format!==exportFormat||![41,44,49,50,54,55,56,57,59,66,67,68,69,70,71,72,73,74,75].includes(snapshot.schema_revision)||snapshot.export_id!==e.id||snapshot.class?.id!==classId||'owner_id' in snapshot.class||!snapshot.tables||typeof snapshot.tables!=='object'||Array.isArray(snapshot.tables))return false;
+  if(snapshot.schema_revision>=73&&!Array.isArray(snapshot.tables.pilot_learning_policy))return false;
+  if(snapshot.schema_revision>=71&&!Array.isArray(snapshot.tables.pilot_term_setup_copies))return false;
+  if(snapshot.schema_revision>=70&&!['pilot_custom_tasks','pilot_custom_checks'].every(name=>Array.isArray(snapshot.tables[name])))return false;
   if(snapshot.schema_revision>=69&&!Array.isArray(snapshot.tables.pilot_teacher_tools))return false;
   if(snapshot.schema_revision>=68&&!['pilot_homework_exceptions','pilot_homework_exception_history'].every(name=>Array.isArray(snapshot.tables[name])))return false;
   if(snapshot.schema_revision>=66&&!Array.isArray(snapshot.tables.pilot_gradebooks))return false;
