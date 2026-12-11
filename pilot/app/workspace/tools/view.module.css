@@ -10,3 +10,5 @@
 
 /* Native toggles must not inherit text-field padding, height or grid stretch. */
 .page input[type=checkbox]{appearance:auto;box-sizing:border-box;width:20px;height:20px;min-width:20px;min-height:20px;max-width:20px;padding:0;margin:0;flex:none;accent-color:#174ea6}.page label:has(>input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:40px;max-width:100%;cursor:pointer}.page label:has(>input[type=checkbox]):has(:disabled){cursor:default}@media(any-pointer:coarse){.page label:has(>input[type=checkbox]){min-height:44px}}
+
+.page .taskSummary[hidden]{display:none}

@@ -6,7 +6,7 @@ const before=(await db.query('select * from pilot_custom_tasks order by id')).ro
 
 test('new-format editing and teacher/device completion share one reward cycle, disabled sources reject writes, exports restore',async()=>{
  const {db,teacher,login}=await testDatabase('0080');const who=randomUUID(),token='a'.repeat(64);try{
- await db.exec("create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-11'$$");await teacher(who);
+ await db.exec("create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-11'$$;create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-11'$$");await teacher(who);
  const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('獎勵測試',array['base','routines','reading','passport','rewards']) id")).rows[0].id,student=(await db.query<{id:string}>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id,term=(await db.query<{id:string}>("select create_pilot_term($1,'學期','2026-12-01','2027-01-31') id",[room])).rows[0].id;
  await db.query("select create_pilot_passport($1,$2,'護照',1,8)",[room,term]);
  const {defaultRewardRules}=await import('../lib/reward-rules');await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify(defaultRewardRules)]);await db.query('select configure_pilot_routine_rewards($1,true)',[room]);await db.query('select configure_pilot_reading_rewards($1,true)',[room]);await db.query('select configure_pilot_passport_rewards($1,true)',[room]);
