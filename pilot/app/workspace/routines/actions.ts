@@ -12,5 +12,5 @@ export async function setRoutine(form:FormData){
  const day=String(form.get("day")??"");const task=String(form.get("task")??"");const state=String(form.get("state")??"");
  if(ids.some(id=>!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))||!validDate(day)||!validRoutine(task)||!["true","false"].includes(state))redirect("/workspace/routines?error=input");
  const result=await client.rpc("set_pilot_routine_check",{target_class:ids[0],target_term:ids[1],target_student:ids[2],target_day:day,routine_key:task,is_completed:state==="true"});
- revalidatePath("/workspace/routines");redirect(`/workspace/routines?day=${day}&${result.error?"error=save":"notice=saved"}`);
+ revalidatePath("/workspace/life-tasks");revalidatePath("/workspace/routines");redirect(`/workspace/routines?day=${day}&${result.error?"error=save":"notice=saved"}`);
 }

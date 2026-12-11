@@ -13,7 +13,7 @@ export async function saveRoutineInline(form:FormData):Promise<RoutineResult>{
  try{const client=await serverClient(true),auth=await client.auth.getUser();if(auth.error||auth.data.user?.app_metadata.provider!=='google')return {ok:false,message:'請另開分頁重新登入，原狀態保留。'};
  const result=returning?await client.rpc('set_pilot_return_check',{target_class:get('classId'),target_student:get('studentId'),target_day:get('day'),routine_key:get('task'),is_completed:get('state')==='true'}):await client.rpc('set_pilot_routine_check',{target_class:get('classId'),target_term:get('termId'),target_student:get('studentId'),target_day:get('day'),routine_key:get('task'),is_completed:get('state')==='true'});
  if(result.error)return {ok:false,message:'尚未確認儲存結果，請核對上課日、出缺席、聯絡簿與最新紀錄再重試。'};
- for(const path of ['/workspace/routines','/workspace/today','/workspace/rewards','/display'])revalidatePath(path);
+ for(const path of ['/workspace/life-tasks','/workspace/routines','/workspace/today','/workspace/rewards','/display'])revalidatePath(path);
  return {ok:true,message:'任務已儲存。'};
  }catch{return {ok:false,message:'未收到結果，請先核對最新紀錄再重試。'};}
 }

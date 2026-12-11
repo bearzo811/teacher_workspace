@@ -9,7 +9,7 @@ async function teacher(){
  if(error||!user||user.app_metadata.provider!=="google")redirect("/login");return client;
 }
 function id(value:FormDataEntryValue|null){const result=String(value??"");if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(result))redirect("/workspace/passports?error=input");return result;}
-function finish(error:unknown){revalidatePath("/workspace/passports");redirect(`/workspace/passports?${error?"error=save":"notice=saved"}`);}
+function finish(error:unknown){revalidatePath("/workspace/periodic-checks");revalidatePath("/workspace/passports");redirect(`/workspace/passports?${error?"error=save":"notice=saved"}`);}
 export async function createPassport(form:FormData){
  const client=await teacher();const name=String(form.get("name")??"").trim();const first=Number(form.get("first")),last=Number(form.get("last"));
  if(!name||name.length>60||!validWeeks(first,last))redirect("/workspace/passports?error=input");
@@ -27,6 +27,6 @@ export async function setPassport(form:FormData){
 export async function deleteEmptyPassport(form:FormData){
  const client=await teacher();if(form.get('confirm')!=='yes')redirect('/workspace/passports?error=input');
  const result=await client.rpc('delete_empty_pilot_passport',{target_class:id(form.get('classId')),target_passport:id(form.get('passportId'))});
- revalidatePath('/workspace/passports');
+ revalidatePath('/workspace/periodic-checks');revalidatePath('/workspace/passports');
  redirect(`/workspace/passports?${result.error?'error=delete':'notice=deleted'}`);
 }
