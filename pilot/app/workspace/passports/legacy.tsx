@@ -43,6 +43,6 @@ export default async function Passports({searchParams}:{searchParams:Promise<{no
     {!roster.length&&<p>班級尚無使用中學生。</p>}
    </section>;})}
   </>}
-  <p>此頁可由老師確認或取消完成；已開放的配對白板僅能登記完成。{process.env.PILOT_PASSPORT_REWARDS_ENABLED==="true"?<>本班若<Link href="/workspace/rewards/passport-automation">另行確認啟用護照完成獎勵</Link>，新完成會按實際完成日給金幣，取消會回沖；不給 XP；每日逾期扣點另行設定。</>:<>本階段尚未啟用護照自動獎勵。</>}下課／商店資格依目前啟用學期的待完成項目判斷。出缺席不會自動變更護照狀態。未完成明細可至<Link href="/workspace/debts">待完成總覽</Link>查看。</p>
+  <p>此頁可由老師確認或取消完成；已開放的配對白板僅能登記完成。{process.env.PILOT_PASSPORT_REWARDS_ENABLED==="true"?<>本班若<Link href="/workspace/rewards/passport-automation">另行確認啟用護照完成獎勵</Link>，新完成會按實際完成日給金幣，取消會回沖；不給 XP；每日逾期扣點另行設定。</>:<>本階段尚未啟用護照自動獎勵。</>}下課／商店資格依目前啟用學期的待完成項目判斷。出缺席不會自動變更護照狀態。未完成明細可至<Link href="/workspace/debts">待完成清單</Link>查看。</p>
  </main>;
 }

@@ -54,7 +54,7 @@ export default async function Debts({searchParams}:{searchParams:Promise<{term?:
  if(policy?.error)return <p role="alert">完成條件未載入，請重新整理核對。</p>;
  const names=term?await client.from('pilot_custom_tasks').select('*').eq('class_id',classroom.id).eq('term_id',term.id).eq('kind','check'):null;if(names?.error)return <p role="alert">項目名稱載入失敗。</p>;
  const rows=term?debtOverviewRows({students:students?.data??[],term,cutoff,assignments:items,checks:checkRows,books:books?.data??[],plans:(plans?.data??[]) as PassportPlan[],passportChecks:passportRows,readingChecks:(readingRows?.data??[]) as ReadingCheck[],includeReading:Boolean(readingEnabled),periodicTasks:names?.data??[],readingNames:Object.fromEntries((names?.data??[]).filter(t=>t.source_type==='reading').map(t=>[t.source_key,t.name])),readingKinds:classroom?.reading_kinds,preferences:(preferences?.data??[]) as DebtPreference[],policy:policy?.data??undefined}):[];
- return <main className={styles.page}><header className={styles.header}><h1>待完成總覽</h1></header>
+ return <main className={styles.page}><header className={styles.header}><h1>待完成清單</h1></header>
  {params.notice==='ordered'&&<p role="status">個人顯示設定已儲存。</p>}{params.error==='order'&&<p role="alert">設定未能儲存，請核對最新資料後再試。</p>}
  {unavailable?<p role="alert">資料載入失敗，暫不顯示名單或資格判定，請重新整理。</p>:tooMany?<p role="alert">本學期超過 1000 項，無法完整載入，請聯繫管理者。</p>:!enabled?<p>請先在<Link href="/workspace/settings">班級設定</Link>開啟作業、護照或閱讀模組。</p>:!term?<p>請先建立並啟用學期。</p>:<>
  <div className={styles.scopeBar}><p className={styles.scope}>{term.name}</p>

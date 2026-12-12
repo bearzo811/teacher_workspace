@@ -28,7 +28,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
  const statusMap=new Map(checkBatches.flatMap(batch=>batch.data??[]).map(check=>[`${check.assignment_id}:${check.student_id}`,check.status]));
  const status=(assignment:string,student:string):HomeworkStatus=>{const value=statusMap.get(`${assignment}:${student}`)??"missing";return validHomeworkStatus(value)?value:"missing";};
  return <main style={{maxWidth:1200,margin:"auto",padding:24,lineHeight:1.8}}>
-  <Link href="/workspace">← 返回工作台</Link><h1>作業檢核</h1><p>{classroom?.name}</p><p><Link href="/workspace/homework/progress">查看各簿本學生完成率</Link></p>
+  <Link href="/workspace">← 返回工作台</Link><h1>作業繳交</h1><p>{classroom?.name}</p><p><Link href="/workspace/homework/progress">查看各簿本學生完成率</Link></p>
   <p><Link href="/workspace/history/homework">查看學生歷史作業紀錄（唯讀）</Link></p>
   <form method="get"><label>繳交日期 <input type="date" name="day" defaultValue={day} required style={{padding:8}}/></label> <button>查看應繳作業</button></form>
   {params.notice==="saved"&&<p role="status">狀態已儲存。</p>}{params.error&&<p role="alert">狀態未能儲存，請重新整理後確認作業、學生及模組仍可使用，再重試。</p>}
@@ -44,7 +44,7 @@ export default async function Homework({searchParams}:{searchParams:Promise<{day
      <label>調整狀態 <select name="status" defaultValue={status(item.id,student.id)} style={{padding:8,maxWidth:"100%"}}>{homeworkStatuses.map(option=><option key={option.id} value={option.id}>{option.name}</option>)}</select></label> <Submit>儲存</Submit>
     </form>)}</div>
    </section>;})}
-   <p>目前為老師端檢核；可從工作台查看待完成總覽。{process.env.PILOT_HOMEWORK_REWARDS_ENABLED==="true"?<>本班若<Link href="/workspace/rewards/homework-automation">另行確認啟用作業完成獎勵</Link>，新改為已完成會給金幣，退回會回沖；待確認與未訂正完成不給完成獎勵。</>:<>本階段尚未啟用作業自動獎勵。</>}已開放的配對白板僅能把今天應繳作業登記為待確認。未交扣點須由老師在扣點設定另行確認啟用。</p>
+   <p>目前為老師端檢核；可從工作台查看待完成清單。{process.env.PILOT_HOMEWORK_REWARDS_ENABLED==="true"?<>本班若<Link href="/workspace/rewards/homework-automation">另行確認啟用作業完成獎勵</Link>，新改為已完成會給金幣，退回會回沖；待確認與未訂正完成不給完成獎勵。</>:<>本階段尚未啟用作業自動獎勵。</>}已開放的配對白板僅能把今天應繳作業登記為待確認。未交扣點須由老師在扣點設定另行確認啟用。</p>
   </>}
  </main>;
 }

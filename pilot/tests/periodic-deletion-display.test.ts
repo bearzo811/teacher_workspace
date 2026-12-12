@@ -1,0 +1,25 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {testDatabase} from './helpers/database';import {taskDefinition,type CustomTask} from '../lib/custom-tasks';
+test('unused periodic deletion preserves history, cannot cross classes, and removed native sources stay removed',async()=>{const {db,teacher,login}=await testDatabase('0086'),who=randomUUID();try{
+ await teacher(who);const room=(await db.query<any>("select create_pilot_class_with_modules('刪除測試',array['base','passport','reading','periodic_checks']) id")).rows[0].id,s=(await db.query<any>("select add_pilot_student($1,1,'虛構學生') id",[room])).rows[0].id,term=(await db.query<any>("select create_pilot_term($1,'學期','2026-08-31','2027-01-31') id",[room])).rows[0].id;
+ const task:CustomTask={id:randomUUID(),term_id:term,name:'測試項目',kind:'check',cadence:'weekly',weekdays:[1,2,3,4,5],once_day:null,time_label:'',parent_required:false,student_complete:false,coins:0,students:[s],archived:false,version:0};
+ await db.query('select save_pilot_periodic_task($1,$2,$3,$4,$5,0)',[room,task.id,term,JSON.stringify(taskDefinition(task)),JSON.stringify({first_week:3,last_week:16,due_weekday:7})]);
+ await assert.rejects(db.query('select delete_empty_pilot_periodic_task($1,$2,0)',[room,task.id]),/changed/);
+ await teacher(randomUUID());await assert.rejects(db.query('select delete_empty_pilot_periodic_task($1,$2,1)',[room,task.id]),/denied/);await login(who);
+ await db.query('select delete_empty_pilot_periodic_task($1,$2,1)',[room,task.id]);assert.equal((await db.query('select * from pilot_custom_tasks where id=$1',[task.id])).rows.length,0);
+ const plan=(await db.query<any>("select create_pilot_passport($1,$2,'空護照',3,16) id",[room,term])).rows[0].id;
+ const p=(await db.query<CustomTask>("select * from pilot_custom_tasks where source_key=$1",[plan])).rows[0];await db.query('select delete_empty_pilot_periodic_task($1,$2,$3)',[room,p.id,p.version]);assert.equal((await db.query('select * from pilot_passports where id=$1',[plan])).rows.length,0);
+ const monthly=(await db.query<CustomTask>("select * from pilot_custom_tasks where class_id=$1 and source_type='reading' and source_key='reflection'",[room])).rows[0];await db.query('select delete_empty_pilot_periodic_task($1,$2,$3)',[room,monthly.id,monthly.version]);await db.query('select register_pilot_task_sources($1)',[room]);assert.equal((await db.query("select * from pilot_custom_tasks where class_id=$1 and source_type='reading' and source_key='reflection'",[room])).rows.length,0);
+ await assert.rejects(db.query("select set_pilot_reading_check($1,$2,$3,'reflection','2026-09-01','completed')",[room,term,s]),/removed/);
+ const used=(await db.query<CustomTask>("select * from pilot_custom_tasks where class_id=$1 and source_type='reading' and source_key='newspaper'",[room])).rows[0];await db.query("select set_pilot_reading_check($1,$2,$3,'newspaper','2026-09-01','completed')",[room,term,s]);await db.query("select set_pilot_reading_check($1,$2,$3,'newspaper','2026-09-01','not_started')",[room,term,s]);await assert.rejects(db.query('select delete_empty_pilot_periodic_task($1,$2,$3)',[room,used.id,used.version]),/history/);
+ assert.equal((await db.query('select * from pilot_reward_ledger')).rows.length,0);
+ const envelope=(await db.query<any>('select export_pilot_class($1) v',[room])).rows[0].v;const {verifyIsolatedExport}=await import('../scripts/isolated-export-verifier');assert.equal((await verifyIsolatedExport(envelope,room)).businessDataMatches,true);
+ await db.exec('reset role;set role anon');await assert.rejects(db.query('select delete_empty_pilot_periodic_task($1,$2,1)',[room,task.id]),/permission/);
+ }finally{await db.close();}});
+test('teacher direct display is class-bound, reuses the device, and honors revocation and device limits',async()=>{const {db,teacher,login}=await testDatabase('0086'),who=randomUUID();try{await teacher(who);const room=(await db.query<any>("select create_pilot_class_with_modules('老師大屏',array['base']) id")).rows[0].id;
+ const open=async(token:string|null=null)=>(await db.query<any>('select open_pilot_teacher_display($1,$2) v',[room,token])).rows[0].v;
+ const first=await open();assert.match(first.token,/^[a-f0-9]{64}$/);assert.deepEqual(await open(first.token),first);assert.equal((await db.query('select id from pilot_display_devices where class_id=$1',[room])).rows.length,1);
+ await teacher(randomUUID());await assert.rejects(open(first.token),/denied/);await login(who);
+ const device=(await db.query<any>('select id from pilot_display_devices where class_id=$1',[room])).rows[0];await db.query('select revoke_pilot_display($1,$2)',[room,device.id]);const renewed=await open(first.token);assert.notEqual(renewed.token,first.token);await assert.rejects(db.query('select get_pilot_display_context($1)',[first.token]),/denied/);
+ await open();await open();await open();await open();await assert.rejects(open(),/limit/);
+ await db.exec('reset role;set role anon');await assert.rejects(open(renewed.token),/permission/);
+ }finally{await db.close();}});

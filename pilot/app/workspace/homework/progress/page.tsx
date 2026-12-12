@@ -32,7 +32,7 @@ export default async function Progress({searchParams}:{searchParams:Promise<{ter
  const unavailable=classError||terms?.error||books?.error||students?.error||assignments?.error||checkError||(assignments?.count??0)>1000;
 
 
- return <main className={`${styles.page} ${ui.visual}`}><header className={ui.heading}><h1>作業檢核</h1><HomeworkNavigation current="workbook" day={today}/></header>
+ return <main className={`${styles.page} ${ui.visual}`}><header className={ui.heading}><h1>作業繳交</h1><HomeworkNavigation current="workbook" day={today}/></header>
  {unavailable?<p role="alert">無法完整載入進度，暫不顯示百分比。單本超過 1000 項時無法完整載入，請聯繫管理者。</p>:!enabled?<p>請先開啟聯絡簿與作業模組。</p>:<>
  <div className={styles.bookBar}><WorkbookSelect books={books?.data??[]} selected={book?.id??""}/><span className={styles.scope}>{term?.name??"尚無啟用學期"} · 全部作業</span></div>
  {selectionInvalid?<p role="alert">所選簿本無效或已停用，請重新選擇。</p>:!term||!book?<p>請先建立學期與簿本。</p>:<>
