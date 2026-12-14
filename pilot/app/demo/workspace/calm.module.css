@@ -45,6 +45,12 @@
 
 .root .groupHeading a{white-space:normal}
 .root .task{border-top-color:#e9e8e1;padding-block:16px}
+.root .student{align-items:center}
+.root .taskContent h4{line-height:1.5}
+.root .taskContent>p{margin-top:6px;line-height:var(--teacher-leading-body)}
+.root .student div>span{margin-top:4px}
+.root .groupHeading h3{line-height:1.5}
+.root .daySummary p{line-height:var(--teacher-leading-body)}
 
 
 .root .seat{background:#f0f1eb;border:0;border-radius:5px;color:#52614e;min-width:28px;min-height:30px}
@@ -92,6 +98,11 @@
 .root .sidebar nav a,.root .navBottom>a,.root .primaryLink,.root .filters button,.root .taskActions :is(select,button),.root .preview :is(select,button),.root .progressItem>div,.root .summaryTitle a,.root .daySummary section>a{font-size:var(--teacher-text-control)}
 .root .preview,.root .preview a,.root .brand span,.root .classroom div>span,.root .navHeading,.root .navBottom p,.root .topbar,.root .eyebrow,.root .sectionHeading p,.root .total,.root .filters button span,.root .feedback,.root .groupHeading h3 span,.root .groupHeading a,.root .student div>span,.root .seat,.root .taskContent>p,.root .controlLabel,.root .summaryHeading>span,.root .progressItem strong,.root .footer,.root .daySummary .summaryHint,.root .daySummary p.muted{font-size:var(--teacher-text-caption)}
 .root .sidebar nav a,.root .preview :is(select,button),.root .filters button{font-weight:var(--teacher-weight-regular)}
+.root .empty h3{font-size:var(--teacher-text-body);font-weight:var(--teacher-weight-emphasis);line-height:1.5}
+.root .empty p,.root .empty a{font-size:var(--teacher-text-caption);line-height:var(--teacher-leading-body)}
+.root .menuToggle{font-size:var(--teacher-text-control)!important;font-weight:var(--teacher-weight-regular)}
+.root :is(button,select){line-height:1.5}
+.root .confirm{line-height:var(--teacher-leading-body)}
 .root .sidebar nav a.currentNav,.root .filters button[aria-pressed=true],.root .primaryLink,.root .taskActions button,.root .progressItem strong,.root .attendance strong{font-weight:var(--teacher-weight-emphasis)}
 .root .task{grid-template-columns:145px minmax(0,1fr)}
 .root .taskActions{grid-column:2;grid-row:auto;flex-wrap:wrap}
