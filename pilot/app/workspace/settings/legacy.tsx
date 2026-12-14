@@ -74,7 +74,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
           ['PILOT_HOMEWORK_OVERDUE_ENABLED','/workspace/rewards/homework-overdue','作業未交扣點'],
           ['PILOT_PURCHASE_ENGINE_ENABLED','/workspace/shop/settings','商店開放與購買資格'],
         ].filter(([flag])=>process.env[flag]==='true'&&(flag!=='PILOT_PURCHASE_ENGINE_ENABLED'||process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')).map(([,href,label])=><li key={href}><Link href={href}>{label}</Link></li>)}
-          {[process.env.PILOT_PASSPORT_OVERDUE_ENABLED,process.env.PILOT_HOMEWORK_OVERDUE_ENABLED].includes('true')&&<li><Link href="/workspace/rewards/health">扣點結算檢查</Link></li>}
+          {[process.env.PILOT_PASSPORT_OVERDUE_ENABLED,process.env.PILOT_HOMEWORK_OVERDUE_ENABLED].includes('true')&&<li><Link href="/workspace/rewards/health">扣點與核帳</Link></li>}
         </ul></details>}
       </section>
       {moduleSelectionReady && <section aria-label="班級功能設定">

@@ -4,6 +4,9 @@ import {serverClient} from '../../../../lib/supabase';
 import {moduleEnabled} from '../../../../lib/modules';
 import {taipeiToday} from '../../../../lib/calendar';
 import {settlementHealth,type SettlementRun} from '../../../../lib/settlement-health';
+import {AuditPanel} from './audit-panel';
+import {parseSettlementAudits} from '../../../../lib/settlement-audit';
+import styles from './health.module.css';
 export const dynamic='force-dynamic';
 export default async function Health(){
  const client=await serverClient(),{data:{user},error}=await client.auth.getUser();if(error||!user)redirect('/login');
@@ -13,9 +16,12 @@ export default async function Health(){
  {id:'homework',name:'作業未交一次性扣點',ready:process.env.PILOT_HOMEWORK_OVERDUE_ENABLED==='true',module:'homework' as const,settings:'pilot_homework_overdue_settings',runs:'pilot_homework_overdue_runs',href:'/workspace/rewards/homework-overdue'}].filter(source=>source.ready);
  const results=await Promise.all(sources.map(async source=>{
   const [settings,runs]=room&&rewards?await Promise.all([client.from(source.settings).select('enabled,enabled_on').eq('class_id',room.id).maybeSingle(),client.from(source.runs).select('day,status,entry_count,attempts,error_code').eq('class_id',room.id).order('day',{ascending:false}).limit(30)]):[null,null];
-  return {source,error:Boolean(settings?.error||runs?.error),health:settlementHealth({today,modulesEnabled:rewards&&moduleEnabled(room?.enabled_modules,source.module),enabled:settings?.data?.enabled===true,enabledOn:settings?.data?.enabled_on??null,runs:(runs?.data??[]) as SettlementRun[]})};
+  return {source,enabledOn:settings?.data?.enabled===true?settings.data.enabled_on:null,error:Boolean(settings?.error||runs?.error),health:settlementHealth({today,modulesEnabled:rewards&&moduleEnabled(room?.enabled_modules,source.module),enabled:settings?.data?.enabled===true,enabledOn:settings?.data?.enabled_on??null,runs:(runs?.data??[]) as SettlementRun[]})};
  }));
- return <main style={{maxWidth:1000,margin:'auto',padding:24,lineHeight:1.8}}><Link href="/workspace">← 工作台</Link><h1>自動扣點結算檢查</h1><p>{room?.name} · 台灣日期 {today}</p><p>只檢查本班昨天的結算紀錄，不會執行扣點、重試或補扣。成功收據不區分人工執行與自然排程，也不能代表資料庫、網站或備份服務全部正常。</p>
- {classes.error?<p role="alert">班級資料無法載入，暫不顯示檢查結果。</p>:<>{!sources.length&&<p>目前尚未提供已上線的扣點結算檢查。</p>}{results.map(({source,error,health})=><section key={source.id} style={{border:'1px solid #cbd5e1',borderRadius:12,padding:20,marginTop:16}}><h2>{source.name}</h2>{error?<p role="alert">資料讀取失敗，暫不顯示成功或未啟用狀態。</p>:<><h3>{health.label}</h3><p>{health.detail}</p>{health.expectedDay&&<p>本次對照日期：{health.expectedDay}</p>}</>}<Link href={source.href}>檢查本班設定與完整收據 →</Link></section>)}<p><Link href="/workspace/rewards">核對帳本／手動調整</Link> · <Link href="/workspace/exports">設定檢查／資料匯出</Link></p></>}
+ const auditResult=room?await client.rpc('list_pilot_settlement_audits',{target_class:room.id}):null;
+ const auditRows=parseSettlementAudits(auditResult?.data),enabledDays=results.filter(r=>!['disabled','module-off','invalid'].includes(r.health.state)).map(r=>r.enabledOn).filter((day):day is string=>!!day).sort();
+ return <main className={styles.page}><header className={styles.header}><div><h1>扣點與核帳</h1><p className={styles.muted}>{room?.name} · 台灣日期 {today}</p></div><div className={styles.actions}><a href="/workspace/rewards/health">重新整理</a><Link href="/workspace/rewards/rules">獎勵設定</Link></div></header>
+ {classes.error?<p role="alert">班級資料無法載入，暫不顯示檢查結果。</p>:<><AuditPanel rows={auditRows??[]} error={!!auditResult?.error||auditRows===null||results.some(r=>r.error)} now={new Date()} enabledOn={enabledDays[0]??null}/>
+ <h2>扣點結算</h2>{!sources.length&&<p>目前尚未開放自動扣點。</p>}{results.map(({source,error,health})=><section key={source.id} className={styles.section}><h3>{source.name}</h3>{error?<p role="alert">結算紀錄讀取失敗，請重新整理。</p>:<><p><strong>{health.label}</strong></p><p className={styles.muted}>{health.detail}</p>{health.expectedDay&&<p className={styles.muted}>對照日期：{health.expectedDay}</p>}</>}<Link href={source.href}>查看設定與收據 →</Link></section>)}<p><Link href="/workspace/rewards">查看金幣帳本</Link></p></>}
  </main>;
 }

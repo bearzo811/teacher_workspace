@@ -1,11 +1,12 @@
 import 'server-only';
-import {notFound,redirect} from 'next/navigation';
+import {redirect} from 'next/navigation';
 import {serverClient} from './supabase';
 export async function developerClient(writable=false){
- if(process.env.PILOT_DEVELOPER_CONSOLE_ENABLED!=='true')notFound();
+ if(process.env.PILOT_DEVELOPER_CONSOLE_ENABLED!=='true')redirect('/developer/access?reason=disabled');
  const client=await serverClient(writable),auth=await client.auth.getUser();
- if(auth.error||!auth.data.user||auth.data.user.app_metadata.provider!=='google')redirect('/login');
+ if(auth.error||!auth.data.user||auth.data.user.app_metadata.provider!=='google')redirect('/developer/access');
  const access=await client.rpc('is_pilot_developer');
- if(access.error||access.data!==true)notFound();
+ if(access.error)redirect('/developer/access?reason=unavailable');
+ if(access.data!==true)redirect('/developer/access?reason=denied');
  return client;
 }
