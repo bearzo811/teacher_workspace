@@ -1,3 +1,4 @@
+import {RewardSettingsIntro} from './rule-help';
 import {CustomTaskRewards} from './custom-task-rewards';import type {CustomTask} from '../../../../lib/custom-tasks';
 import Link from 'next/link';
 import {redirect} from 'next/navigation';
@@ -28,11 +29,11 @@ export default async function RewardSettings({searchParams}:{searchParams:Promis
  const rules=current.data?.rules??defaultRewardRules;
  if(term.error||custom?.error||(custom?.data?.length??0)>500||current.error||history.error||switches.some(row=>row?.error)||!validRewardRules(rules))return <main className={styles.page}><h1>獎勵設定</h1><p role="alert">設定未能完整載入，暫不提供儲存。請重新整理。</p></main>;
  const section=(group:typeof groups[number])=><RuleSection key={group.id} id={group.id} classId={room!.id} version={current.data?.version??0} rules={rules} enabled={switches[groups.indexOf(group)]?.data?.enabled} readingKinds={activeReadingKinds(room!.reading_kinds)} levels={moduleEnabled(room!.enabled_modules,'levels')}/>;
- return <main className={styles.page}><nav className={styles.links}><Link href="/workspace/settings">← 班級設定</Link><Link href="/workspace/rewards">金幣與 XP 帳本</Link></nav><h1>獎勵設定</h1><p className={styles.hint}>數值與開關分開儲存，不回算舊紀錄。</p>{!current.data&&<p className={styles.warning}>尚未確認規則。首次儲存會採用本頁其他項目的建議數值；不開啟自動發扣。</p>}
+ return <main className={styles.page}><nav className={styles.links}><Link href="/workspace/settings">← 班級設定</Link><Link href="/workspace/rewards">金幣與 XP 帳本</Link></nav><h1>獎勵設定</h1><RewardSettingsIntro/>{!current.data&&<p className={styles.warning}>尚未確認規則。首次儲存會採用本頁其他項目的建議數值；不開啟自動發扣。</p>}
  <h2>完成獎勵</h2>{groups.filter(group=>!group.id.includes('overdue')&&group.id!=='level').map(section)}<CustomTaskRewards room={room!.id} tasks={(custom?.data??[]) as CustomTask[]}/>
  {groups.some(group=>group.id.includes('overdue'))&&<><h2>逾期扣點</h2><p className={styles.hint}>扣除金額填負數；放假、請假免扣，餘額最低為 0。</p>{groups.filter(group=>group.id.includes('overdue')).map(section)}<Link href="/workspace/rewards/health">查看扣點結算紀錄</Link></>}
  {groups.some(group=>group.id==='level')&&<details className={styles.details}><summary>等級設定</summary>{section(groups.find(group=>group.id==='level')!)}</details>}
- <details className={styles.details}><summary>發扣規則</summary><ul><li>新完成才計獎，重送不重複。取消已計獎項目會回沖；不追補原已完成紀錄。</li><li>啟用 XP 後，生活任務才累積 XP；其他項目只給金幣。</li><li>護照提早完成採週一額度，週一到週五金額不可遞增。</li><li>未交作業於繳交日結束後判定，每份只扣一次。護照僅前幾週未完成才每日扣。</li><li>扣點從開啟後起算，不補扣啟用前或停用期間。需雲端排程正常執行，開關不代表已結算。</li><li>結算後補登請假或修正舊紀錄，請由帳本調整，不自動退款。</li><li>金幣及 XP 回沖最低為 0，不保留負債。</li></ul></details>
+ <details className={styles.details}><summary>取消、重送與舊紀錄</summary><ul><li>重複送出不重複發幣；取消已計獎項目會回沖，金幣與 XP 最低為 0。</li><li>修改金額不批次追補；同一完成紀錄再次完成，依原有獎勵紀錄與規則結算。</li><li>獎勵開關不決定能否下課或進商店，也不決定大屏公開哪些資訊；請分別到班級設定的「完成條件」與「公開資訊」調整。</li></ul></details>
  <details className={styles.details}><summary>規則版本紀錄</summary>{history.data?.length?<ul>{history.data.map(row=><li key={row.version}><details><summary>版本 {row.version} · {new Date(row.confirmed_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}</summary>{validRewardRules(row.rules)?<ul>{rewardRuleFields.map(field=><li key={field.id}>{field.label}：{row.rules[field.id]}</li>)}</ul>:<p>此版本格式無法顯示。</p>}</details></li>)}</ul>:<p>尚未儲存。</p>}</details>
  </main>;
 }
