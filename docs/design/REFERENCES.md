@@ -41,3 +41,10 @@
 例如聯絡簿：A 全項目平鋪容易比較但高作業量擁擠；B 保留班級摘要、低位主要登記、部分交按需展開，增加一次例外操作但降低常態負擔。後者符合目前已確認方向；不是因某個商業產品長這樣。
 
 不新增「像某品牌」的永久規範。外部連結失效時標記查核日期與替代來源，不編造內容；新的策略仍須依 [PRINCIPLES](PRINCIPLES.md) 記錄取捨。
+
+## 2026-12-14 視覺探索參考（待確認方向）
+
+- [Notion：頁面樣式與排版](https://www.notion.com/help/customize-and-style-your-content)：參考內容層級、文字與寬度依任務調整；不直接套用其品牌或把必要按鈕藏在hover後。
+- [Classroomscreen：教師工具與widgets](https://classroomscreen.com/helpcenter/what-is-classroomscreen)：參考教師工具的親和感與清楚分組；老師檢核介面仍以表格／固定操作位置為主，不直接改成任意漂浮的白板工具。
+
+兩者為使用者指定的感受參考；不是已核准的配色、token或全站視覺規範。先確認一個代表頁的設計方向，再增量更新設計系統。
