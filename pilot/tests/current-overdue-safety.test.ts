@@ -1,8 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {testDatabase} from './helpers/database';import {defaultRewardRules} from '../lib/reward-rules';
 for(const source of ['passport','homework'] as const)test(`current ${source} penalties skip absence/holidays, replay safely and floor coins at zero`,async()=>{
- const {db,teacher,login}=await testDatabase('0088'),owner=randomUUID();
+ const {db,teacher,login}=await testDatabase('0089'),owner=randomUUID();
  try{
- await db.exec(`create or replace function pilot_private.overdue_now() returns timestamptz language sql stable as $$select current_setting('test.penalty_now')::timestamptz$$;
+ await db.exec(`create or replace function pilot_private.audit_now() returns timestamptz language sql stable as $$select current_setting('test.penalty_now')::timestamptz$$;
+ create or replace function pilot_private.overdue_now() returns timestamptz language sql stable as $$select current_setting('test.penalty_now')::timestamptz$$;
  create or replace function pilot_private.homework_overdue_now() returns timestamptz language sql stable as $$select current_setting('test.penalty_now')::timestamptz$$;`);
  const clock=async(stamp:string)=>{await db.exec('reset role');await db.query("select set_config('test.penalty_now',$1,false)",[stamp]);};
  await clock('2026-12-14 09:00:00+08');await teacher(owner);
@@ -30,13 +31,34 @@ for(const source of ['passport','homework'] as const)test(`current ${source} pen
  const settle=async()=>{await db.exec('reset role');return (await db.query<{n:number}>(`select pilot_private.settle_${source}_overdue_class($1) n`,[room])).rows[0].n;};
  const balances=async()=>{await db.exec('reset role');return (await db.query<{coin_net:number}>('select coalesce(b.coin_net,0) coin_net from pilot_students s left join pilot_reward_balances b on b.class_id=s.class_id and b.student_id=s.id where s.class_id=$1 order by s.seat',[room])).rows.map(r=>Number(r.coin_net));};
  await clock('2026-12-14 00:10:00+08');assert.equal(await settle(),0,'never backfill activation-before days');assert.deepEqual(await balances(),[10,10,1,0,10]);
- await clock('2026-12-15 00:10:00+08');assert.equal(await settle(),3,'normal, low and zero receipts; absent and completed/handed in excluded');
+ await clock('2026-12-15 00:10:00+08');
+ const beforeAudit=(await db.query<{r:{issues:Record<string,number>}}>('select pilot_private.audit_settlement_class($1,$2) r',[room,'2026-12-14'])).rows[0].r;assert.equal(beforeAudit.issues[source+'_settlement_missing_or_failed'],1);
+ assert.equal(await settle(),3,'normal, low and zero receipts; absent and completed/handed in excluded');
  assert.deepEqual(await balances(),[source==='passport'?5:9,10,0,0,10]);
  const count=async()=>Number((await db.query<{n:number}>(`select count(*)::integer n from pilot_${source}_overdue_entries where class_id=$1`,[room])).rows[0].n);
+ const audit=async(day:string)=>{await db.exec('reset role');return (await db.query<{r:{issues:Record<string,number>}}>('select pilot_private.audit_settlement_class($1,$2) r',[room,day])).rows[0].r;};
+ assert.deepEqual((await audit('2026-12-14')).issues,{});
  const firstCount=await count();assert.equal(await settle(),0);assert.equal(await count(),firstCount);
  await login(owner);await db.query("select adjust_pilot_rewards($1,$2,$3,3,0,'虛構新獎勵')",[room,ids[3],randomUUID()]);await db.exec('reset role');assert.equal(await settle(),0);assert.equal((await balances())[3],3,'zero-floor receipt never becomes a collectible debt on replay');
  const after=await balances();await clock('2026-12-16 00:10:00+08');assert.equal(await settle(),0,'holiday skips even a due assignment or missing prior passport');assert.deepEqual(await balances(),after);
  await clock('2026-12-20 00:10:00+08');assert.equal(await settle(),0,'weekend is not a school day');assert.deepEqual(await balances(),after);
+ assert.deepEqual((await audit('2026-12-15')).issues,{});
+ assert.deepEqual((await audit('2026-12-19')).issues,{});
+ assert.deepEqual((await audit('2026-12-14')).issues,{},'re-audit includes later awards without treating zero-floor as debt');
+ assert.deepEqual(await balances(),after,'audit replay never writes coins');assert.equal(await count(),firstCount,'audit never creates penalty receipts');
+ await login(owner);await db.query("select set_pilot_day($1,'2026-12-14',false,'核帳假日偵測')",[term]);await db.exec('reset role');
+ const changedHoliday=await audit('2026-12-14');assert.ok(source==='passport'?changedHoliday.issues.passport_holiday_receipt>0:changedHoliday.issues.homework_ineligible_receipt>0);
+ await login(owner);await db.query("select set_pilot_day($1,'2026-12-14',true,'恢復測試上課日')",[term]);await db.exec('reset role');
+ await db.query("update pilot_attendance set absent=false where class_id=$1",[room]);
+ await db.query("insert into pilot_attendance(class_id,student_id,day,absent) values($1,$2,'2026-12-14',true) on conflict(student_id,day) do update set absent=true",[room,ids[0]]);
+ assert.equal((await audit('2026-12-14')).issues[source+'_absent_receipt'],1,'detect actual wrong absence charge');
+ await db.query('update pilot_reward_balances set coin_net=coin_net+7 where class_id=$1 and student_id=$2',[room,ids[0]]);
+ assert.equal((await audit('2026-12-14')).issues.balance_mismatch_or_negative,1);
+ await db.query("select pilot_private.run_settlement_audit()");
+ const reports=(await db.query<{status:string}>("select status from pilot_private.settlement_audits where class_id=$1 and day='2026-12-19'",[room])).rows;assert.equal(reports[0].status,'attention','cloud runner persists detected balance problem');
+ await db.exec('set role anon');await assert.rejects(()=>db.query('select pilot_private.run_settlement_audit()'));
+ await login(owner);await assert.rejects(()=>db.query('select * from pilot_private.settlement_audits'));await assert.rejects(()=>db.query('select pilot_private.run_settlement_audit()'));
+ await db.exec('reset role');
  assert.equal((await db.query<{n:number}>('select count(*)::integer n from pilot_reward_balances where class_id=$1 and (coin_net<0 or xp_total<>0)',[room])).rows[0].n,0);
  }finally{await db.close();}
 });
