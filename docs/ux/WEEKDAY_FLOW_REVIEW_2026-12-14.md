@@ -56,3 +56,4 @@ Vercel新版專案production的`PILOT_WORKSPACE_SHORTCUTS_ENABLED`已設true；�
 
 0087已在新版雲端執行成功；回讀新老師池檢查存在、匿名仍無執行權，套用時teacher裝置0筆，沒有自動配發憑證。正式前端部署與完整回歸結果於發布後補記。
 補測結果：306項全套回歸、production build、型別檢查均通過。包含白板滿額的新老師電腦與反向六碼配對、各池上限／匿名跨班／撤銷、匯出還原、失敗原因分類。本機實際呈現專用提示頁，重試表單target為原分頁，沒有自動進入設定。正式發布結果稍後追加。
+發布確認：程式`407d6cd`已push，新版部署`dpl_nhWDXkbEtSaqxN4rLscHYnygdGag`為READY，正式網址已指向`teacher-workspace-pilot-9nb3qorcj-bearz.vercel.app`。正式後台再次按開啟大屏，實際跳至`/display/contact-book`，沒有進設定頁；未操作學生任務。新電腦無Cookie且白板滿額的情境由隔離資料庫測試驗證，沒有以同瀏覽器的成功冒充全新電腦實測。
