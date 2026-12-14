@@ -1,1 +1,1 @@
-export function OpenTeacherDisplay(){return <form action="/display/open" method="post" target="_blank" style={{display:'inline'}}><button type="submit">開啟大屏 ↗</button></form>;}
+export function OpenTeacherDisplay({newTab=true,className}:{newTab?:boolean;className?:string}={}){return <form action="/display/open" method="post" target={newTab?'_blank':undefined} style={{display:'inline'}}><button className={className} type="submit">{newTab?'開啟大屏 ↗':'重新開啟大屏'}</button></form>;}
