@@ -5,7 +5,7 @@ import {testDatabase} from './helpers/database';
 import {defaultRewardRules} from '../lib/reward-rules';
 
 test('current weekday flow: contact → per-student due work → board hand-in/undo → teacher reward and reversal',async()=>{
- const {db,teacher,login}=await testDatabase('0087'),owner=randomUUID(),token='c'.repeat(64);
+ const {db,teacher,login}=await testDatabase('0088'),owner=randomUUID(),token='c'.repeat(64);
  try{
   await db.exec(`create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-14'$$;
    create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-14'$$;

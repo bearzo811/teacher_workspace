@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {testDatabase} from './helpers/database';
 import {defaultRewardRules} from '../lib/reward-rules';
-for(const [revision,skip] of [['0064',[]],['0064',['0059']],['0086',[]]] as [string,string[]][])test(`contact undo preserves teacher revisions and compensates rewards (${revision}-${skip.length?'cloud':'progressive'})`,async()=>{
+for(const [revision,skip] of [['0064',[]],['0064',['0059']],['0088',[]]] as [string,string[]][])test(`contact undo preserves teacher revisions and compensates rewards (${revision}-${skip.length?'cloud':'progressive'})`,async()=>{
  const {db,teacher}=await testDatabase(revision,skip),owner=randomUUID(),token='d'.repeat(64);
  try{
  await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('測試',array['homework','routines','rewards']) id")).rows[0].id;
