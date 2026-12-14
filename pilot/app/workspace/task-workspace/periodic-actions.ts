@@ -11,7 +11,7 @@ export async function deletePeriodicTask(room:string,task:string,version:number)
  if(process.env.PILOT_CUSTOM_TASKS_ENABLED!=='true'||process.env.PILOT_WORKSPACE_SHORTCUTS_ENABLED!=='true')return {ok:false,message:'功能尚未開放。'};
  try{const client=await serverClient(true),auth=await client.auth.getUser();if(auth.error||auth.data.user?.app_metadata.provider!=='google')return {ok:false,message:'請重新登入後再試。'};
  const result=await client.rpc('delete_empty_pilot_periodic_task',{room,task,expected_version:version}).abortSignal(AbortSignal.timeout(15000));
- if(result.error)return {ok:false,message:result.error.code==='PT409'?'項目已變更，請重新整理核對。':result.error.message.includes('history')?'已有檢核紀錄，請改用停用。':'未能刪除，請重新整理後核對。'};
+ if(result.error)return {ok:false,message:result.error.code==='PT409'?'項目已變更，請重新整理核對。':result.error.code==='23503'?'已有獎勵或扣點紀錄，請改用停用。':result.error.message.includes('history')?'已有檢核紀錄，請改用停用。':'未能刪除，請重新整理後核對。'};
  for(const path of ['/workspace/periodic-checks','/display/learning','/workspace/debts'])revalidatePath(path);return {ok:true,message:'已刪除'};
  }catch{return {ok:false,message:'刪除結果尚未確認，請重新整理核對。'};}
 }

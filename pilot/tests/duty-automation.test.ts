@@ -4,7 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {testDatabase} from './helpers/database';
 import {defaultRewardRules} from '../lib/reward-rules';
 import {verifyIsolatedExport} from '../scripts/isolated-export-verifier';
-for(const revision of ['0056','0063'])test(`revision ${revision}: owed work assignment, noon settlement and export restore`,async()=>{
+for(const revision of ['0056','0063','0086'])test(`revision ${revision}: owed work assignment, noon settlement and export restore`,async()=>{
  const {db,teacher,login}=await testDatabase(revision),owner=randomUUID(),other=randomUUID();
  try{
  await teacher(owner);const room=(await db.query<{id:string}>("select create_pilot_class_with_modules('代班自動測試',array['duty','routines','rewards']) id")).rows[0].id;
@@ -38,15 +38,15 @@ for(const revision of ['0056','0063'])test(`revision ${revision}: owed work assi
  const request=randomUUID();const claim=()=>db.query('select claim_pilot_display_duty($1,$2,$3,$4,1)',[token,b,a,request]);await claim();await claim();
  await login(owner);assert.equal((await db.query<{n:number}>('select coin_net::int n from pilot_reward_balances where student_id=$1',[a])).rows[0].n,3);
  await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-02','lunch_brushing',true)",[room,term,a]);assert.equal((await db.query<{n:number}>('select coin_net::int n from pilot_reward_balances where student_id=$1',[a])).rows[0].n,3);
- await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-02','noon_cleaning',false)",[room,term,a]);assert.equal((await db.query<{n:number}>('select coin_net::int n from pilot_reward_balances where student_id=$1',[a])).rows[0].n,0);
+ if(revision==='0086'){await db.exec('reset role;set role anon');const cancel=randomUUID();for(let i=0;i<2;i++)await db.query("select set_pilot_display_lunch_task($1,$2,'noon_cleaning',false,true,$3)",[token,a,cancel]);await assert.rejects(db.query("select set_pilot_display_lunch_task($1,$2,'noon_cleaning',true,false,$3)",[token,b,randomUUID()]),/absent/);await login(owner);}else await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-02','noon_cleaning',false)",[room,term,a]);assert.equal((await db.query<{n:number}>('select coin_net::int n from pilot_reward_balances where student_id=$1',[a])).rows[0].n,0);
  assert.equal((await db.query<{status:string}>('select status from pilot_duty_makeups where id=$1',[auto.repayment_makeup_id])).rows[0].status,'pending');
- if(revision==='0063'){
+ if(revision!=='0056'){
   assert.equal((await db.query<{status:string}>('select status from pilot_duty_covers where id=$1',[auto.id])).rows[0].status,'claimed','undo retains helper');
-  await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-02','noon_cleaning',true)",[room,term,a]);
+  if(revision==='0086'){await db.exec('reset role;set role anon');const complete=randomUUID();for(let i=0;i<2;i++)await db.query("select set_pilot_display_lunch_task($1,$2,'noon_cleaning',true,false,$3)",[token,a,complete]);await login(owner);}else await db.query("select set_pilot_routine_check($1,$2,$3,'2026-12-02','noon_cleaning',true)",[room,term,a]);
   assert.equal((await db.query<{status:string}>('select status from pilot_duty_makeups where id=$1',[auto.repayment_makeup_id])).rows[0].status,'completed','recheck settles same debt');
   assert.equal((await db.query<{n:number}>('select coin_net::int n from pilot_reward_balances where student_id=$1',[a])).rows[0].n,3,'recheck restores volunteer award once');
  }
- const exported=(await db.query<{v:any}>('select export_pilot_class($1) v',[room])).rows[0].v;assert.equal(JSON.parse(exported.payload).schema_revision,revision==='0063'?59:56);assert.equal((await verifyIsolatedExport(exported,room)).businessDataMatches,true);
+ const exported=(await db.query<{v:any}>('select export_pilot_class($1) v',[room])).rows[0].v;assert.equal(JSON.parse(exported.payload).schema_revision,revision==='0086'?86:revision==='0063'?59:56);assert.equal((await verifyIsolatedExport(exported,room)).businessDataMatches,true);
  await db.exec('reset role');await db.query("update pilot_classes set deleted_at=now() where id=$1",[room]);
  assert.equal((await db.query<{enabled:boolean}>('select enabled from pilot_duty_automation where class_id=$1',[room])).rows[0].enabled,false,'pause disables automation');
  await db.exec('reset role');await db.query('update pilot_classes set deleted_at=null where id=$1',[room]);await login(owner);
