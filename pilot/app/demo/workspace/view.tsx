@@ -4,8 +4,9 @@ import Link from 'next/link';
 import {counts,fixture,groups,transition,type Decision,type PreviewTask,type Scenario,type TaskKind} from './model';
 import baseStyles from '../../workspace/workspace.module.css';
 import calmStyles from './calm.module.css';
+import typography from '../../workspace/typography.module.css';
 import {featurePreviewUrl} from '../../../lib/feature-setup';
-const calmClasses=Object.fromEntries(Object.entries(baseStyles).map(([key,value])=>[key,`${value} ${calmStyles[key]??''}`]));
+const calmClasses=Object.fromEntries(Object.entries(baseStyles).map(([key,value])=>[key,`${value} ${calmStyles[key]??''} ${key==='root'?typography.teacher:''}`]));
 function PreviewLink({calm,href,...props}:React.ComponentProps<typeof Link>&{calm:boolean}){
  const target=typeof href==='string'&&calm&&href.startsWith('/workspace')?(href==='/workspace/today'?'/demo/life-overview':href.startsWith('/workspace/backpacks')?'/demo/backpacks':href==='/workspace/displays'?'/demo/display-settings':href==='/workspace'||href==='/workspace/settings'?'/demo/settings':featurePreviewUrl(href)):calm&&href==='/demo/workspace'?'/demo/workspace/calm':href;
  return <Link href={target} {...props}/>;
@@ -45,7 +46,7 @@ export function WorkspacePreview({appearance='original'}:{appearance?:'original'
   <div className={styles.shell}>
    <aside className={styles.sidebar} aria-label="工作台導覽提案">
     <PreviewLink calm={calm} className={styles.brand} href="/demo/workspace">Teacher Workspace<span>導師工作台</span></PreviewLink>
-    <div className={styles.classroom}><span className={styles.classMark} aria-hidden="true">班</span><div><strong>四年甲班（示範）</strong><span>115 學年度・上學期</span></div></div>
+    <div className={styles.classroom}><span className={styles.classMark} aria-hidden="true">班</span><div><strong>{calm?'四年甲班':'四年甲班（示範）'}</strong><span>{calm?'115 學年・上學期':'115 學年度・上學期'}</span></div></div>
     <button type="button" className={styles.menuToggle} aria-expanded={menuOpen} aria-controls="workspace-preview-navigation" onClick={()=>setMenuOpen(value=>!value)}>{menuOpen?'收起功能導覽':'展開功能導覽'}</button>
     <div id="workspace-preview-navigation" className={styles.navBody} data-expanded={menuOpen}><nav aria-label="老師工作台"><PreviewLink calm={calm} className={styles.currentNav} href="/demo/workspace" aria-current="page">今日工作台<span aria-label={`${totals.all} 筆待辦`}>{totals.all}</span></PreviewLink><p className={styles.navHeading}>教學與學習</p>{(calm?[{href:'/workspace/contact-book',label:'聯絡簿'},{href:'/workspace/homework',label:'作業繳交'},{href:'/workspace/periodic-checks',label:'定期檢核'},{href:'/workspace/debts',label:'待完成清單'}]:shortcuts).map(link=><PreviewLink calm={calm} key={link.href} href={link.href}>{link.label}</PreviewLink>)}<p className={styles.navHeading}>班級生活</p><PreviewLink calm={calm} href="/workspace/attendance">出缺席</PreviewLink><PreviewLink calm={calm} href="/workspace/duty">值日與代班</PreviewLink><PreviewLink calm={calm} href="/workspace/calendar">行事曆</PreviewLink><PreviewLink calm={calm} href="/workspace/shop">商店與背包</PreviewLink></nav>
     <div className={styles.navBottom}><PreviewLink calm={calm} href="/workspace">班級與功能設定</PreviewLink><PreviewLink calm={calm} href="/guide">使用說明</PreviewLink><p>{calm?'連結前往虛構示範頁。':'功能連結會前往現行工作台。'}</p></div></div>

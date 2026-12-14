@@ -1,0 +1,14 @@
+/* Teacher typography scale. Initially adopted only by the calm preview. */
+.teacher{
+ --teacher-font-family:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;
+ --teacher-text-title:28px;
+ --teacher-text-section:20px;
+ --teacher-text-body:16px;
+ --teacher-text-control:15px;
+ --teacher-text-caption:14px;
+ --teacher-leading-body:1.6;
+ --teacher-leading-heading:1.35;
+ --teacher-weight-regular:400;
+ --teacher-weight-emphasis:600;
+ --teacher-weight-heading:700;
+}
