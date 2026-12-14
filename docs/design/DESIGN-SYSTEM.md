@@ -88,3 +88,7 @@
 建議順序：先對齊現有 ink／muted／line／accent 別名，再收斂主要／次要按鈕與 feedback，最後處理狀態格與浮層。一次遷移一個垂直流程，留前後圖及回退點。不批次刪除 `!important`、行內style或舊版回退；其中部分是刻意隔離／動態幾何。
 
 新 token／變體提出時，附用途、目前對應位置、為何現有值不足、可用狀態及對比驗證。只有一個靜態間距差異時優先修正排版，不新增 token 解決個案。
+
+## 2026-12-14 舒適版工作桌探索（僅預覽）
+
+使用者同意先看`/demo/workspace/calm`，尚未核准全站套用。`pilot/app/demo/workspace/calm.module.css`覆寫原有角色別名：ink `#30332f`、muted `#62675f`、accent `#315e58`、canvas `#f8f7f3`、surface `#fffefb`、selected `#e8eee8`；圓角／間距沿用原工作台尺度。原state model、語意控制、狀態紅綠與正式樣式不變；不將這組原型值視為正式品牌規範。此variant重用既有preview元件，CSS只附加到該路由。
