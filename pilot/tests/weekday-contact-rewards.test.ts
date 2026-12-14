@@ -1,0 +1,54 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
+import {testDatabase} from './helpers/database';
+import {defaultRewardRules} from '../lib/reward-rules';
+
+test('current weekday flow: contact → per-student due work → board hand-in/undo → teacher reward and reversal',async()=>{
+ const {db,teacher,login}=await testDatabase('0087'),owner=randomUUID(),token='c'.repeat(64);
+ try{
+  await db.exec(`create or replace function pilot_private.display_today() returns date language sql stable as $$select date '2026-12-14'$$;
+   create or replace function pilot_private.reward_today() returns date language sql stable as $$select date '2026-12-14'$$;
+   create or replace function pilot_private.shop_today() returns date language sql stable as $$select date '2026-12-14'$$;`);
+  await teacher(owner);
+  const room=(await db.query<{id:string}>("select create_pilot_class_with_roster('虛構平日驗收班',array['虛構甲','虛構乙','虛構丙']) id")).rows[0].id;
+  await db.query("select configure_pilot_modules($1,array['base','contact','homework','life_tasks','rewards','levels'])",[room]);
+  const students=(await db.query<{id:string}>('select id from pilot_students where class_id=$1 order by seat',[room])).rows;
+  const term=(await db.query<{id:string}>("select create_pilot_term($1,'驗收學期','2026-08-31','2027-01-31') id",[room])).rows[0].id;
+  const book=(await db.query<{id:string}>("select save_pilot_workbook($1,null,'數學','數習') id",[room])).rows[0].id;
+  const work=(await db.query<{id:string}>("select save_pilot_assignment($1,$2,'2026-12-11',null,$3,'12–15頁',true,true) id",[room,term,book])).rows[0].id;
+  await db.query("select save_pilot_contact_notes($1,$2,'2026-12-14','明天帶水壺')",[room,term]);
+  const next=(await db.query<{id:string}>("select save_pilot_assignment($1,$2,'2026-12-14',null,$3,'16–18頁',true,true) id",[room,term,book])).rows[0].id;
+  await db.query('select save_pilot_reward_rules($1,$2,0)',[room,JSON.stringify(defaultRewardRules)]);
+  await db.query('select configure_pilot_routine_rewards($1,true)',[room]);
+  await db.query('select configure_pilot_homework_rewards($1,true)',[room]);
+  await db.query("select set_pilot_attendance($1,$2,'2026-12-14',true)",[room,students[2].id]);
+  await db.exec('reset role');
+  await db.query("insert into pilot_display_devices(class_id,name,code_expires_at,created_by,token_hash,paired_at,expires_at) values($1,'虛構白板',now(),$2,encode(sha256(convert_to($3,'UTF8')),'hex'),now(),now()+interval '1 day')",[room,owner,token]);
+  const board=()=>db.exec('reset role;set role anon');
+  const snapshot=async(id=students[0].id)=>{await board();return (await db.query<{v:any}>('select get_pilot_display_contact($1,$2) v',[token,id])).rows[0].v;};
+  const balance=async()=>{await login(owner);const r=(await db.query<{coin_net:number;xp_total:number}>('select coin_net,xp_total from pilot_reward_balances where student_id=$1',[students[0].id])).rows[0];return [Number(r?.coin_net??0),Number(r?.xp_total??0)];};
+  const first=await snapshot();assert.equal(first.notes,'明天帶水壺');assert.deepEqual(first.assigned.map((r:any)=>r.id),[next]);assert.deepEqual(first.due.map((r:any)=>r.id),[work]);
+  assert.equal((await snapshot(students[2].id)).due.filter((a:any)=>!a.student_ids||a.student_ids.includes(students[2].id)).length,0,'absent student is deferred to next school day');
+  await board();await assert.rejects(db.query('select submit_pilot_display_homework($1,$2,$3,$4)',[token,students[2].id,work,randomUUID()]),/absent|Today due/);
+  await board();const key=randomUUID();
+  await db.query('select submit_pilot_display_homework($1,$2,$3,$4)',[token,students[0].id,work,key]);
+  await db.query('select submit_pilot_display_homework($1,$2,$3,$4)',[token,students[0].id,work,key]);
+  assert.deepEqual(await balance(),[0,0],'student hand-in grants no completed reward');
+  assert.equal((await snapshot()).homework_checks.find((r:any)=>r.assignment_id===work)?.status,'pending');
+  await db.exec('reset role');await db.query("update pilot_display_submissions set created_at='2026-12-14 04:00:00Z' where request_id=$1",[key]);
+  await board();assert.equal((await db.query<{v:string}>('select undo_pilot_display_homework($1,$2,$3) v',[token,students[0].id,key])).rows[0].v,'missing');
+  const again=randomUUID();await db.query('select submit_pilot_display_homework($1,$2,$3,$4)',[token,students[0].id,work,again]);
+  await db.exec('reset role');await db.query("update pilot_display_submissions set created_at='2026-12-14 04:00:00Z' where request_id=$1",[again]);
+  await login(owner);await db.query("select set_pilot_homework_check($1,$2,$3,'correction')",[room,work,students[0].id]);assert.deepEqual(await balance(),[0,0]);
+  await db.query("select set_pilot_homework_check($1,$2,$3,'completed')",[room,work,students[0].id]);await db.query("select set_pilot_homework_check($1,$2,$3,'completed')",[room,work,students[0].id]);assert.deepEqual(await balance(),[2,0]);
+  assert.equal((await snapshot()).homework_checks.find((r:any)=>r.assignment_id===work)?.status,'completed');
+  await board();assert.equal((await db.query<{v:string}>('select undo_pilot_display_homework($1,$2,$3) v',[token,students[0].id,again])).rows[0].v,'protected','student cannot undo teacher confirmation');
+  await login(owner);await db.query("select set_pilot_homework_check($1,$2,$3,'missing')",[room,work,students[0].id]);assert.deepEqual(await balance(),[0,0]);
+  await db.query("select set_pilot_homework_check($1,$2,$3,'completed')",[room,work,students[0].id]);assert.deepEqual(await balance(),[2,0]);
+  await board();const complete=async(done:boolean,expected:boolean,revision:string|null)=>(await db.query<{v:string}>("select set_pilot_display_contact_task($1,$2,'morning_cleaning',$3,$4,$5,$6)::text v",[token,students[0].id,done,expected,revision,randomUUID()])).rows[0].v;
+  const rev=await complete(true,false,null);assert.deepEqual(await balance(),[4,2]);await board();const off=await complete(false,true,rev);assert.deepEqual(await balance(),[2,0]);await board();await complete(true,false,off);assert.deepEqual(await balance(),[4,2]);
+  await db.query('select archive_pilot_assignment($1,$2,true)',[room,work]);assert.equal((await snapshot()).due.length,0,'archived assignment disappears from board');
+  await login(owner);await db.query('select archive_pilot_assignment($1,$2,false)',[room,work]);assert.equal((await snapshot()).due.length,1);assert.deepEqual(await balance(),[4,2],'archive/restore does not replay completion rewards');
+ }finally{await db.close();}
+});

@@ -1,10 +1,11 @@
 'use client';
+import type {HomeworkException} from '../../../lib/homework-exceptions';
 import {validDate} from '../../../lib/calendar';
 import ui from '../../workspace/homework/visual.module.css';
 import {useState} from 'react';
 import Link from 'next/link';
 import {PreviewRosterSize} from '../roster-size';
-import {HomeworkReview,type ReviewCheck} from '../../workspace/homework/review';
+import {HomeworkReview,type ReviewAssignment,type ReviewCheck} from '../../workspace/homework/review';
 import {validHomeworkStatus} from '../../../lib/homework';
 import styles from '../../workspace/homework/page.module.css';
 import shared from '../../workspace/workspace.module.css';
@@ -14,9 +15,11 @@ const manyAssignments=[...assignments,...Array.from({length:6},(_,i)=>({id:`demo
 const history=catalog.flatMap((workbook,b)=>Array.from({length:6},(_,i)=>({id:`history-${b}-${i}`,title:`${i*4+1}–${i*4+4} 頁`,workbook,contact_day:`2026-11-${String(3+i*3).padStart(2,'0')}`,due_day:`2026-11-${String(4+i*3).padStart(2,'0')}`})));
 const students=Array.from({length:35},(_,i)=>({id:`demo-student-${i+1}`,seat:i+1,name:`示範學生${String(i+1).padStart(2,'0')}`}));
 const seed:ReviewCheck[]=[...history,...manyAssignments].flatMap((assignment,a)=>students.map((student,i)=>({assignment_id:assignment.id,student_id:student.id,status:(['missing','pending','correction','completed'] as const)[(i+a)%4]})));
-export function HomeworkPreview(){
+export function HomeworkPreview({arranged=false}:{arranged?:boolean}){
  const [day,setDay]=useState('2026-12-02'),[failure,setFailure]=useState(false),[many,setMany]=useState(false),[rosterSize,setRosterSize]=useState(9),[mode,setMode]=useState<'daily'|'workbook'>('daily'),[book,setBook]=useState(catalog[0]),[checks,setChecks]=useState(seed);
- const availableDaily=many?manyAssignments:assignments,daily=availableDaily.filter(item=>item.due_day===day),all=[...history,...availableDaily],bookItems=all.filter(a=>a.workbook===book).sort((a,b)=>b.contact_day.localeCompare(a.contact_day)||a.id.localeCompare(b.id)).map(a=>({...a,title:a.title.startsWith(book+' ')?a.title.slice(book.length+1):a.title}));
+ const arrangedAssignments=assignments.map((a,i)=>({...a,due_day:i===0?'2026-12-01':a.due_day,exceptions:(i===0?[{assignment_id:a.id,student_id:students[0].id,kind:'extended',due_day:'2026-12-02',version:1}]:[{assignment_id:a.id,student_id:students[1].id,kind:'extended',due_day:'2026-12-03',version:1},{assignment_id:a.id,student_id:students[2].id,kind:'exempt',due_day:null,version:1}]) as HomeworkException[]}));
+ const availableDaily:(ReviewAssignment&{workbook:string})[]=arranged?arrangedAssignments:many?manyAssignments:assignments;
+ const daily=availableDaily.filter(item=>item.due_day===day||item.exceptions?.some(e=>e.due_day===day)),all=[...history,...availableDaily],bookItems=all.filter(a=>a.workbook===book).sort((a,b)=>b.contact_day.localeCompare(a.contact_day)||a.id.localeCompare(b.id)).map(a=>({...a,title:a.title.startsWith(book+' ')?a.title.slice(book.length+1):a.title}));
  async function save(form:FormData){await new Promise(resolve=>setTimeout(resolve,500));if(failure)return {ok:false,message:'示範儲存失敗，請核對後重試。'};
   const status=String(form.get('status')),assignment_id=String(form.get('assignmentId')),student_id=String(form.get('studentId'));
   if(!validHomeworkStatus(status))return {ok:false,message:'無效示範狀態。'};

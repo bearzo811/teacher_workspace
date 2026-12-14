@@ -55,3 +55,12 @@ test('only columns completed by the entire class collapse and keep editing acces
  const overview=render({});assert.equal((overview.match(/data-compact="true"/g)??[]).length,1);assert.match(overview,/1 \* var\(--assignment-width\) \+ 1 \* var\(--compact-width\)/);assert.equal((overview.match(/展開修改"/g)??[]).length,4);assert.match(overview,/待確認/);
  assert.doesNotMatch(render(undefined),/data-compact="true"/);
 });
+
+
+test('daily extension only enables due students; exempt stays editable and workbook keeps all history',()=>{
+ const students=[{id:'s1',seat:1,name:'甲'},{id:'s2',seat:2,name:'乙'},{id:'s3',seat:3,name:'丙'}];
+ const items=[{...assignments[0],due_day:'2026-12-01',exceptions:[{assignment_id:'a',student_id:'s1',kind:'extended',due_day:'2026-12-02',version:1}]},{...assignments[1],exceptions:[{assignment_id:'b',student_id:'s2',kind:'extended',due_day:'2026-12-03',version:1},{assignment_id:'b',student_id:'s3',kind:'exempt',due_day:null,version:1}]}];
+ const render=(daily:boolean)=>renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview day={daily?'2026-12-02':undefined} completion={daily?undefined:{}} classId="demo" assignments={items} students={students} checks={[]} save={async()=>{throw Error('unexpected write');}}/></AppRouterContext.Provider>);
+ const daily=render(true);assert.equal((daily.match(/非本日應繳/g)??[]).length,3);assert.equal((daily.match(/展開修改"/g)??[]).length,3);assert.match(daily,/目前免做，展開修改/);assert.match(daily,/已交 0／1/);assert.doesNotMatch(daily,/2 號 乙，國語習作，目前未交，展開修改/);
+ const workbook=render(false);assert.equal((workbook.match(/展開修改"/g)??[]).length,6);assert.doesNotMatch(workbook,/非本日應繳/);
+});
