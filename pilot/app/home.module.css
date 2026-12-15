@@ -18,3 +18,4 @@
 @media(forced-colors:active){.actions a,.state{border:1px solid ButtonText}}
 .guide{display:inline-flex;align-items:center;min-height:44px;font-size:var(--teacher-text-control);font-weight:600}.shortTitle{display:none}
 @media(max-width:760px){.fullTitle,.eyebrow,.lead,.caption{display:none}.shortTitle{display:inline}.page h1{line-height:1.35;margin-bottom:12px}.hero{gap:12px}.main{align-items:center}}
+@media(max-width:760px){.main{padding-block:4px}.hero{padding-block:0}}

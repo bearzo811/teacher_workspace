@@ -36,7 +36,7 @@ export default async function Workspace({ searchParams }: { searchParams: Promis
   const readError = Boolean(classes?.error || students?.error);
   const managementReady = process.env.PILOT_ROSTER_MANAGEMENT_ENABLED === "true";
   return <main style={{ maxWidth: 900, margin: "auto", padding: "32px 24px", lineHeight: 1.8 }}>
-    <p>Teacher Workspace ／ 小班試用版</p>
+    <p>FTT — For Taiwan Teacher</p>
     {process.env.PILOT_DATA_LIFECYCLE_ENABLED==='true'&&<p><Link href="/workspace/privacy">資料與帳號刪除</Link></p>}
     <h1>{allowed ? classroom?.name ?? "建立你的班級" : unavailable ? "註冊服務尚未就緒" : "目前無法使用此帳號"}</h1>
     <p>目前登入：{user.email}</p>

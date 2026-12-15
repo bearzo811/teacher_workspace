@@ -3,7 +3,7 @@ import {DatePickerBehavior} from "./components/date-picker-behavior";
 import "./date-picker.css";
 
 export const metadata = {
-  title: "Teacher Workspace · 小班試用版",
+  title: "FTT — For Taiwan Teacher · 小班試用版",
   robots: { index: false, follow: false },
 };
 

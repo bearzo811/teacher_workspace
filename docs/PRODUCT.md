@@ -1,6 +1,6 @@
-# Teacher Workspace：產品定位與範圍
+# FTT — For Taiwan Teacher：產品定位與範圍
 
-狀態：產品基準；更新 2026-12-11。證據來源為使用者決策、目前程式與 [專案決策紀錄](ux/PROJECT_CONTEXT.md)。本文件描述做什麼、為誰做；視覺值見 [設計系統](design/DESIGN-SYSTEM.md)，互動方式見 [UX 模式](design/UX-PATTERNS.md)。
+狀態：產品基準；更新 2026-12-15。證據來源為使用者決策、目前程式與 [專案決策紀錄](ux/PROJECT_CONTEXT.md)。本文件描述做什麼、為誰做；視覺值見 [設計系統](design/DESIGN-SYSTEM.md)，互動方式見 [UX 模式](design/UX-PATTERNS.md)。
 
 ## 產品承諾
 

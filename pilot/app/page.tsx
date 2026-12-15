@@ -4,12 +4,12 @@ import {FirstUseProgress} from './components/first-use-progress';
 import typography from './workspace/typography.module.css';
 import styles from './home.module.css';
 
-export const metadata={title:'Teacher Workspace｜讓班級日常更順手',description:'為國小老師整理聯絡簿、作業繳交與班級日常。用 Google 帳號開始，需要的功能再慢慢加入。'};
+export const metadata={title:'FTT — For Taiwan Teacher｜讓班級日常更順手',description:'為國小老師整理聯絡簿、作業繳交與班級日常。用 Google 帳號開始，需要的功能再慢慢加入。'};
 
 export default function Page(){
  return <div className={`${typography.teacher} ${styles.page}`}>
   <a className={styles.skip} href="#main">跳到主要內容</a>
-  <header className={styles.header}><Link className={styles.brand} href="/">Teacher Workspace<span>導師工作台</span></Link><Link className={styles.guide} href="/guide">使用說明</Link></header>
+  <header className={styles.header}><Link className={styles.brand} href="/">FTT<span>For Taiwan Teacher</span></Link></header>
   <div className={styles.progress}><FirstUseProgress current={1}/></div>
   <main id="main" className={styles.main}>
    <section className={styles.hero} aria-labelledby="intro-title">
