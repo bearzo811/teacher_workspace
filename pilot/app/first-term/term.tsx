@@ -8,9 +8,9 @@ import {saveCalendarReview} from '../workspace/calendar/review-action';
 import ui from '../workspace/onboarding/initial.module.css';
 
 type SavedTerm={id:string;name:string;start_date:string;end_date:string};
-export function FirstTerm({room,existing,onBack}:{room?:SavedClass;existing?:SavedTerm;onBack?:()=>void}){
+export function FirstTerm({room,existing,onBack,initialReview=false}:{initialReview?:boolean;room?:SavedClass;existing?:SavedTerm;onBack?:()=>void}){
  const classId=room?.id;
- const [review,setReview]=useState(false);
+ const [review,setReview]=useState(initialReview);
  const [period,setPeriod]=useState<ReturnType<typeof schoolPeriod>>();
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[check,setCheck]=useState(false);
  useEffect(()=>setPeriod(existing?{year:Number(existing.name.split(' ')[0]),semester:existing.name.endsWith('上學期')?'上學期':'下學期'}:schoolPeriod()),[existing]);
@@ -46,7 +46,7 @@ export function FirstTerm({room,existing,onBack}:{room?:SavedClass;existing?:Sav
  return <>
  {room&&<div hidden={!review}><ClassReview room={room} next={()=>{setReview(false);window.scrollTo(0,0);}}/></div>}
  <main hidden={review} className={ui.initial}>
-  <div className={ui.progress}><FirstUseProgress current={3}/></div>
+  <div className={ui.progress}><FirstUseProgress current={3} locked={busy||check} onClass={()=>{if(onBack)onBack();else setReview(true);window.scrollTo(0,0);}}/></div>
   <section className={ui.panel}><h1>確認學期</h1>
    {period&&<form onSubmit={save} aria-busy={busy}>
     <fieldset className={ui.term} disabled={busy||check}>
@@ -56,7 +56,6 @@ export function FirstTerm({room,existing,onBack}:{room?:SavedClass;existing?:Sav
     </fieldset>
     {error&&<p role="alert">{error}</p>}
     <div className={ui.navigation}>
-    <button type="button" disabled={busy||check} onClick={()=>{if(onBack)onBack();else setReview(true);window.scrollTo(0,0);}}>← 上一步：建立班級</button>
     {check?<button type="button" onClick={()=>window.location.reload()}>重新整理核對</button>:<button className={ui.primary} disabled={busy}>{busy?'儲存中…':'確認並進入工作台'}</button>}
     </div>
    </form>}

@@ -8,3 +8,8 @@
 @media(forced-colors:active){.steps li[aria-current=step]{border-color:Highlight;text-decoration:underline}.steps li[aria-current=step] .number{border-color:Highlight}}
 /* Match geometry inside the homepage reset and standalone setup equally. */
 .steps,.steps *{box-sizing:border-box}
+.steps li:has(>.back){padding:0}
+.steps li>.back{display:flex;flex-direction:inherit;align-items:center;justify-content:center;gap:inherit;align-self:stretch;width:100%;min-width:0;min-height:44px;margin:0;padding:12px 8px;font:inherit;color:inherit;background:transparent;border:0;border-radius:4px;cursor:pointer;text-decoration:none}
+.steps li>.back:hover,.steps li>.back:focus-visible{background:var(--teacher-selected);text-decoration:underline;text-underline-offset:4px}
+.steps li>.back:focus-visible{outline:3px solid var(--teacher-accent);outline-offset:2px}
+@media(max-width:600px){.steps li>.back{padding:8px 2px}}

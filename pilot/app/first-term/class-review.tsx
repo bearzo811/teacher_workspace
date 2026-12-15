@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import React,{useState} from 'react';
 import type {RosterStudent} from '../../lib/roster-review';
 import {RosterReview} from '../workspace/students/review';
@@ -25,7 +24,7 @@ export function ClassReview({room,next}:{room:SavedClass;next:()=>void}){
   finally{setBusy(false);}
  }
  return <main className={ui.initial}>
-  <div className={ui.progress}><FirstUseProgress current={2}/></div>
+  <div className={ui.progress}><FirstUseProgress current={2} locked={busy||editing}/></div>
   <section className={ui.panel}>
    <h1>確認班級與名冊</h1>
    <form id="review-class" onSubmit={save}>
@@ -34,7 +33,6 @@ export function ClassReview({room,next}:{room:SavedClass;next:()=>void}){
    <RosterReview classId={room.id} students={room.students} managementReady={room.editable&&!busy} onEditing={setEditing}/>
    {error&&<p role="alert">{error}</p>}
    <div className={ui.navigation}>
-    <Link href="/">← 上一步：登入</Link>
     <button form="review-class" className={ui.primary} disabled={busy||editing}>{busy?'儲存中…':'下一步：確認學期'}</button>
    </div>
   </section>

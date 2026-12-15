@@ -17,7 +17,7 @@ test('paste accepts plain names or numbered Excel columns, rejects ambiguous and
  assert.deepEqual(parseRosterNames('甲\n乙'),['甲','乙']);assert.deepEqual(parseRosterNames('1\t甲\r\n2\t乙'),['甲','乙']);assert.equal(parseRosterNames(''),null);assert.equal(parseRosterNames('科目\t姓名'),null);assert.equal(parseRosterNames(Array(36).fill('甲').join('\n')),null);
 });
 test('initial setup asks for class name and roster together, without optional feature checklist',()=>{
- const {SettingsReview}=require('../app/workspace/settings/review');const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><SettingsReview classroom={null} students={[]} caps={{modules:true}} progressive preview/></AppRouterContext.Provider>);assert.match(html,/班級名稱/);assert.doesNotMatch(html,/name="modules"/);assert.match(html,/學生名單/);assert.match(html,/下一步：確認學期/);assert.match(html,/上一步：登入/);assert.doesNotMatch(html,/開始寫聯絡簿|全部介面預覽/);
+ const {SettingsReview}=require('../app/workspace/settings/review');const html=renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><SettingsReview classroom={null} students={[]} caps={{modules:true}} progressive preview/></AppRouterContext.Provider>);assert.match(html,/班級名稱/);assert.doesNotMatch(html,/name="modules"/);assert.match(html,/學生名單/);assert.match(html,/下一步：確認學期/);assert.match(html,/返回登入/);assert.doesNotMatch(html,/上一步/);assert.doesNotMatch(html,/開始寫聯絡簿|全部介面預覽/);
 });
 test('new base workspace keeps roster management under settings',()=>{
  const {workspaceNavigation}=require('../lib/workspace-navigation');assert.deepEqual(workspaceNavigation(['base'],{}).map((row:{label:string})=>row.label),['今日工作台','班級與功能設定']);
