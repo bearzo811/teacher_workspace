@@ -1,4 +1,5 @@
 'use client';
+import {WorkspaceIcon} from '../workspace-icon';
 import {useEffect,useState,useRef} from 'react';
 import {useRouter} from 'next/navigation';
 import Link from 'next/link';
@@ -29,7 +30,7 @@ export function WorkspaceQueue({groups,classId,params}:{groups:QueueGroup[];clas
   {visible.filter(g=>(currentFilter==='all'||currentFilter===g.kind)&&(g.error||count(g)>0||completed.some(t=>t.kind===g.kind&&!dismissed.has(doneKey(t))))).map(g=>{
    const sameKind=completed.filter(t=>t.kind===g.kind&&!g.tasks.some(v=>v.id===t.id&&v.revision!==t.revision));
    const rows=[...g.tasks,...sameKind.filter(t=>!g.tasks.some(v=>doneKey(v)===doneKey(t)))].filter(t=>!dismissed.has(doneKey(t)));
-   return <section key={g.kind} className={styles.taskGroup} aria-labelledby={`group-${g.kind}`}><div className={styles.groupHeading}><h3 id={`group-${g.kind}`}>{queueGroups.find(x=>x.kind===g.kind)!.title}<span>{g.error?'暫時無法確認數量':`${count(g)} 筆待處理`}</span></h3><Link href={source(g.kind)}>前往專頁 ↗</Link></div>
+   return <section key={g.kind} className={styles.taskGroup} aria-labelledby={`group-${g.kind}`}><div className={styles.groupHeading}><h3 id={`group-${g.kind}`}>{queueGroups.find(x=>x.kind===g.kind)!.title}<span>{g.error?'暫時無法確認數量':`${count(g)} 筆待處理`}</span></h3><Link href={source(g.kind)}>前往專頁 <WorkspaceIcon name="external"/></Link></div>
     {g.error?<p role="alert" className={styles.groupMessage}>這類待辦未能完整載入，暫不顯示數量或操作。請重新整理，或到專頁確認。</p>:<>{rows.length?<ul className={styles.taskList}>{rows.map(t=><QueueRow key={doneKey(t)} task={t} classId={classId} done={done.has(doneKey(t))} onDone={onDone}/>)}</ul>:<p className={styles.groupMessage}>{g.total===0?'這類目前沒有待辦。':'此頁沒有項目，請返回上一頁。'}</p>}
     {(g.page>1||g.total>12)&&<nav className={styles.pagination} aria-label={`${g.kind}待辦分頁`}><span>第 {g.page}／{Math.max(1,Math.ceil(g.total/12))} 頁 · 共 {g.total} 筆</span>{g.page>1&&<Link href={queueHref({...params,filter:currentFilter},g.kind,g.page-1)}>上一頁</Link>}{g.page*12<g.total&&<Link href={queueHref({...params,filter:currentFilter},g.kind,g.page+1)}>下一頁</Link>}</nav>}</>}
    </section>;

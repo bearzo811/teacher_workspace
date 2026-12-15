@@ -84,3 +84,7 @@
 
 .favoriteHeading{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1}.favoriteHeading button{font:inherit;font-size:12px;min-height:32px;background:transparent;color:var(--accent);border:0;cursor:pointer}.favoriteHeading p{margin:0}
 @media(max-width:760px){.navGroup>div:not([hidden]){grid-template-columns:minmax(0,1fr)}.navGroup>.navEntry:not([hidden]){grid-template-columns:minmax(0,1fr) 30px}.navGroup>.favoriteHeading:not([hidden]){display:flex}.favoriteButton{min-height:44px}.favoriteOrder button{min-width:44px;min-height:44px}}
+
+/* Shared navigation controls keep icons centered with a stable hit area. */
+.favoriteButton,.favoriteOrder button{display:inline-flex;align-items:center;justify-content:center}
+.navGroupToggle{min-height:44px}

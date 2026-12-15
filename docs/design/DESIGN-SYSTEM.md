@@ -101,3 +101,6 @@
 
 ### 2026-12-15 今日工作台正式採用
 使用者確認舒適版並授權正式套用。appearance.ts合併既有class與calm樣式，正式Today和預覽共用；shell僅在/workspace/today使用此組樣式，其他頁維持原外觀。正式檢核表單、核銷註記、分頁與摘要日期沿用原控制，只補對應字級與窄幅排列，不替換資料或互動。此授權不是全站品牌改版。
+
+## 2026-12-15 工作台圖示
+共用WorkspaceIcon使用24格SVG、2px線條與currentColor；一般圖示20px、側欄收合箭頭22px，避免Unicode三角與星號受字型影響。圖示為裝飾、aria-hidden，操作名稱與aria-expanded／pressed保留於按鈕；收合整列最少44px。收藏填色只反映既有選中狀態。不新增圖示套件。
