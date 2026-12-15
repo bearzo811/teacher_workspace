@@ -8,7 +8,7 @@ import TodayDetails from './details/page';
 import {workspaceData} from './data';
 import {WorkspaceQueue} from './queue';
 import {DaySummary} from './summary';
-import styles from '../workspace.module.css';
+import {todayStyles as styles} from '../appearance';
 export const dynamic='force-dynamic';
 export default async function Today({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
  const params=await searchParams;

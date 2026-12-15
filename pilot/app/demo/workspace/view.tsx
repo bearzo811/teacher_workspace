@@ -3,10 +3,8 @@ import React,{useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {counts,fixture,groups,transition,type Decision,type PreviewTask,type Scenario,type TaskKind} from './model';
 import baseStyles from '../../workspace/workspace.module.css';
-import calmStyles from './calm.module.css';
-import typography from '../../workspace/typography.module.css';
+import {todayStyles as calmClasses} from '../../workspace/appearance';
 import {featurePreviewUrl} from '../../../lib/feature-setup';
-const calmClasses=Object.fromEntries(Object.entries(baseStyles).map(([key,value])=>[key,`${value} ${calmStyles[key]??''} ${key==='root'?typography.teacher:''}`]));
 function PreviewLink({calm,href,...props}:React.ComponentProps<typeof Link>&{calm:boolean}){
  const target=typeof href==='string'&&calm&&href.startsWith('/workspace')?(href==='/workspace/today'?'/demo/life-overview':href.startsWith('/workspace/backpacks')?'/demo/backpacks':href==='/workspace/displays'?'/demo/display-settings':href==='/workspace'||href==='/workspace/settings'?'/demo/settings':featurePreviewUrl(href)):calm&&href==='/demo/workspace'?'/demo/workspace/calm':href;
  return <Link href={target} {...props}/>;

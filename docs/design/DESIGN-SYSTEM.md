@@ -91,10 +91,13 @@
 
 ## 2026-12-14 舒適版工作桌探索（僅預覽）
 
-使用者同意先看`/demo/workspace/calm`，尚未核准全站套用。`pilot/app/demo/workspace/calm.module.css`覆寫原有角色別名：ink `#30332f`、muted `#62675f`、accent `#315e58`、canvas `#f8f7f3`、surface `#fffefb`、selected `#e8eee8`；圓角／間距沿用原工作台尺度。原state model、語意控制、狀態紅綠與正式樣式不變；不將這組原型值視為正式品牌規範。此variant重用既有preview元件，CSS只附加到該路由。
+使用者同意先看`/demo/workspace/calm`，尚未核准全站套用。`pilot/app/workspace/calm.module.css`覆寫原有角色別名：ink `#30332f`、muted `#62675f`、accent `#315e58`、canvas `#f8f7f3`、surface `#fffefb`、selected `#e8eee8`；圓角／間距沿用原工作台尺度。原state model、語意控制、狀態紅綠與正式樣式不變；不將這組原型值視為正式品牌規範。此variant重用既有preview元件，CSS只附加到該路由。
 
 ## 2026-12-14 老師端字體尺度（已確認，先套用舒適版預覽）
 
-集中定義於`pilot/app/workspace/typography.module.css`的`.teacher`，目前只有`/demo/workspace/calm`採用，其他後台與大屏尚未遷移。`--teacher-text-title`28px／700、`--teacher-text-section`20px／600、`--teacher-text-body`16px／400（姓名與項目700，2026-12-15確認）、`--teacher-text-control`15px、`--teacher-text-caption`14px。一般行高1.6，標題1.35，區塊1.4；數字採tabular-nums。字型優先裝置上的Noto Sans TC，接system-ui、Apple系統、Microsoft JhengHei與sans-serif，不另下載字型或保證所有裝置已有Noto。
+集中定義於`pilot/app/workspace/typography.module.css`的`.teacher`，目前由`/workspace/today`與`/demo/workspace/calm`採用，其他後台與大屏尚未遷移。`--teacher-text-title`28px／700、`--teacher-text-section`20px／600、`--teacher-text-body`16px／400（姓名與項目700，2026-12-15確認）、`--teacher-text-control`15px、`--teacher-text-caption`14px。一般行高1.6，標題1.35，區塊1.4；數字採tabular-nums。字型優先裝置上的Noto Sans TC，接system-ui、Apple系統、Microsoft JhengHei與sans-serif，不另下載字型或保證所有裝置已有Noto。
 
 新老師端設計沿用這五個角色，不為個別元件再加12／13／17等孤立字級；必要例外先說明用途。窄螢幕保留字級，改換行或控制項位置。舒適版待辦列於容器740px以上同行，較窄時控制項移到內容下方，維持原欄位與操作。此規範尚不表示全部正式頁面已統一，也不適用學生大屏的遠距尺度。
+
+### 2026-12-15 今日工作台正式採用
+使用者確認舒適版並授權正式套用。appearance.ts合併既有class與calm樣式，正式Today和預覽共用；shell僅在/workspace/today使用此組樣式，其他頁維持原外觀。正式檢核表單、核銷註記、分頁與摘要日期沿用原控制，只補對應字級與窄幅排列，不替換資料或互動。此授權不是全站品牌改版。

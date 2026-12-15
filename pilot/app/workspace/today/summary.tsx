@@ -2,7 +2,7 @@ import {AutoQueryForm} from '../auto-query-form';
 import React from 'react';
 import Link from 'next/link';
 import type {WorkspaceSummary} from '../../../lib/workspace-summary';
-import styles from '../workspace.module.css';
+import {todayStyles as styles} from '../appearance';
 export function DaySummary({data}:{data:WorkspaceSummary}){
  return <aside className={styles.daySummary} aria-label="班級日常摘要">
   <div className={styles.summaryHeading}><h2>班級日常</h2><span>{data.day}</span></div>

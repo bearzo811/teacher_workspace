@@ -6,7 +6,7 @@ import {Submit} from '../submit';
 import {reviewWorkspaceTask,type ReviewResult} from './actions';
 import {needsDeploymentRefresh} from '../../../lib/action-recovery';
 import {queueGroups,type QueueTask} from '../../../lib/workspace-queue';
-import styles from '../workspace.module.css';
+import {todayStyles as styles} from '../appearance';
 export function QueueRow({task,classId,onDone,done=false}:{task:QueueTask;classId:string;onDone:(t:QueueTask)=>void;done?:boolean}){
  const router=useRouter(),request=useRef(task.request),[status,setStatus]=useState('completed'),[confirm,setConfirm]=useState(false),[note,setNote]=useState('已確認學生實際使用此份獎品。');
  const [refreshRequired,setRefreshRequired]=useState(false);
@@ -25,7 +25,7 @@ export function QueueRow({task,classId,onDone,done=false}:{task:QueueTask;classI
   {!done&&task.canReview&&<form action={action} className={`${styles.taskActions} ${task.kind!=='homework'?styles.reviewForm:''}`} aria-label={`${group.title}：${task.studentName}・${task.title}`} aria-describedby={result&&!result.ok?`error-${fieldId}`:undefined}>
    <input type="hidden" name="kind" value={task.kind}/><input type="hidden" name="class" value={classId}/><input type="hidden" name="entity" value={task.entity}/><input type="hidden" name="student" value={task.student}/><input type="hidden" name="request" value={request.current}/><input type="hidden" name="version" value={task.version??''}/><input type="hidden" name="stamp" value={task.stamp??''}/>
    {task.kind==='homework'?<div className={styles.decisionField}><label className={styles.controlLabel} htmlFor={`status-${fieldId}`}>檢查結果</label><select id={`status-${fieldId}`} name="status" value={status} disabled={pending} onChange={e=>setStatus(e.target.value)}><option value="completed">已完成</option><option value="correction">需要訂正</option></select></div>:<><label className={styles.confirm}><input name="confirm" value="yes" type="checkbox" checked={confirm} disabled={pending} required onChange={e=>setConfirm(e.target.checked)}/>{task.kind==='cover'?'我已確認實際代班完成':'我已確認這一份獎品已使用'}</label>{task.kind==='reward'&&<label className={styles.controlLabel}>核銷註記<input name="note" required maxLength={200} value={note} disabled={pending} onChange={e=>setNote(e.target.value)}/></label>}</>}
-   <Submit ariaLabel={`${group.action}：${task.studentName}・${task.title}`} fontSize={13} pendingLabel="儲存中…" disabled={pending||refreshRequired||(task.kind!=='homework'&&!confirm)}>{result&&!result.ok&&!refreshRequired?'重試':group.action}</Submit>
+   <Submit ariaLabel={`${group.action}：${task.studentName}・${task.title}`} fontSize="var(--teacher-text-control)" pendingLabel="儲存中…" disabled={pending||refreshRequired||(task.kind!=='homework'&&!confirm)}>{result&&!result.ok&&!refreshRequired?'重試':group.action}</Submit>
   </form>}
  </li>;
 }

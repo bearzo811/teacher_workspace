@@ -4,7 +4,7 @@ import {useRouter} from 'next/navigation';
 import Link from 'next/link';
 import {queueGroups,queueHref,type QueueGroup,type QueueKind,type QueueTask} from '../../../lib/workspace-queue';
 import {QueueRow} from './queue-row';
-import styles from '../workspace.module.css';
+import {todayStyles as styles} from '../appearance';
 const source=(kind:QueueKind)=>kind==='homework'?'/workspace/homework':kind==='cover'?'/workspace/duty/covers':'/workspace/backpacks/requests';
 export function WorkspaceQueue({groups,classId,params}:{groups:QueueGroup[];classId:string;params:Record<string,string|undefined>}){
  const router=useRouter();
