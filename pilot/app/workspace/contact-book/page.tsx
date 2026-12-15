@@ -6,7 +6,7 @@ import {AutoQueryForm} from '../auto-query-form';
 import Link from "next/link";
 import {redirect} from "next/navigation";
 import {workspaceContext} from "../../../lib/workspace-context";
-import {AddPanel} from "./add-panel";
+import {AssignmentPanel} from "./add-panel";
 import {moduleEnabled} from "../../../lib/modules";
 import {validDate,taipeiToday,schoolDay,nextSchoolDay,type Term,type DayOverride} from "../../../lib/calendar";
 import {Submit} from "../submit";
@@ -72,7 +72,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
     <details className={styles.remove}><summary>移除這項作業</summary><ContactForm operation="archive">{scope(item)}<label><input type="checkbox" name="confirm" value="yes" required/> 確認移除，可復原</label> <Submit>移除作業</Submit></ContactForm></details>
     </details>
    </article>)}
-   {writable&&due&&(process.env.PILOT_WORKBOOKS_ENABLED==="true"||books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={params.tour==='1'||!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href='/workspace/workbooks'>＋ 新增作業：先設定簿本</Link></p>)}
+   {writable&&due&&(process.env.PILOT_WORKBOOKS_ENABLED==="true"||books.some(book=>!book.archived)?<AssignmentPanel className={ui.composer}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AssignmentPanel>:<p><Link href='/workspace/workbooks'>＋ 新增作業：先設定簿本</Link></p>)}
    <ContactCollections room={classroom.id} day={day} due={due} enabled={classroom.enabled_modules.includes('collections')}/>
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
    </section><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} data-guide-notes="" aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>

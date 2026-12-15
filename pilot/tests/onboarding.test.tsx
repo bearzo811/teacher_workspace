@@ -52,3 +52,11 @@ test('today guide offers the teacher display through its existing POST action on
  assert.match(view(true),/action="\/display\/open" method="post"/);
  assert.doesNotMatch(view(false),/display\/open/);
 });
+
+const {AssignmentPanel,AddPanel}=require('../app/workspace/contact-book/add-panel');
+test('assignment fields stay open with one submit, collections still toggle',()=>{
+ const form=renderToStaticMarkup(<AssignmentPanel><form><button>加入作業</button></form></AssignmentPanel>);
+ assert.ok(form.includes('data-guide-add')&&form.includes('加入作業'));
+ assert.doesNotMatch(form,/summary|details|新增作業/);
+ assert.match(renderToStaticMarkup(<AddPanel summary="＋ 新增收件" initialOpen={false}>收件</AddPanel>),/<summary>＋ 新增收件/);
+});
