@@ -64,3 +64,12 @@ test('daily extension only enables due students; exempt stays editable and workb
  const daily=render(true);assert.equal((daily.match(/非本日應繳/g)??[]).length,3);assert.equal((daily.match(/展開修改"/g)??[]).length,3);assert.match(daily,/目前免做，展開修改/);assert.match(daily,/已交 0／1/);assert.doesNotMatch(daily,/2 號 乙，國語習作，目前未交，展開修改/);
  const workbook=render(false);assert.equal((workbook.match(/展開修改"/g)??[]).length,6);assert.doesNotMatch(workbook,/非本日應繳/);
 });
+
+test('daily missing sidebar excludes handed-in, exempt and future individual work; workbook has no sidebar',()=>{
+ const roster=Array.from({length:5},(_,i)=>({id:`s${i}`,seat:i+1,name:`學生${i+1}`}));
+ const tasks=[{...assignments[0],exceptions:[{assignment_id:'a',student_id:'s3',kind:'exempt',due_day:null,version:1},{assignment_id:'a',student_id:'s4',kind:'extended',due_day:'2026-12-03',version:1}]}];
+ const checks=[{assignment_id:'a',student_id:'s1',status:'pending'},{assignment_id:'a',student_id:'s2',status:'correction'}];
+ function render(completion?:{}){return renderToStaticMarkup(<AppRouterContext.Provider value={{refresh(){}}}><HomeworkReview preview classId="demo" assignments={tasks} students={roster} checks={checks} save={async()=>({ok:true,message:'saved'})} day="2026-12-02" completion={completion}/></AppRouterContext.Provider>);}
+ const html=render(),sidebar=html.slice(html.indexOf('<aside'));
+ assert.match(sidebar,/1 學生1/);for(const n of [2,3,4,5])assert.doesNotMatch(sidebar,new RegExp(`學生${n}`));assert.doesNotMatch(render({}),/<aside/);
+});
