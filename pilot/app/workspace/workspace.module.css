@@ -92,3 +92,5 @@
 .navGroupToggle{display:grid;grid-template-columns:minmax(0,1fr) 30px;padding:10px 0 10px 12px!important;text-align:left}
 .navGroupToggle>svg{justify-self:center}
 .favoriteButton>svg,.favoriteOrder button>svg{margin:0}
+
+.navFeedback:empty{display:none}.navFeedback{font-size:var(--teacher-text-caption,14px);line-height:1.5;padding:4px 12px;margin:4px 0;color:inherit}
