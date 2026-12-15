@@ -1,5 +1,7 @@
-/* Teacher typography scale. Initially adopted only by the calm preview. */
+/* Approved teacher workspace typography and semantic palette. */
 .teacher{
+ --teacher-ink:#30332f;--teacher-muted:#62675f;--teacher-accent:#315e58;--teacher-accent-hover:#244a45;
+ --teacher-line:#dfdfd7;--teacher-control:#87938a;--teacher-surface:#fffefb;--teacher-canvas:#f8f7f3;--teacher-selected:#e8eee8;--teacher-table-head:#eeeee6;
  --teacher-font-family:"Noto Sans TC",system-ui,-apple-system,"Microsoft JhengHei",sans-serif;
  --teacher-text-title:28px;
  --teacher-text-section:20px;

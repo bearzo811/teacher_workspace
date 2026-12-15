@@ -1,5 +1,4 @@
-/* Approved calm appearance: Today and its preview only.
-   Other workspace routes retain the original appearance. */
+/* Approved teacher workspace appearance; student display remains independent. */
 .root.root{
  --ink:#30332f;--muted:#62675f;--accent:#315e58;--accent-hover:#244a45;
  --line:#dfdfd7;--control:#87938a;--surface:#fffefb;--canvas:#f8f7f3;--selected:#e8eee8;
@@ -122,3 +121,9 @@
 .root .reviewForm input:not([type=checkbox]),.root .summaryDate input{font:inherit;background:var(--surface);color:var(--ink);border-color:var(--control);line-height:1.5}
 .root .navGroupToggle{font-weight:var(--teacher-weight-emphasis);font-size:var(--teacher-text-caption)!important}
 @media(max-width:760px){.root .taskActions.reviewForm{grid-column:1}}
+
+.root .legacyContent :global(h1){font-size:var(--teacher-text-title);line-height:var(--teacher-leading-heading)}
+.root .legacyContent :global(h2){font-size:var(--teacher-text-section);line-height:1.4}
+.root .legacyContent :global(h3){font-size:var(--teacher-text-body);font-weight:600}
+.root .legacyContent :global(textarea){background:var(--surface);border-color:var(--control)}
+@media(max-width:760px){.root .legacyContent :global(h1){font-size:var(--teacher-text-title)}}

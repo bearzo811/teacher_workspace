@@ -5,7 +5,6 @@ import {FeatureSetupReturn} from './features/setup/return-bar';
 import {featureCatalog} from '../../lib/module-catalog';
 import {usePathname,useSearchParams} from 'next/navigation';
 import {activeWorkspaceNav,type WorkspaceNav} from '../../lib/workspace-navigation';
-import baseStyles from './workspace.module.css';
 import {todayStyles} from './appearance';
 import {WorkspaceIcon} from './workspace-icon';
 import {OpenTeacherDisplay} from './open-display';
@@ -13,7 +12,7 @@ function LocationLabel({pathname,fallback}:{pathname:string;fallback:string}){co
 export function WorkspaceShell({children,className,items,displayReady,directDisplayReady=false,progressive=false,preview=false,developer=false}:{children:ReactNode;className:string;items:WorkspaceNav[];displayReady:boolean;directDisplayReady?:boolean;progressive?:boolean;preview?:boolean;developer?:boolean}){
  const path=(value:string)=>preview?(value==='/workspace/today'?'/demo/home':value==='/workspace/settings'?'/demo/settings':value==='/workspace/displays'?'/demo/display-settings':value):value;
  const pathname=usePathname(),[open,setOpen]=useState(false),active=activeWorkspaceNav(pathname,items);
- const styles=pathname==='/workspace/today'?todayStyles:baseStyles;
+ const styles=todayStyles;
  const activeGroup=items.find(i=>i.href===active)?.group;
  const [groups,setGroups]=useState<Record<string,boolean>>(()=>({learning:activeGroup==='learning',life:activeGroup==='life',rewards:activeGroup==='rewards'}));
  useEffect(()=>{const saved:Record<string,boolean>={};try{const value=JSON.parse(localStorage.getItem('pilot-navigation-groups')??'{}');for(const key of ['learning','life','rewards'])if(typeof value[key]==='boolean')saved[key]=value[key];}catch{}const route=window.location.pathname+window.location.search,group=items.find(i=>i.href===active||i.href===route)?.group;setGroups(old=>({...old,...saved,...(group&&group!=='daily'&&group!=='settings'?{[group]:true}:{})}));},[pathname,active,items]);
