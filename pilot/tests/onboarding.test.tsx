@@ -24,12 +24,31 @@ test('existing users are not interrupted, open welcome has one main action and n
  assert.match(closed,/操作提示/);assert.doesNotMatch(closed,/<ol|寫一則叮嚀/);
  const open=renderToStaticMarkup(<WelcomeGuide classId="a" initialOpen/>);
  assert.equal((open.match(/<li>/g)??[]).length,0);
- assert.match(open,/加入今天的作業/);
+ assert.match(open,/<dialog/);assert.match(open,/開始寫聯絡簿/);
  assert.ok(open.includes('/first-term?review=1'));
  assert.ok(renderToStaticMarkup(<WelcomeGuide classId="demo" preview initialOpen/>).includes('/demo/start?review=1'));
- assert.ok(!closed.includes('/first-term'));assert.match(open,/href="\/workspace\/contact-book"/);
+ assert.ok(!closed.includes('/first-term'));assert.match(open,/href="\/workspace\/contact-book\?tour=1"/);
  assert.doesNotMatch(open,/role="dialog"|aria-modal|<input/);
  assert.doesNotMatch(open.replace(/<ol[^>]*aria-label="首次使用進度"[\s\S]*?<\/ol>/,''),/已完成/); // Only login and class setup may be marked complete.
  const unavailable=renderToStaticMarkup(<WelcomeGuide classId="a" initialOpen displayReady={false}/>);
  assert.doesNotMatch(unavailable,/href="\/workspace\/displays"/);
+});
+const {ContactGuide}=require('../app/workspace/onboarding/contact-guide');
+test('contact guidance uses saved work, skips unavailable tasks and never opens a board for another date',()=>{
+ const view=(count:number,notes=false,writable=true,canAdd=true,enabled=true)=>renderToStaticMarkup(
+  <ContactGuide enabled={enabled} count={count} notes={notes} writable={writable} canAdd={canAdd} today={false} display><div>原本表單</div></ContactGuide>);
+ assert.match(view(0),/加入第一份作業/);
+ assert.match(view(1),/再加一份作業/);
+ assert.match(view(2),/寫一則叮嚀/);
+ assert.match(view(0,false,true,false),/寫一則叮嚀/);
+ assert.match(view(0,false,false),/選擇上課日/);
+ assert.match(view(2,true),/完成，回工作台/);
+ assert.doesNotMatch(view(2,true),/display\/open/);
+ assert.doesNotMatch(view(0,false,true,true,false),/引導|data-stage/);
+});
+
+test('today guide offers the teacher display through its existing POST action only when enabled',()=>{
+ const view=(display:boolean)=>renderToStaticMarkup(<ContactGuide enabled count={2} notes writable canAdd today display={display}><div/></ContactGuide>);
+ assert.match(view(true),/action="\/display\/open" method="post"/);
+ assert.doesNotMatch(view(false),/display\/open/);
 });

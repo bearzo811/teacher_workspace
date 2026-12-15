@@ -1,3 +1,4 @@
+import {ContactGuide} from '../onboarding/contact-guide';
 import {ContactCollections} from './collections';
 import {BookPicker} from './book-picker';
 import {BasicContact} from './basic';
@@ -26,7 +27,7 @@ function Fields({books,item,tracking=true}:{books:Book[];item?:Assignment;tracki
   <Submit className={ui.primary}>{item?"儲存修改":"加入作業"}</Submit>
  </div>;
 }
-export default async function ContactBook({searchParams}:{searchParams:Promise<{day?:string;error?:string;notice?:string;add?:string}>}) {
+export default async function ContactBook({searchParams}:{searchParams:Promise<{day?:string;error?:string;notice?:string;add?:string;tour?:string}>}) {
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=="true")return LegacyContactBook({searchParams});
  if(process.env.PILOT_CONTACT_BOOK_ENABLED!=="true") redirect("/workspace");
  const params=await searchParams;
@@ -59,8 +60,9 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
   {unavailable?<p role="alert">資料暫時無法載入，請重新整理；目前不顯示編輯表單，避免誤存。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。關閉模組不會刪除資料。</p>:!term?<p>請先到<Link href="/workspace/calendar">學期與行事曆</Link>建立並啟用學期。</p>:<>
    <p className={styles.dayContext}><span>{term.name}</span><strong>這天新增的作業 → {due??"學期內沒有下一個上課日"}{due&&" 繳交"}</strong></p>
    {!writable&&<p role="status">此日期不是啟用學期的上課日，暫不開放新增或修改。請確認行事曆。</p>}
+   <ContactGuide key={day} enabled={params.tour==='1'} count={active.length} notes={!!notes?.data?.notes?.trim()} writable={!!writable} canAdd={!!due&&(process.env.PILOT_WORKBOOKS_ENABLED==='true'||books.some(book=>!book.archived))} today={day===taipeiToday()} display={process.env.PILOT_DISPLAY_PAIRING_ENABLED==='true'&&process.env.PILOT_WORKSPACE_SHORTCUTS_ENABLED==='true'}>
    {process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&<BasicContact day={day} compact/>}
-   <div key={`${classroom.id}:${term.id}:${day}`} className={`${styles.columns} ${ui.columns}`}><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} aria-labelledby="contact-assignments"><h2 id="contact-assignments">作業項目 <span className={styles.count}>{active.length} 項</span></h2>
+   <div data-guide-columns="" key={`${classroom.id}:${term.id}:${day}`} className={`${styles.columns} ${ui.columns}`}><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} data-guide-work="" aria-labelledby="contact-assignments"><h2 id="contact-assignments">作業項目 <span className={styles.count}>{active.length} 項</span></h2>
    {!active.length&&<p className={styles.empty}>這天尚未安排作業。</p>}
    {active.map((item,index)=><article key={item.id} className={styles.assignment}>
     <div className={styles.assignmentLine}><span className={styles.number}>{index+1}</span><div><p className={styles.assignmentText}><strong>{books.find(book=>book.id===item.workbook_id)?.name??"簿本"}</strong><span>{item.content}</span></p>
@@ -70,12 +72,12 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
     <details className={styles.remove}><summary>移除這項作業</summary><ContactForm operation="archive">{scope(item)}<label><input type="checkbox" name="confirm" value="yes" required/> 確認移除，可復原</label> <Submit>移除作業</Submit></ContactForm></details>
     </details>
    </article>)}
-   {writable&&due&&(process.env.PILOT_WORKBOOKS_ENABLED==="true"||books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href='/workspace/workbooks'>＋ 新增作業：先設定簿本</Link></p>)}
+   {writable&&due&&(process.env.PILOT_WORKBOOKS_ENABLED==="true"||books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={params.tour==='1'||!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href='/workspace/workbooks'>＋ 新增作業：先設定簿本</Link></p>)}
    <ContactCollections room={classroom.id} day={day} due={due} enabled={classroom.enabled_modules.includes('collections')}/>
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
-   </section><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>
+   </section><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} data-guide-notes="" aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>
    {writable?<ContactForm className={ui.notesForm} operation="notes">{scope()}<label htmlFor="contact-notes-input">叮嚀內容</label><textarea id="contact-notes-input" name="notes" defaultValue={notes?.data?.notes??""} maxLength={3000} rows={4} aria-describedby="notes-help"/><Submit className={ui.primary}>儲存叮嚀</Submit></ContactForm>:<p style={{whiteSpace:"pre-wrap"}}>{notes?.data?.notes||"尚無叮嚀。"}</p>}
-   </section></div>
+   </section></div></ContactGuide>
   </>}
  </main>;
 }
