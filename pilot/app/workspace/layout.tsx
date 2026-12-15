@@ -4,11 +4,13 @@ import type {ReactNode} from 'react';
 import {workspaceContext} from '../../lib/workspace-context';
 import {workspaceNavigation,progressiveWorkspaceNavigation} from '../../lib/workspace-navigation';
 import {WorkspaceShell} from './shell';
+import {WorkspaceSetupFrame} from './setup-frame';
 import {WorkspaceVisualContent} from './visual-content';
 import contactUi from './contact-book/visual.module.css';
 export default async function WorkspaceLayout({children}:{children:ReactNode}){
  if(process.env.PILOT_WORKSPACE_UI_ENABLED!=='true')return children;
  const {classroom,classError,client}=await workspaceContext();
+ if(!classroom&&!classError)return <WorkspaceSetupFrame><WorkspaceVisualContent>{children}</WorkspaceVisualContent></WorkspaceSetupFrame>;
  let items=workspaceNavigation(classroom?.enabled_modules??null,process.env);
  if(process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&classroom){const setup=await moduleSetup();if(!setup.error)items=progressiveWorkspaceNavigation(classroom.enabled_modules,process.env,setup.facts);}
  const developer=process.env.PILOT_DEVELOPER_CONSOLE_ENABLED==='true'&&(await client.rpc('is_pilot_developer')).data===true;

@@ -3,3 +3,7 @@
 @media(any-pointer:coarse){.initial input,.initial button,.initial summary{min-height:44px}}
 
 .initial>ol{margin-bottom:24px}
+
+/* The progress track uses the homepage width; only the form stays narrow. */
+.initial.initial{max-width:none;margin:0;padding:16px 0 32px!important}.progress{width:min(100% - 48px,1320px);margin-inline:auto}.panel{box-sizing:border-box;width:min(100% - 48px,640px);margin:32px auto 0}.panel form{width:100%}
+@media(max-width:760px){.initial.initial{padding:12px 0 24px!important}.progress,.panel{width:calc(100% - 32px)}.panel{max-width:640px;margin-top:24px}}

@@ -6,3 +6,5 @@
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:480px){.steps{gap:8px;font-size:var(--teacher-text-control)}.steps li{flex-direction:column;gap:4px;padding:8px 2px}.number{width:28px;height:28px}}
 @media(forced-colors:active){.steps li[aria-current=step]{border-color:Highlight;text-decoration:underline}.steps li[aria-current=step] .number{border-color:Highlight}}
+/* Match geometry inside the homepage reset and standalone setup equally. */
+.steps,.steps *{box-sizing:border-box}
