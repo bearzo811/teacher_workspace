@@ -11,3 +11,7 @@
 .term label{display:grid;gap:6px;min-width:0}
 .term :is(input,select){box-sizing:border-box;width:100%;min-width:0;min-height:44px;font:inherit;color:inherit;background:var(--teacher-surface);border:1px solid var(--teacher-control);border-radius:6px;padding:8px}
 @media(max-width:480px){.term{grid-template-columns:1fr;gap:10px}}
+.navigation{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:16px}
+.navigation a,.initial .navigation button[type=button]{display:inline-flex;align-items:center;min-height:44px;font:inherit;color:var(--teacher-accent);background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.initial .navigation .primary{min-height:44px}
+.initial[hidden]{display:none}

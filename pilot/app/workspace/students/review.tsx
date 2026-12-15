@@ -4,10 +4,11 @@ import {useRouter} from 'next/navigation';
 import {nextRosterSeat,restoreRosterReason,type RosterStudent} from '../../../lib/roster-review';
 import {saveRosterReview,type RosterResult} from './review-action';
 import styles from './review.module.css';
-export function RosterReview({classId,students,managementReady,onSaved,heading='h2',preview=false,simulateFailure=false}:{classId:string;students:RosterStudent[];managementReady:boolean;onSaved?:(student:RosterStudent)=>void;heading?:'h1'|'h2'|'h3';preview?:boolean;simulateFailure?:boolean}){
+export function RosterReview({classId,students,managementReady,onEditing,onSaved,heading='h2',preview=false,simulateFailure=false}:{classId:string;students:RosterStudent[];managementReady:boolean;onEditing?:(editing:boolean)=>void;onSaved?:(student:RosterStudent)=>void;heading?:'h1'|'h2'|'h3';preview?:boolean;simulateFailure?:boolean}){
  const router=useRouter(),[rows,setRows]=useState(students),[editor,setEditor]=useState<{mode:'add'|'update';student?:RosterStudent}|null>(null),[remove,setRemove]=useState<RosterStudent|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[uncertain,setUncertain]=useState(false);const locked=useRef(false),opener=useRef<HTMLButtonElement|null>(null),nameInput=useRef<HTMLInputElement|null>(null),resultRef=useRef<HTMLParagraphElement|null>(null),Heading=heading;
  useEffect(()=>{if(!preview)setRows(students);},[students,preview]);
  const editing=!!editor||!!remove;
+ useEffect(()=>{onEditing?.(editing||busy||uncertain);},[onEditing,editing,busy,uncertain]);
  const active=rows.filter(row=>!row.deleted_at).sort((a,b)=>a.seat-b.seat),archived=rows.filter(row=>!!row.deleted_at).sort((a,b)=>a.seat-b.seat);
  function close(){setEditor(null);setRemove(null);setError('');setTimeout(()=>opener.current?.focus(),0);}
  function begin(mode:'add'|'update',button:HTMLButtonElement,student?:RosterStudent){opener.current=button;setRemove(null);setEditor({mode,student});setError('');setTimeout(()=>nameInput.current?.focus(),0);}
