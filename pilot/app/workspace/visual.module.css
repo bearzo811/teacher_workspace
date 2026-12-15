@@ -15,7 +15,7 @@
 
 /* All teacher routes use the approved type roles without changing their layouts. */
 .surface{background:var(--teacher-canvas,#f8f7f3);color:var(--teacher-ink,#30332f);font-family:var(--teacher-font-family,system-ui);font-variant-numeric:tabular-nums}
-.surface :global(main){font-size:var(--teacher-text-body,16px);line-height:1.6}
+.surface :global(main){font-family:var(--teacher-font-family,system-ui);font-size:var(--teacher-text-body,16px);line-height:1.6}
 .surface :global(main h1){font-size:var(--teacher-text-title,28px)!important;font-weight:700;line-height:1.35!important}
 .surface :global(main h2){font-size:var(--teacher-text-section,20px)!important;font-weight:600;line-height:1.4}
 .surface :global(main h3){font-size:var(--teacher-text-body,16px);font-weight:600}
