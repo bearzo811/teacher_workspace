@@ -12,7 +12,10 @@ dialog.panel::backdrop{background:rgb(26 34 31 / 46%)}
 .guide .prompt p{margin:8px 0 0}
 .guide .openBoard{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:44px;background:var(--teacher-accent);color:var(--teacher-surface);padding:8px 14px;border:0;border-radius:6px;cursor:pointer}
 .guide[data-stage=work]>[data-guide-columns],.guide[data-stage=notes]>[data-guide-columns]{display:block;max-width:760px;margin:auto}
-.guide[data-stage=work]>[data-guide-columns]>[data-guide-notes],.guide[data-stage=notes]>[data-guide-columns]>[data-guide-work],.guide[data-stage=date]>[data-guide-columns],.guide[data-stage=work]>details,.guide[data-stage=notes]>details{display:none}
-.guide[data-stage=work] [data-guide-work]>:not([data-guide-add],[role=alert],[role=status],h2,[data-guide-title]){display:none}
+.guide[data-stage=work]>[data-guide-columns]>[data-guide-notes],.guide[data-stage=date]>[data-guide-columns],.guide[data-stage=work]>details,.guide[data-stage=notes]>details{display:none}
+.guide:is([data-stage=work],[data-stage=notes]) [data-guide-work]>:not(article,[data-guide-add],[role=alert],[role=status],h2,[data-guide-title]){display:none}
+.guide[data-stage=notes] [data-guide-work]>[data-guide-add],
+.guide[data-stage=notes] [data-guide-work]:not(:has(>article)){display:none}
+.guide[data-stage=notes] [data-guide-work]:has(>article){margin-bottom:16px}
 
 .guide .prompt:has(~ [data-guide-columns] form[aria-busy=true]) .skip{visibility:hidden}
