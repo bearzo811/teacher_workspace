@@ -1,4 +1,5 @@
 import Link from "next/link";
+import {FirstUseProgress} from "../components/first-use-progress";
 import { googleLogin } from "./actions";
 import { pilotConfig } from "../../lib/config";
 
@@ -9,6 +10,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   let ready = false;
   try { pilotConfig(); ready = true; } catch { /* Never render a working button for an unconfigured backend. */ }
   return <main style={{ maxWidth: 640, margin: "auto", padding: "48px 24px", lineHeight: 1.8 }}>
+    <FirstUseProgress current={1}/>
     <p>Teacher Workspace ／ 小班試用版</p>
     <h1>導師註冊／登入</h1>
     <p>使用 Google 帳號即可註冊，不需邀請碼或人工核准。每人一個使用中的班級，最多 35 位學生。</p>
