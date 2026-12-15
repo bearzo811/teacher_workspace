@@ -16,3 +16,5 @@
 /* Never clip: enlarged text and unusually short viewports can still scroll naturally. */
 @media(max-height:650px){.preview{display:none}.hero{grid-template-columns:minmax(0,1fr)}.intro{max-width:620px}.header{min-height:56px}.footer{min-height:48px}.main{padding-block:8px}.hero{padding-block:8px}}
 @media(forced-colors:active){.actions a,.state{border:1px solid ButtonText}}
+.guide{display:inline-flex;align-items:center;min-height:44px;font-size:var(--teacher-text-control);font-weight:600}.shortTitle{display:none}
+@media(max-width:760px){.fullTitle,.eyebrow,.lead,.caption{display:none}.shortTitle{display:inline}.page h1{line-height:1.35;margin-bottom:12px}.hero{gap:12px}.main{align-items:center}}
