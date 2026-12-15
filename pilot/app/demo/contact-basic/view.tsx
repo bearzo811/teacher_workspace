@@ -34,7 +34,7 @@ export function DemoBasicContact({initialDay,add=false,tour=false}:{initialDay:s
  function save(text:string){const current=readDemoClassroom();if(!current)return false;const contacts={...current.contacts,[day]:text};if(Object.keys(contacts).length>500||!saveDemoClassroom({...current,contacts}))return false;setRoom({...current,contacts});return true;}
  return <main className={ui.visual}>
   <header className={ui.heading}><h1>聯絡簿</h1><div className={ui.date}><label>聯絡簿日期<input type="date" value={day} min="2000-01-01" max="2100-12-31" onChange={event=>{if(validDate(event.target.value)){setDay(event.target.value);setNotice('');setError('');}}}/></label></div></header>
-  {term&&<p className={ui.context}><span>{term.name}</span>{writable&&<strong>作業繳交日：{due}</strong>}</p>}
+  {term&&writable&&<p className={ui.context}><strong>作業繳交日：{due}</strong></p>}
   <ContactGuide key={day} enabled={tour} count={items.filter(row=>!row.removed).length} notes={!!room.contacts?.[day]?.trim()} writable={!!term&&schoolDay(day,term,[])} canAdd={!!writable} today={day===taipeiToday()} preview>
   <div data-guide-columns="" className={ui.columns}>
    <section className={ui.panel} data-guide-work="" aria-labelledby="contact-work-title"><div data-guide-title="" className={ui.sectionHead}><h2 id="contact-work-title">作業項目<span className={ui.count}>{items.filter(row=>!row.removed).length} 項</span></h2></div>

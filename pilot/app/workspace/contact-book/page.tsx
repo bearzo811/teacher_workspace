@@ -58,7 +58,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
   {params.notice==="saved"&&<p className={styles.success} role="status">已儲存，可繼續編寫這一天的聯絡簿。</p>}
   {params.error&&<p role="alert">無法儲存。請確認模組已開啟、日期是啟用學期的上課日、簿本可用且內容未超過限制。學期最後一天沒有後續上課日時，不能新增作業。每日最多保留 50 項（含移除）。</p>}
   {unavailable?<p role="alert">資料暫時無法載入，請重新整理；目前不顯示編輯表單，避免誤存。</p>:!enabled?<p>請先在工作台開啟「聯絡簿與作業」。關閉模組不會刪除資料。</p>:!term?<p>請先到<Link href="/workspace/calendar">學期與行事曆</Link>建立並啟用學期。</p>:<>
-   <p className={styles.dayContext}><span>{term.name}</span><strong>這天新增的作業 → {due??"學期內沒有下一個上課日"}{due&&" 繳交"}</strong></p>
+   <p className={styles.dayContext}><strong>這天新增的作業 → {due??"學期內沒有下一個上課日"}{due&&" 繳交"}</strong></p>
    {!writable&&<p role="status">此日期不是啟用學期的上課日，暫不開放新增或修改。請確認行事曆。</p>}
    <ContactGuide key={day} enabled={params.tour==='1'} count={active.length} notes={!!notes?.data?.notes?.trim()} writable={!!writable} canAdd={!!due&&(process.env.PILOT_WORKBOOKS_ENABLED==='true'||books.some(book=>!book.archived))} today={day===taipeiToday()} display={process.env.PILOT_DISPLAY_PAIRING_ENABLED==='true'&&process.env.PILOT_WORKSPACE_SHORTCUTS_ENABLED==='true'}>
    {process.env.PILOT_PROGRESSIVE_MODULES_ENABLED==='true'&&<BasicContact day={day} compact/>}
