@@ -95,6 +95,6 @@
 
 ## 2026-12-14 老師端字體尺度（已確認，先套用舒適版預覽）
 
-集中定義於`pilot/app/workspace/typography.module.css`的`.teacher`，目前只有`/demo/workspace/calm`採用，其他後台與大屏尚未遷移。`--teacher-text-title`28px／700、`--teacher-text-section`20px／600、`--teacher-text-body`16px／400（姓名與項目600）、`--teacher-text-control`15px、`--teacher-text-caption`14px。一般行高1.6，標題1.35，區塊1.4；數字採tabular-nums。字型優先裝置上的Noto Sans TC，接system-ui、Apple系統、Microsoft JhengHei與sans-serif，不另下載字型或保證所有裝置已有Noto。
+集中定義於`pilot/app/workspace/typography.module.css`的`.teacher`，目前只有`/demo/workspace/calm`採用，其他後台與大屏尚未遷移。`--teacher-text-title`28px／700、`--teacher-text-section`20px／600、`--teacher-text-body`16px／400（姓名與項目700，2026-12-15確認）、`--teacher-text-control`15px、`--teacher-text-caption`14px。一般行高1.6，標題1.35，區塊1.4；數字採tabular-nums。字型優先裝置上的Noto Sans TC，接system-ui、Apple系統、Microsoft JhengHei與sans-serif，不另下載字型或保證所有裝置已有Noto。
 
 新老師端設計沿用這五個角色，不為個別元件再加12／13／17等孤立字級；必要例外先說明用途。窄螢幕保留字級，改換行或控制項位置。舒適版待辦列於容器740px以上同行，較窄時控制項移到內容下方，維持原欄位與操作。此規範尚不表示全部正式頁面已統一，也不適用學生大屏的遠距尺度。

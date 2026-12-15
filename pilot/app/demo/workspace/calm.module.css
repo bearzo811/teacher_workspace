@@ -94,6 +94,7 @@
 .root .pageHeading h1{font-weight:var(--teacher-weight-heading)}
 .root .sectionHeading h2,.root .summaryHeading h2{font-size:var(--teacher-text-section);line-height:1.4;font-weight:var(--teacher-weight-emphasis)}
 .root .brand,.root .classroom strong,.root .student strong,.root .taskContent h4,.root .groupHeading h3,.root .daySummary h3{font-size:var(--teacher-text-body);font-weight:var(--teacher-weight-emphasis)}
+.root .student strong,.root .taskContent h4{font-weight:var(--teacher-weight-heading)}
 .root .pageHeading .muted,.root .daySummary p,.root .confirm{font-size:var(--teacher-text-body)}
 .root .sidebar nav a,.root .navBottom>a,.root .primaryLink,.root .filters button,.root .taskActions :is(select,button),.root .preview :is(select,button),.root .progressItem>div,.root .summaryTitle a,.root .daySummary section>a{font-size:var(--teacher-text-control)}
 .root .preview,.root .preview a,.root .brand span,.root .classroom div>span,.root .navHeading,.root .navBottom p,.root .topbar,.root .eyebrow,.root .sectionHeading p,.root .total,.root .filters button span,.root .feedback,.root .groupHeading h3 span,.root .groupHeading a,.root .student div>span,.root .seat,.root .taskContent>p,.root .controlLabel,.root .summaryHeading>span,.root .progressItem strong,.root .footer,.root .daySummary .summaryHint,.root .daySummary p.muted{font-size:var(--teacher-text-caption)}
