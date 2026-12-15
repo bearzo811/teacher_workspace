@@ -13,7 +13,7 @@ export function ContactGuide({children,enabled,count,notes,writable,canAdd,today
  const step=Math.max(minimum,canAdd?Math.min(count,2):2);
  const stage=!writable?'date':step<2?'work':step===2&&!notes?'notes':'finish';
  const active=enabled&&!closed;
- useGuideFocus(active&&stage!=='finish');
+ useGuideFocus(active);
  useEffect(()=>{
   if(!active)return;
   title.current?.focus({preventScroll:true});
