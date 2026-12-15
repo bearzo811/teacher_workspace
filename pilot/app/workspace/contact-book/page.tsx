@@ -1,5 +1,5 @@
 import {ContactCollections} from './collections';
-import {contactAssignmentSetupUrl} from '../../../lib/feature-setup';
+import {BookPicker} from './book-picker';
 import {BasicContact} from './basic';
 import {AutoQueryForm} from '../auto-query-form';
 import Link from "next/link";
@@ -19,7 +19,7 @@ type Assignment={id:string;workbook_id:string;content:string;due_day:string;bloc
 const input={padding:8,maxWidth:"100%"};
 function Fields({books,item,tracking=true}:{books:Book[];item?:Assignment;tracking?:boolean}) {
  return <div className={`${styles.fields} ${ui.liveFields}`}>
-  <label>科目／簿本<br/><select name="workbookId" defaultValue={item?.workbook_id??""} required style={input}><option value="" disabled>請選簿本</option>{books.filter(book=>!book.archived||book.id===item?.workbook_id).map(book=><option key={book.id} value={book.id}>{book.subject}／{book.name}{book.archived?"（已停用）":""}</option>)}</select></label>
+  {!item&&process.env.PILOT_WORKBOOKS_ENABLED==="true"?<BookPicker books={books.filter(b=>!b.archived)}/>:<label>科目／簿本<br/><select name="workbookId" defaultValue={item?.workbook_id??""} required style={input}><option value="" disabled>請選簿本</option>{books.filter(book=>!book.archived||book.id===item?.workbook_id).map(book=><option key={book.id} value={book.id}>{book.subject}／{book.name}{book.archived?"（已停用）":""}</option>)}</select></label>}
   <label>頁數／課次<br/><input name="content" defaultValue={item?.content} required maxLength={200} placeholder="例如：12-15、第一單元" style={input}/></label>
   {tracking?<><label><input type="checkbox" name="break" value="yes" defaultChecked={item?.blocks_break??true}/> 未完成影響下課</label>
   <label><input type="checkbox" name="shop" value="yes" defaultChecked={item?.blocks_shop??true}/> 未完成影響商店</label></>:<><input type="hidden" name="break" value="yes"/><input type="hidden" name="shop" value="yes"/></>}
@@ -70,7 +70,7 @@ export default async function ContactBook({searchParams}:{searchParams:Promise<{
     <details className={styles.remove}><summary>移除這項作業</summary><ContactForm operation="archive">{scope(item)}<label><input type="checkbox" name="confirm" value="yes" required/> 確認移除，可復原</label> <Submit>移除作業</Submit></ContactForm></details>
     </details>
    </article>)}
-   {writable&&due&&(books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href={progressive?contactAssignmentSetupUrl(day):'/workspace/workbooks'}>＋ 新增作業：先設定簿本</Link></p>)}
+   {writable&&due&&(process.env.PILOT_WORKBOOKS_ENABLED==="true"||books.some(book=>!book.archived)?<AddPanel className={ui.composer} initialOpen={!active.length||params.add==='1'}><ContactForm operation="assignment" resetAfterSave>{scope()}<Fields books={books} tracking={!!checksEnabled}/></ContactForm></AddPanel>:<p><Link href='/workspace/workbooks'>＋ 新增作業：先設定簿本</Link></p>)}
    <ContactCollections room={classroom.id} day={day} due={due} enabled={classroom.enabled_modules.includes('collections')}/>
    {!!archived.length&&<details><summary>已移除作業（{archived.length}）</summary><ul>{archived.map(item=><li key={item.id}>{title(item)}<ContactForm operation="restore">{scope(item)}<input type="hidden" name="confirm" value="yes"/><Submit>復原作業</Submit></ContactForm></li>)}</ul></details>}
    </section><section className={`${styles.panel} ${ui.panel} ${ui.livePanel}`} aria-labelledby="contact-notes"><h2 id="contact-notes">叮嚀／備註</h2><p id="notes-help">每行一項，另按「儲存叮嚀」。</p>

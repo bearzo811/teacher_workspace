@@ -6,10 +6,10 @@ import {renderToStaticMarkup} from 'react-dom/server';
 const require=createRequire(import.meta.url);
 require.extensions['.css']=module=>{module.exports={__esModule:true,default:new Proxy({},{get:(_,key)=>String(key)})};};
 const {FirstUseProgress}=require('../app/components/first-use-progress');
-for(const current of [1,2,3] as const)test(`first-use step ${current} exposes exactly one current step without fake navigation`,()=>{
+for(const current of [1,2,3,4] as const)test(`first-use step ${current} exposes exactly one current step without fake navigation`,()=>{
  const html=renderToStaticMarkup(<FirstUseProgress current={current}/>);
  assert.equal((html.match(/aria-current="step"/g)??[]).length,1);
  assert.equal((html.match(/data-complete="true"/g)??[]).length,current-1);
- assert.match(html,/首次使用進度/);for(const label of ['登入','建立班級','開始使用'])assert.match(html,new RegExp(label));
+ assert.match(html,/首次使用進度/);for(const label of ['登入','建立班級','確認學期','開始使用'])assert.match(html,new RegExp(label));
  assert.doesNotMatch(html,/<button|<a\s/);
 });

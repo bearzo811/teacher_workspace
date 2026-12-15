@@ -23,8 +23,8 @@ test('existing users are not interrupted, open welcome has one main action and n
  const closed=renderToStaticMarkup(<WelcomeGuide classId="a"/>);
  assert.match(closed,/操作提示/);assert.doesNotMatch(closed,/<ol|寫一則叮嚀/);
  const open=renderToStaticMarkup(<WelcomeGuide classId="a" initialOpen/>);
- assert.equal((open.match(/<li>/g)??[]).length,3);
- assert.match(open,/不必先設定學期/);assert.match(open,/href="\/workspace\/contact-book"/);
+ assert.equal((open.match(/<li>/g)??[]).length,0);
+ assert.match(open,/加入今天的作業/);assert.match(open,/href="\/workspace\/contact-book"/);
  assert.doesNotMatch(open,/role="dialog"|aria-modal|<input/);
  assert.doesNotMatch(open.replace(/<ol[^>]*aria-label="首次使用進度"[\s\S]*?<\/ol>/,''),/已完成/); // Only login and class setup may be marked complete.
  const unavailable=renderToStaticMarkup(<WelcomeGuide classId="a" initialOpen displayReady={false}/>);

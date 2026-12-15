@@ -32,6 +32,11 @@ export async function saveCalendarReview(form:FormData):Promise<CalendarResult>{
  const saved=guarded?await client.rpc('activate_pilot_term_checked',{target_term:get('termId'),expected_version:get('termVersion')}):await client.rpc('activate_pilot_term',{target_term:get('termId')});if(saved.error)return {ok:false,message:isVersionConflict(saved.error)?'學期已在其他分頁更新，請重新整理後再確認。':'未能啟用學期，請核對設定。'};result={ok:true,message:'學期已啟用。',termId:get('termId')};
  }else{
  const name=get('name').trim(),start=get('start'),end=get('end');if(!name||name.length>80||!validRange(start,end)||start<'2000-01-01'||end>'2100-12-31')return {ok:false,message:'請檢查名稱與日期，學期最多 367 天。'};
+ if(mode==='create'&&get('initial')==='yes'){
+  if(end<=start)return {ok:false,message:'結業日須晚於開學日。'};
+  const prior=await client.from('pilot_terms').select('id').eq('class_id',classId).limit(1);
+  if(prior.error||prior.data.length)return {ok:false,uncertain:true,message:'請重新整理核對現有學期，避免重複建立。'};
+ }
  const saved=mode==='create'?await client.rpc('create_pilot_term',{target_class:classId,term_name:name,first_day:start,last_day:end}):await client.rpc('update_pilot_term',{target_term:get('termId'),term_name:name,first_day:start,last_day:end});if(saved.error)return {ok:false,message:creating?'未能確認建立結果，請重新整理核對。':'未能修改；請先還原新範圍外的放假／補課設定。',uncertain:creating};result={ok:true,message:'學期已儲存。',termId:mode==='create'?String(saved.data):get('termId')};
  }
  }

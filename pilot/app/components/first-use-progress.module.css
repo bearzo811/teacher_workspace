@@ -1,10 +1,10 @@
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0;min-width:0;font-family:var(--teacher-font-family);font-size:var(--teacher-text-body);line-height:1.5;color:var(--teacher-muted)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;list-style:none;padding:0;margin:0;min-width:0;font-family:var(--teacher-font-family);font-size:var(--teacher-text-body);line-height:1.5;color:var(--teacher-muted)}
 .steps li{display:flex;align-items:center;justify-content:center;gap:12px;border-top:6px solid var(--teacher-line);padding:12px 8px;min-width:0;position:relative;border-radius:4px}
 .steps li[aria-current=step],.steps li[data-complete]{border-color:var(--teacher-accent);color:var(--teacher-accent)}.steps li[aria-current=step]{font-weight:700;background:var(--teacher-selected)}
 .number{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border:1px solid var(--teacher-control);border-radius:6px;font-size:var(--teacher-text-section);font-weight:700;font-variant-numeric:tabular-nums;background:var(--teacher-surface)}
 .steps li[aria-current=step] .number{background:var(--teacher-accent);border-color:var(--teacher-accent);color:var(--teacher-surface)}.steps li[data-complete] .number{border-color:var(--teacher-accent)}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:480px){.steps{gap:8px;font-size:var(--teacher-text-control)}.steps li{flex-direction:column;gap:4px;padding:8px 2px}.number{width:28px;height:28px}}
+@media(max-width:600px){.steps{gap:4px;font-size:var(--teacher-text-caption)}.steps li{flex-direction:column;gap:4px;padding:8px 2px}.number{width:28px;height:28px}}
 @media(forced-colors:active){.steps li[aria-current=step]{border-color:Highlight;text-decoration:underline}.steps li[aria-current=step] .number{border-color:Highlight}}
 /* Match geometry inside the homepage reset and standalone setup equally. */
 .steps,.steps *{box-sizing:border-box}
