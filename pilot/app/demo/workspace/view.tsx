@@ -50,7 +50,7 @@ export function WorkspacePreview({appearance='original'}:{appearance?:'original'
     <div className={styles.navBottom}><PreviewLink calm={calm} href="/workspace">班級與功能設定</PreviewLink><PreviewLink calm={calm} href="/guide">使用說明</PreviewLink><p>{calm?'連結前往虛構示範頁。':'功能連結會前往現行工作台。'}</p></div></div>
    </aside>
    <div className={styles.workspace}>
-    <header className={styles.topbar}><span>四年甲班 <span className={styles.muted}>／ 今日工作台</span></span><PreviewLink calm={calm} href="/workspace/displays">教室大屏設定 ↗</PreviewLink></header>
+    <header className={styles.topbar}><span>四年甲班 <span className={styles.muted}>／ 今日工作台</span></span><PreviewLink calm={calm} href="/workspace/displays">電子白板設定 ↗</PreviewLink></header>
     <main id="workspace-main" tabIndex={-1} className={styles.main}>
      <header className={styles.pageHeading}><div><p className={styles.eyebrow}>示範日期：12 月 2 日・星期三・第 14 週</p><h1>今天，從這裡開始</h1><p className={styles.muted}>先處理需要你確認的事，再回到班級日常。</p></div><PreviewLink calm={calm} className={styles.primaryLink} href="/workspace/contact-book">寫聯絡簿</PreviewLink></header>
      <div className={styles.layout}>

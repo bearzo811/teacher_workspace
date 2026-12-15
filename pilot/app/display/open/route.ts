@@ -5,7 +5,7 @@ import {displayCookie} from '../../../lib/display';
 function failure(request:NextRequest,reason:DisplayOpenFailure){return NextResponse.redirect(new URL('/workspace/display-access?error='+reason,request.url),303);}
 export async function POST(request:NextRequest){
  const origin=request.headers.get('origin');
- if(origin!==request.nextUrl.origin)return new NextResponse('請從老師工作台開啟大屏。',{status:403});
+ if(origin!==request.nextUrl.origin)return new NextResponse('請從老師工作台開啟電子白板。',{status:403});
  if(process.env.PILOT_DISPLAY_PAIRING_ENABLED!=='true'||process.env.PILOT_WORKSPACE_SHORTCUTS_ENABLED!=='true')return NextResponse.redirect(new URL('/workspace',request.url),303);
  const client=await serverClient(true),auth=await client.auth.getUser();
  if(auth.error||auth.data.user?.app_metadata.provider!=='google')return NextResponse.redirect(new URL('/login',request.url),303);

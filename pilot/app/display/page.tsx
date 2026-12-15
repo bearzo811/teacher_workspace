@@ -14,11 +14,11 @@ export default async function Display(){
  let settings:DisplaySettings=defaultDisplaySettings;
  if(process.env.PILOT_DISPLAY_APPEARANCE_ENABLED==='true'){
   const response=await pairedDisplaySettings(token);
-  if(response.error)return <main style={{height:'100%',boxSizing:'border-box',padding:32,background:'#071020',color:'#eef5ff'}}><h1>大屏設定暫時無法讀取</h1><p role="alert">請重新載入再試。</p><Link href="/display" style={{color:'#a5d8ff'}}>重新載入</Link></main>;
+  if(response.error)return <main style={{height:'100%',boxSizing:'border-box',padding:32,background:'#071020',color:'#eef5ff'}}><h1>電子白板設定暫時無法讀取</h1><p role="alert">請重新載入再試。</p><Link href="/display" style={{color:'#a5d8ff'}}>重新載入</Link></main>;
   if(response.data)settings=response.data as DisplaySettings;
  }
  if(Array.isArray(result.data.enabled_modules))settings={...settings,enabled_modules:result.data.enabled_modules};
  const destination=displayNavigationItems(process.env,settings)[0]?.href;
  if(destination)redirect(destination);
- return <main style={{height:'100%',boxSizing:'border-box',padding:32,background:'#071020',color:'#eef5ff'}}><h1>目前沒有開啟的大屏分頁</h1><p>請老師在電腦的「大屏設定」開啟需要的分頁。</p><Link href="/display" style={{color:'#a5d8ff'}}>重新載入</Link></main>;
+ return <main style={{height:'100%',boxSizing:'border-box',padding:32,background:'#071020',color:'#eef5ff'}}><h1>目前沒有開啟的電子白板分頁</h1><p>請老師在電腦的「電子白板設定」開啟需要的分頁。</p><Link href="/display" style={{color:'#a5d8ff'}}>重新載入</Link></main>;
 }

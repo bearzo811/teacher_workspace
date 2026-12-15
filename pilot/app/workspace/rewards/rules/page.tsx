@@ -33,7 +33,7 @@ export default async function RewardSettings({searchParams}:{searchParams:Promis
  <h2>完成獎勵</h2>{groups.filter(group=>!group.id.includes('overdue')&&group.id!=='level').map(section)}<CustomTaskRewards room={room!.id} tasks={(custom?.data??[]) as CustomTask[]}/>
  {groups.some(group=>group.id.includes('overdue'))&&<><h2>逾期扣點</h2><p className={styles.hint}>扣除金額填負數；放假、請假免扣，餘額最低為 0。</p>{groups.filter(group=>group.id.includes('overdue')).map(section)}<Link href="/workspace/rewards/health">查看扣點與核帳</Link></>}
  {groups.some(group=>group.id==='level')&&<details className={styles.details}><summary>等級設定</summary>{section(groups.find(group=>group.id==='level')!)}</details>}
- <details className={styles.details}><summary>取消、重送與舊紀錄</summary><ul><li>重複送出不重複發幣；取消已計獎項目會回沖，金幣與 XP 最低為 0。</li><li>修改金額不批次追補；同一完成紀錄再次完成，依原有獎勵紀錄與規則結算。</li><li>獎勵開關不決定能否下課或進商店，也不決定大屏公開哪些資訊；請分別到班級設定的「完成條件」與「公開資訊」調整。</li></ul></details>
+ <details className={styles.details}><summary>取消、重送與舊紀錄</summary><ul><li>重複送出不重複發幣；取消已計獎項目會回沖，金幣與 XP 最低為 0。</li><li>修改金額不批次追補；同一完成紀錄再次完成，依原有獎勵紀錄與規則結算。</li><li>獎勵開關不決定能否下課或進商店，也不決定電子白板公開哪些資訊；請分別到班級設定的「完成條件」與「公開資訊」調整。</li></ul></details>
  <details className={styles.details}><summary>規則版本紀錄</summary>{history.data?.length?<ul>{history.data.map(row=><li key={row.version}><details><summary>版本 {row.version} · {new Date(row.confirmed_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}</summary>{validRewardRules(row.rules)?<ul>{rewardRuleFields.map(field=><li key={field.id}>{field.label}：{row.rules[field.id]}</li>)}</ul>:<p>此版本格式無法顯示。</p>}</details></li>)}</ul>:<p>尚未儲存。</p>}</details>
  </main>;
 }

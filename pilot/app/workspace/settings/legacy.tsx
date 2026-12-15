@@ -59,7 +59,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <h2>規則、裝置與資料</h2><p>不常更改的班級、裝置與規則設定集中在這裡。</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:16}}>
           <Link href="/workspace/calendar">學期與上課日</Link>
-          <Link href="/workspace/displays">大屏字級與配對</Link>
+          <Link href="/workspace/displays">電子白板字級與配對</Link>
           <Link href="/workspace/exports">設定檢查與備份匯出</Link>
         </div>
         {process.env.PILOT_READING_KINDS_ENABLED==='true'&&moduleEnabled(classroom.enabled_modules,"reading")&&<p><Link href="/workspace/reading">選擇閱讀心得／讀報項目</Link></p>}

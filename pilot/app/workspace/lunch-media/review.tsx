@@ -17,7 +17,7 @@ export function MediaReview({classId,initial,backpack=false,preview=false,simula
  <section className={styles.current}><strong>{unknown?'目前設定待核對':current.video_id?current.title||'已指定 YouTube 影片':'目前沒有影片'}</strong>{current.video_id&&!unknown&&<><a href={`https://www.youtube.com/watch?v=${encodeURIComponent(current.video_id)}`} target="_blank" rel="noopener noreferrer">查看影片</a><button type="button" disabled={!!busy} onClick={()=>void save('stop')}>{busy==='stop'?'停止中…':'停止並清空'}</button>{preview&&<button type="button" disabled={!!busy} onClick={ended}>模擬播放結束</button>}</>}</section>
  <p role="status" ref={result} tabIndex={-1} className={styles.notice}>{notice}</p>{error&&<p role="alert" className={styles.error}>{error}</p>}{unknown&&<button type="button" onClick={()=>window.location.reload()}>重新整理核對</button>}
  <form className={styles.form} onSubmit={event=>{event.preventDefault();void save('set');}}><label>YouTube 影片連結<input name="url" type="url" required value={url} placeholder="https://www.youtube.com/watch?v=…" disabled={!!busy} onChange={event=>setUrl(event.target.value)}/></label><label>歌名／影片名稱（選填）<input name="title" maxLength={120} value={title} disabled={!!busy} onChange={event=>setTitle(event.target.value)}/></label><button className={styles.primary} disabled={!!busy||unknown}>{busy==='set'?'送出中…':'送出播放設定'}</button></form>
- <p className={styles.secondary}>播放結束後自動清空。若未自動播放，請在大屏按播放鍵。</p>
- <details className={styles.help}><summary>點歌怎麼使用？</summary><ol><li>在學生背包核銷點歌獎品。</li><li>選好 YouTube 影片，貼上連結並送出。</li><li>大屏午餐頁會讀取設定；瀏覽器可能需要手動按播放。</li></ol><p>歌名不能取代影片連結。這裡不會再次扣金幣或核銷獎品。</p></details>
+ <p className={styles.secondary}>播放結束後自動清空。若未自動播放，請在電子白板按播放鍵。</p>
+ <details className={styles.help}><summary>點歌怎麼使用？</summary><ol><li>在學生背包核銷點歌獎品。</li><li>選好 YouTube 影片，貼上連結並送出。</li><li>電子白板午餐頁會讀取設定；瀏覽器可能需要手動按播放。</li></ol><p>歌名不能取代影片連結。這裡不會再次扣金幣或核銷獎品。</p></details>
  </main>;
 }

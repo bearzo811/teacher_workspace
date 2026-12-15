@@ -15,7 +15,7 @@ test('unused periodic deletion preserves history, cannot cross classes, and remo
  const envelope=(await db.query<any>('select export_pilot_class($1) v',[room])).rows[0].v;const {verifyIsolatedExport}=await import('../scripts/isolated-export-verifier');assert.equal((await verifyIsolatedExport(envelope,room)).businessDataMatches,true);
  await db.exec('reset role;set role anon');await assert.rejects(db.query('select delete_empty_pilot_periodic_task($1,$2,1)',[room,task.id]),/permission/);
  }finally{await db.close();}});
-test('teacher direct display is class-bound, reuses the device, and honors revocation and device limits',async()=>{const {db,teacher,login}=await testDatabase('0086'),who=randomUUID();try{await teacher(who);const room=(await db.query<any>("select create_pilot_class_with_modules('老師大屏',array['base']) id")).rows[0].id;
+test('teacher direct display is class-bound, reuses the device, and honors revocation and device limits',async()=>{const {db,teacher,login}=await testDatabase('0086'),who=randomUUID();try{await teacher(who);const room=(await db.query<any>("select create_pilot_class_with_modules('老師電子白板',array['base']) id")).rows[0].id;
  const open=async(token:string|null=null)=>(await db.query<any>('select open_pilot_teacher_display($1,$2) v',[room,token])).rows[0].v;
  const first=await open();assert.match(first.token,/^[a-f0-9]{64}$/);assert.deepEqual(await open(first.token),first);assert.equal((await db.query('select id from pilot_display_devices where class_id=$1',[room])).rows.length,1);
  await teacher(randomUUID());await assert.rejects(open(first.token),/denied/);await login(who);
