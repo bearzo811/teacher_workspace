@@ -29,3 +29,5 @@
  .hero{grid-template-columns:minmax(300px,.85fr) minmax(0,1.5fr);gap:40px}
  .hero>figure{width:min(100%,calc((100dvh - 280px) * 1.7778 + 32px));justify-self:end}
 }
+
+.actions form{margin:0}.actions button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;font:inherit;font-size:var(--teacher-text-control);font-weight:600;border-radius:6px;cursor:pointer}.actions button:focus-visible{outline:3px solid var(--teacher-accent);outline-offset:4px}.actions button:disabled{cursor:wait;opacity:.8}
