@@ -88,3 +88,7 @@
 /* Shared navigation controls keep icons centered with a stable hit area. */
 .favoriteButton,.favoriteOrder button{display:inline-flex;align-items:center;justify-content:center}
 .navGroupToggle{min-height:44px}
+/* Disclosure and favorite share the same trailing 30px icon column. */
+.navGroupToggle{display:grid;grid-template-columns:minmax(0,1fr) 30px;padding:10px 0 10px 12px!important;text-align:left}
+.navGroupToggle>svg{justify-self:center}
+.favoriteButton>svg,.favoriteOrder button>svg{margin:0}
