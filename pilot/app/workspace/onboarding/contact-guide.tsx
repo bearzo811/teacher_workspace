@@ -1,4 +1,5 @@
 'use client';
+import {useGuideFocus} from './navigation';
 import React,{useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {OpenTeacherDisplay} from '../open-display';
@@ -12,6 +13,7 @@ export function ContactGuide({children,enabled,count,notes,writable,canAdd,today
  const step=Math.max(minimum,canAdd?Math.min(count,2):2);
  const stage=!writable?'date':step<2?'work':step===2&&!notes?'notes':'finish';
  const active=enabled&&!closed;
+ useGuideFocus(active&&stage!=='finish');
  useEffect(()=>{
   if(!active)return;
   title.current?.focus({preventScroll:true});
@@ -31,6 +33,10 @@ export function ContactGuide({children,enabled,count,notes,writable,canAdd,today
    </div>
    {stage==='date'?<p>請從上方選擇學期中的上課日。</p>:stage==='finish'?<>
     {today&&display&&!preview?<><p>在這台電腦開啟電子白板，看看學生會看到的內容。</p><OpenTeacherDisplay className={styles.openBoard}/></>:<p>{preview?'預覽只保留在這個分頁。':!today?'電子白板顯示今天的聯絡簿。':'可在下方核對作業和叮嚀。'}</p>}
+    {count>0&&<div className={styles.actions}>
+     <Link className={styles.done} href={(preview?'/demo':'/workspace')+'/features/setup?feature=homework'}>作業繳交</Link>
+     {!preview&&<Link className={styles.done} href="/workspace/workbooks">簿本管理</Link>}
+    </div>}
     <Link className={styles.done} href={preview?'/demo/home':'/workspace/today'}>完成，回工作台</Link>
    </>:<>
     <p>{stage==='notes'?'例如「明天記得帶剪刀」。叮嚀不用繳交。':step?'選用已建立的簿本，或選「＋ 新增簿本」。':'填寫科目、簿本和頁數。下次就能直接選這本。'}</p>

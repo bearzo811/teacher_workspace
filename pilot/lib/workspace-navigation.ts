@@ -32,9 +32,19 @@ export function activeWorkspaceNav(pathname:string,items:WorkspaceNav[]){
  return [...items].sort((a,b)=>b.href.length-a.href.length).find(i=>pathname===i.href||pathname.startsWith(i.href+'/'))?.href??null;
 }
 
-// Keep discovery in the real navigation; prerequisites open at the selected feature.
+// Keep the full catalog for setup. The sidebar filters inactive items separately.
 export function progressiveWorkspaceNavigation(selected:readonly string[],flags:Record<string,string|undefined>,facts:SetupFacts):WorkspaceNav[]{
+ const existing=new Set(workspaceNavigation(selected,flags).map(i=>i.href));
  const visible=availableFeatures(flags),all=[...new Set([...selected,...visible])];
  const items=workspaceNavigation(all,flags).filter(item=>item.href==='/workspace/debts'?['homework','passport','reading'].some(id=>moduleEnabled(selected,id as Parameters<typeof moduleEnabled>[1])):item.href==='/workspace/lunch-media'?moduleEnabled(selected,'duty')||moduleEnabled(selected,'routines'):true);
- return items.map(item=>{const feature=featureCatalog.find(row=>row.href===item.href&&row.id!=='levels');if(!feature)return item;const state=featureState(feature.id,selected,facts);return state==='ready'?item:{...item,href:`/workspace/features/setup?feature=${feature.id}`,inactive:state==='not_added',setup:state==='setting_up'};});
+ return items.map(item=>{const feature=featureCatalog.find(row=>row.href===item.href&&row.id!=='levels');if(!feature)return item;const state=featureState(feature.id,selected,facts);return state==='ready'||(state==='not_added'&&existing.has(item.href))?item:{...item,href:`/workspace/features/setup?feature=${feature.id}`,inactive:state==='not_added',setup:state==='setting_up'};});
+}
+
+export function isSidebarTool(item:WorkspaceNav){
+ return /\/(grades|attendance|calendar)$/.test(item.href);
+}
+export function sidebarItems(source:WorkspaceNav[],focused:boolean,tools:string[]):WorkspaceNav[]{
+ if(focused)return source.flatMap((item):WorkspaceNav[]=>item.group==='daily'?[item]:
+   item.label==='聯絡簿'&&!item.inactive?[{...item,group:'daily'}]:[]);
+ return source.filter(item=>!item.inactive&&(!isSidebarTool(item)||tools.includes(item.href)));
 }

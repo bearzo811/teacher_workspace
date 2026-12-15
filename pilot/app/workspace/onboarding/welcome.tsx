@@ -1,5 +1,6 @@
 'use client';
 import {FirstUseProgress} from '../../components/first-use-progress';
+import {useGuideFocus} from './navigation';
 import React,{useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {welcomeActions,welcomeStorageKey} from '../../../lib/onboarding';
@@ -7,7 +8,15 @@ import styles from './welcome.module.css';
 export function WelcomeGuide({classId,initialOpen=false,preview=false,contactEnabled=true,progressive=true,displayReady=true,revision=0}:{classId:string;initialOpen?:boolean;preview?:boolean;contactEnabled?:boolean;progressive?:boolean;displayReady?:boolean;revision?:number}){
  const dialog=useRef<HTMLDialogElement>(null);
  const [open,setOpen]=useState(initialOpen||revision>0),[ready,setReady]=useState(false),[storageError,setStorageError]=useState(false),heading=useRef<HTMLHeadingElement>(null),toggle=useRef<HTMLButtonElement>(null),actions=welcomeActions({preview,contactEnabled,progressive,displayReady});
- useEffect(()=>{if(!initialOpen&&revision===0){setReady(true);return;}try{setOpen(localStorage.getItem(welcomeStorageKey(classId,preview,revision))!=='dismissed');}catch{setStorageError(true);}setReady(true);},[classId,initialOpen,preview,revision]);
+ useGuideFocus(open);
+ useEffect(()=>{if(!initialOpen&&revision===0){setReady(true);return;}try{
+  const url=new URL(window.location.href);
+  if(initialOpen&&url.searchParams.get('restart')==='1'){
+   localStorage.removeItem(welcomeStorageKey(classId,preview,revision));
+   url.searchParams.delete('restart');
+   history.replaceState(null,'',url);
+  }
+  setOpen(localStorage.getItem(welcomeStorageKey(classId,preview,revision))!=='dismissed');}catch{setStorageError(true);}setReady(true);},[classId,initialOpen,preview,revision]);
  useEffect(()=>{
   const node=dialog.current;
   if(!ready||!open||!node)return;
